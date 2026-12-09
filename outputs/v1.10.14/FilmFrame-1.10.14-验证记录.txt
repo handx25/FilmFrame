@@ -1,0 +1,7 @@
+﻿FilmFrame 1.10.14 验证记录
+
+包名 cn.whiteframe.album，versionCode 28。
+Robolectric 两项专项测试通过。含 2026:10:22 10:27:49 的原图 EXIF 显示为 2026.10.22 10:27。验证无拍摄时间的原图不会生成日期、相机信息栏显示到分钟，并实际批量导出 JPG。
+APK 签名与 v1.10.13 一致，zipalign 验证通过。未进行实体手机测试。
+
+APK SHA-256 3e8c573a54c6dd8c97268a9b9577de8246a4385b951a2e1da2cc218fbb54fe9b

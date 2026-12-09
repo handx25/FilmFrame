@@ -1,0 +1,14 @@
+plugins { id 'com.android.application' version '8.6.1' }
+
+android {
+    namespace 'cn.whiteframe.album'
+    compileSdk 35
+    defaultConfig { applicationId 'cn.whiteframe.album'; minSdk 26; targetSdk 35; versionCode 28; versionName '1.10.14' }
+    sourceSets {
+        main { manifest.srcFile 'AndroidManifest.xml'; java.srcDirs = ['src']; res.srcDirs = ['res']; assets.srcDirs = ['assets'] }
+        test { java.srcDirs = ['tests/runtime'] }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+    testOptions { unitTests.includeAndroidResources = true }
+}
+dependencies { testImplementation 'junit:junit:4.13.2'; testImplementation 'org.robolectric:robolectric:4.14.1' }
