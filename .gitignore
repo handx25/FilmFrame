@@ -4,3 +4,18 @@ target/
 .idea/
 local.properties
 signing/
+
+# Local delivery files and release notes
+outputs/
+*开发日志*.txt
+*使用说明*.txt
+*验证记录*.txt
+*预览*.png
+*预览*.jpg
+*导出示例*.jpg
+*导出示例*.png
+CHANGELOG.md
+*.apk
+*.exe
+*-source*.zip
+*-source*.tar.gz
