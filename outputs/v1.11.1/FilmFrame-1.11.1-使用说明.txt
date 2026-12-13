@@ -1,4 +1,4 @@
-﻿# FilmFrame 1.11.1
+# FilmFrame 1.11.1
 
 Android 8.0 及以上，无网络权限；批量 JPG 导出至 FilmFrame 相册。
 
@@ -6,15 +6,20 @@ Android 8.0 及以上，无网络权限；批量 JPG 导出至 FilmFrame 相册�
 
 首页进入「相机边框」，点加号从系统相册批量选择。底部「机身」「背景」可展开或收起。左右滑动预览或点击缩略图可切换照片。进入模式后，相邻照片和毛玻璃背景会在后台准备。小屏可在白色设置卡内滚动。
 
-- 相机型号在下拉菜单中选择。支持 Sony α7R IV A 和 Sony RX100 VI。可调机身大小和垂直位置。
+- 相机型号在下拉菜单中选择。支持 Sony α7R IV A、Sony RX100 VI、Nikon Z6III、Nikon Z 8、Nikon Z 30 和 LUMIX S5II。菜单在小屏上可滚动。可调机身大小和垂直位置。
 - 横图由上至下排布相机和完整原图。竖图横向排布，左侧相机手柄朝上，右侧显示完整原图。正方形沿用上下排布。相机液晶屏中的照片居中裁切填满屏幕。
 - 背景支持毛玻璃、纯白、哑光黑和胡桃木。默认哑光黑。纯白可调阴影，其余背景可分别调光影强度和阴影。
 - 「同步」可复制当前照片的机身与背景设置。清晰度低、中、高的长边分别为 1080、2160、4096 像素。JPG 质量和清晰度对整批生效。导出至 FilmFrame 相册。
 
-- 本版使用索尼官方商城两款产品的原始机背照片，应用在手机上分离白底并合成照片。胡桃木底纹由 imagegen 生成，光影由程序绘制。无需联网。机身图片归原权利人所有，未核实向第三方再分发的授权。来源如下。
+- 本版使用索尼、尼康和松下官方提供的机背照片，应用在手机上分离白底并合成照片。胡桃木底纹由 imagegen 生成，光影由程序绘制。无需联网。机身图片归原权利人所有，未核实向第三方再分发的授权。来源如下。
 
 https://store.sony.com.tw/resource/file/product_files/ILCE-7RM4A/ilce-7rm401_607512136.jpg
 https://store.sony.com.tw/resource/file/product_files/DSC-RX100M6/CX64200_Rear-Large_d023d.jpg
+
+https://imaging.nikon.com/imaging/lineup/mirrorless/z6_3/img/product_01_02.jpg
+https://imaging.nikon.com/imaging/lineup/mirrorless/z_8/img/product_01_02.jpg
+https://imaging.nikon.com/imaging/lineup/mirrorless/z_30/img/product_01_02.jpg
+https://latam.connect.panasonic.com/sites/default/files/media/image/2026-09/1765190341img1906830.jpg
 
 ## 保留功能
 
@@ -52,4 +57,4 @@ https://store.sony.com.tw/resource/file/product_files/DSC-RX100M6/CX64200_Rear-L
 
 ## 验证
 
-已通过 12 项 Robolectric 自动化测试，覆盖机型下拉、方向识别、竖图屏幕填充、相邻预加载与滑动、批量导出和旧模式回归。实际流畅度尚未在实体手机上测量。
+已通过 12 项 Robolectric 自动化测试，覆盖六款机型、四种背景、机型下拉、方向识别、竖图屏幕填充、相邻预加载与滑动、批量导出和旧模式回归。实际流畅度尚未在实体手机上测量。

@@ -805,7 +805,13 @@ public class AndroidRuntimeTest {
         PopupWindow menu=(PopupWindow)field(activity,"modelMenu");
         assertNotNull(menu);
         assertTrue(menu.isShowing());
-        assertEquals("Sony RX100 VI",((Button)menu.getContentView().findViewWithTag("body:model:1")).getText().toString());
+        assertTrue(menu.getContentView() instanceof ScrollView);
+        String[] names={"Sony α7R IV A","Sony RX100 VI","Nikon Z6III","Nikon Z 8","Nikon Z 30","LUMIX S5II"};
+        for(int i=0;i<names.length;i++){
+            Button option=menu.getContentView().findViewWithTag("body:model:"+i);
+            assertNotNull(option);
+            assertEquals(names[i],option.getText().toString());
+        }
         menu.getContentView().findViewWithTag("body:model:"+selected).performClick();
         assertFalse(menu.isShowing());
     }
@@ -825,7 +831,7 @@ public class AndroidRuntimeTest {
             await(a,()->field(a,"bodyPreview")!=null&&field(a,"previewBitmap")!=null);
             layout(root,360,800);switchPage(root,0);layout(root,360,800);
             assertEquals("Sony α7R IV A",((Button)root.findViewWithTag("body:model")).getText().toString());
-            chooseCamera(a,root,1);
+            chooseCamera(a,root,2);
             root.findViewWithTag("body:y:plus").performClick();
             assertEquals(51,((int[])field(a,"bodyValues"))[2]);
             root.findViewWithTag("body:y:minus").performClick();
@@ -849,14 +855,14 @@ public class AndroidRuntimeTest {
             assertEquals(1,field(a,"index"));assertEquals("Sony α7R IV A",((Button)root.findViewWithTag("body:model")).getText().toString());
             assertTrue(root.findViewWithTag("body:desk:2").isSelected());
             root.findViewWithTag("thumbnail:0").performClick();await(a,()->field(a,"previewBitmap")!=null);
-            assertEquals("Sony RX100 VI",((Button)root.findViewWithTag("body:model")).getText().toString());assertTrue(root.findViewWithTag("body:desk:3").isSelected());
+            assertEquals("Nikon Z6III",((Button)root.findViewWithTag("body:model")).getText().toString());assertTrue(root.findViewWithTag("body:desk:3").isSelected());
             root.findViewWithTag("sync:all").performClick();Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(1500,java.util.concurrent.TimeUnit.MILLISECONDS);
             root.findViewWithTag("thumbnail:1").performClick();await(a,()->field(a,"previewBitmap")!=null);
-            assertEquals("Sony RX100 VI",((Button)root.findViewWithTag("body:model")).getText().toString());
-            switchPage(root,0);chooseCamera(a,root,0);
+            assertEquals("Nikon Z6III",((Button)root.findViewWithTag("body:model")).getText().toString());
+            switchPage(root,0);chooseCamera(a,root,5);
             layout(root,360,800);saveScreenshot(root,"build/v1111-body-portrait.png");
             root.findViewWithTag("thumbnail:0").performClick();await(a,()->field(a,"previewBitmap")!=null);
-            assertEquals("Sony RX100 VI",((Button)root.findViewWithTag("body:model")).getText().toString());
+            assertEquals("Nikon Z6III",((Button)root.findViewWithTag("body:model")).getText().toString());
             File folder=new File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_PICTURES),"FilmFrame");
             java.util.Set<String> before=new java.util.HashSet<>();if(folder.list()!=null)java.util.Collections.addAll(before,folder.list());
             assertEquals(bytes,awaitSize(a));layout(root,360,800);
@@ -884,10 +890,10 @@ public class AndroidRuntimeTest {
             MainActivity a=ctrl.get();ViewGroup root=a.findViewById(android.R.id.content);
             Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(1100,java.util.concurrent.TimeUnit.MILLISECONDS);
             layout(root,320,540);root.findViewWithTag("home:3").performClick();switchPage(root,0);layout(root,320,540);
-            chooseCamera(a,root,1);
+            chooseCamera(a,root,5);
             receive(a,101,exifFixture(a,"small",600,400,"SONY","DSC-RX100M6"));
             await(a,()->field(a,"previewBitmap")!=null&&field(a,"bodyPreview")!=null);
-            assertEquals("Sony RX100 VI",((Button)root.findViewWithTag("body:model")).getText().toString());
+            assertEquals("LUMIX S5II",((Button)root.findViewWithTag("body:model")).getText().toString());
             for(int i=0;i<2;i++){
                 switchPage(root,i);layout(root,320,540);assertTrue(root.findViewWithTag("bodyPage:"+i).isShown());
                 assertTrue(root.findViewWithTag("preview").getHeight()>60);
@@ -898,19 +904,19 @@ public class AndroidRuntimeTest {
         try(org.robolectric.android.controller.ActivityController<MainActivity> ctrl=Robolectric.buildActivity(MainActivity.class).create(state).start().resume().visible()){
             MainActivity a=ctrl.get();ViewGroup root=a.findViewById(android.R.id.content);
             await(a,()->field(a,"bodyPreview")!=null);
-            assertEquals(3,field(a,"editorMode"));assertArrayEquals(new int[]{1,72,50,1,70,50},(int[])field(a,"bodyValues"));
+            assertEquals(3,field(a,"editorMode"));assertArrayEquals(new int[]{5,72,50,1,70,50},(int[])field(a,"bodyValues"));
             root.findViewWithTag("editor:back").performClick();root.findViewWithTag("home:3").performClick();
             assertArrayEquals(new int[]{0,72,50,2,70,50},(int[])field(a,"bodyValues"));
             root.findViewWithTag("editor:back").performClick();root.findViewWithTag("home:0").performClick();
             assertNotNull(findText(root.findViewWithTag("nav:0"),"画框"));
         }
     }
-    @Test public void cameraTwoBodiesFourMaterialsAndResolutions() throws Exception {
+    @Test public void cameraSixBodiesFourMaterialsAndResolutions() throws Exception {
         Context app=RuntimeEnvironment.getApplication();
         CameraFrame.Materials mat=new CameraFrame.Materials(app.getAssets(),false);
         Bitmap source=BitmapFactory.decodeFile("../camera1110/mountain.png");
         if(source==null){source=Bitmap.createBitmap(600,400,Bitmap.Config.ARGB_8888);source.eraseColor(Color.RED);}
-        for(int m=0;m<2;m++){
+        for(int m=0;m<6;m++){
             for(int d=0;d<4;d++){
                 int[] values={m,72,50,d,70,50};
                 Bitmap result=CameraFrame.render(mat,source,1080,values);
@@ -927,10 +933,17 @@ public class AndroidRuntimeTest {
                 Bitmap result=CameraFrame.render(mat,red,edge,values);
                 assertEquals(3*edge/4,result.getWidth());assertEquals(edge,result.getHeight());
                 assertEquals(Color.WHITE,result.getPixel(4,4));
-                assertTrue("Missing camera body", Color.red(result.getPixel(result.getWidth()*3/4,edge/4))<245);
                 assertEquals(Color.RED,result.getPixel(4,edge-4));
-                int screen=result.getPixel((int)(result.getWidth()*.42),Math.round(edge*(m==0?.31f:.25f)));
-                assertTrue(Color.red(screen)>244&&Color.blue(screen)<55);
+                int cameraPixels=0,lcdPixels=0;
+                for(int x=0;x<result.getWidth();x+=edge/150){
+                    for(int y=0;y<edge/2;y+=edge/150){
+                        int pixel=result.getPixel(x,y);
+                        if(Color.red(pixel)<155&&Color.green(pixel)<155)cameraPixels++;
+                        if(Color.red(pixel)>244&&Color.blue(pixel)<55)lcdPixels++;
+                    }
+                }
+                assertTrue("Missing camera body for model "+m,cameraPixels>500);
+                assertTrue("Missing screen image for model "+m,lcdPixels>250);
                 result.recycle();
             }
             red.recycle();
@@ -946,7 +959,7 @@ public class AndroidRuntimeTest {
         Paint paint=new Paint();
         paint.setColor(Color.BLUE);canvas.drawRect(0,0,400,80,paint);
         paint.setColor(Color.RED);canvas.drawRect(0,520,400,600,paint);
-        for(int model=0;model<2;model++){
+        for(int model=0;model<6;model++){
             Bitmap result=CameraFrame.render(materials,portrait,1080,new int[]{model,72,50,1,0,0});
             assertEquals(1080,result.getWidth());
             assertEquals(810,result.getHeight());
@@ -954,7 +967,7 @@ public class AndroidRuntimeTest {
             assertEquals(Color.RED,result.getPixel(900,785));
             // The rotated LCD lies below the grip. Check its lower section and the
             // upper grip so a clockwise rotation or a letterboxed image fails.
-            int lcd=result.getPixel(model==0?315:285,570);
+            int lcd=result.getPixel(model==0?315:300,540);
             assertTrue("LCD not filled",Color.green(lcd)>220||Color.red(lcd)>220);
             int grip=result.getPixel(275,200);
             assertTrue("Grip should be at the top", Color.red(grip)<155&&Color.green(grip)<155);

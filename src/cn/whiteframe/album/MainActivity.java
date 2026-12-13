@@ -200,7 +200,10 @@ public class MainActivity extends Activity {
         CameraFrame.Materials mat=new CameraFrame.Materials(getAssets(),true);
         previewWorker.execute(()->{
             boolean ok=false;
-            try{mat.load(0,1080,true);mat.load(1,1080,false);ok=true;}
+            try{
+                for(int model=0;model<CameraFrame.MODELS.length;model++)mat.load(model,1080,model==0);
+                ok=true;
+            }
             catch(java.io.IOException|RuntimeException|OutOfMemoryError failure){
                 android.util.Log.e("FilmFrame","Camera preview",failure);
             }
@@ -294,13 +297,24 @@ public class MainActivity extends Activity {
             row.setOnClickListener(v->{closeModelMenu();bodyChange(CameraFrame.MODEL,choice);});
             menu.addView(row,new LinearLayout.LayoutParams(-1,dp(44)));
         }
-        PopupWindow popup=new PopupWindow(menu,modelPicker.getWidth(),dp(98),true);
-        popup.setBackgroundDrawable(background(Color.TRANSPARENT,INSET_RADIUS,0));
+        ScrollView scroll=new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
+        scroll.addView(menu,new ScrollView.LayoutParams(-1,-2));
+        int offset=dp(4),fullHeight=dp(44*CameraFrame.MODELS.length+10);
+        PopupWindow popup=new PopupWindow(scroll,modelPicker.getWidth(),fullHeight,true);
+        popup.setBackgroundDrawable(background(Color.WHITE,INSET_RADIUS,HAIRLINE));
+        int height=Math.min(fullHeight,popup.getMaxAvailableHeight(modelPicker,offset));
+        if(height<=0)return;
+        popup.setHeight(height);
         popup.setElevation(dp(5));
         popup.setOutsideTouchable(true);
         popup.setOnDismissListener(()->{if(modelMenu==popup)modelMenu=null;});
         modelMenu=popup;
-        popup.showAsDropDown(modelPicker,0,dp(4));
+        popup.showAsDropDown(modelPicker,0,offset);
+        if(height<fullHeight){
+            scroll.post(()->scroll.scrollTo(0,dp(44*bodyValues[CameraFrame.MODEL])));
+        }
     }
     private void closeModelMenu(){
         if(modelMenu!=null)modelMenu.dismiss();

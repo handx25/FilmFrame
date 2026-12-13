@@ -1,81 +1,80 @@
-﻿FilmFrame v1.11.1 Android 验证记录
+FilmFrame v1.11.1 Android 验证记录
 
-包名 cn.whiteframe.album，versionCode 30，最低 Android 8.0，目标 API 35。
-APK SHA-256 5eeac253f13f7ae26169823a99378e7003e19cce6440edde22933f8aded65398
-v2、v3 签名与 zipalign 4 字节检查通过。证书与 v1.11.0 一致。
+包名 cn.whiteframe.album，versionCode 31，最低 Android 8.0，目标 API 35。
+APK SHA-256 ada55a993707b0fc694dd1b9c0add32c38bc873034f51d2fc6cfd9912ba8c4b8
+v2、v3 签名及 ZIP 对齐校验通过。证书与同版原安装包一致。
 证书 SHA-256 0c61f6185d7f518f80afaf8105354b438dbf4cd9dbda098f2e1917526030a571
-两款机身 JPEG 和胡桃木纹理在 APK 中与 v1.11.0 逐字节一致。
 
-12 项 Robolectric API 28 测试通过。验证了两个机型及四个背景、官方名称下拉菜单、竖图横排及手柄朝上、相机屏幕填满、外部原图完整、滑动缓存命中及动画、独立编辑和同步、重建恢复、各档长边渲染、大小估算及混合方向批量 JPG 导出。横图样片为生成山景，竖图样片为测试插画。未进行实体手机安装和帧率测试。
+12 项 Robolectric API 28 测试通过。覆盖六机型下拉与小屏选择、24 种机型和背景组合、六机型的三档分辨率及横竖图屏幕填充、混合机型批量导出和原有模式回归。四款新增机型的 APK 内 JPEG 与官网原文件逐字节相同。未进行实体手机测试。
 
 cameraFrameWorkflow
 .
-Time: 23.925
+Time: 16.877
 
 OK (1 test)
 
 cameraFrameStateAndSmallScreen
 .
-Time: 1.978
+Time: 1.05
 
 OK (1 test)
 
-cameraTwoBodiesFourMaterialsAndResolutions
+cameraSixBodiesFourMaterialsAndResolutions
 .
-Time: 1.532
+Time: 1.956
 
 OK (1 test)
 
 cameraPortraitGeometryAndFullBleedDisplay
 .
-Time: 0.222
+Time: 0.291
 
 OK (1 test)
 
 colorHomeReadsEachPhotosMetadataAndExportsMixedBatchWithMatchingParameters
 .
-Time: 1.745
+Time: 0.868
 
 OK (1 test)
 
 collapsedEntryBothEditorsSwipePhotosAndHomeShowsVersion
 .
-Time: 1.251
+Time: 0.608
 
 OK (1 test)
 
 perPhotoEditsRemainIndependentAndExportUsesBatchSpecifications
 .
-Time: 1.365
+Time: 0.588
 
 OK (1 test)
 
 freshDefaultsExactEightRatiosAndPinnedSyncControl
 .
-Time: 2.086
+Time: 0.514
 
 OK (1 test)
 
 threeDestinationsSquareFrameAndSimpleOverlayHaveSeparateSettings
 .
-Time: 1.737
+Time: 0.838
 
 OK (1 test)
 
 readsOriginalCameraMakeModelExposureAndTimeWithoutInventingMissingValues
 .
-Time: 0.422
+Time: 0.172
 
 OK (1 test)
 
 openingHasNoHorizontalSlideAllSlidersHaveSteppersAndPhotoAnimatorRuns
 .
-Time: 0.464
+Time: 0.209
 
 OK (1 test)
 
 neighboringPhotosPreloadAndSwipesReuseBitmapsInAllModes
 .
-Time: 0.602
+Time: 0.239
 
 OK (1 test)

@@ -5,12 +5,15 @@ import android.graphics.*;
 import android.os.Bundle;
 import java.io.*;
 
-/** Camera and original-photo panels. All coordinates below refer to the original Sony JPEGs.
+/** Camera and original-photo panels. Model coordinates refer to the original manufacturer JPEGs.
  * Keep the supplied pixels intact on disk. Crop to the body, and mask the
  * white studio background only at the contour (not labels or dial highlights).
  */
 public final class CameraFrame {
-    static final String[] MODELS={"Sony α7R IV A","Sony RX100 VI"};
+    // Keep the Sony indices stable for settings restored from the previous build.
+    static final String[] MODELS={
+        "Sony α7R IV A","Sony RX100 VI","Nikon Z6III","Nikon Z 8","Nikon Z 30","LUMIX S5II"
+    };
     static final String[] FINISH={"毛玻璃","纯白","哑光黑","胡桃木"};
     static final String[] KEYS={"body","size","y","desk","light","shade"};
     static final int[] DEFAULT={0,72,50,2,70,50};
@@ -18,8 +21,10 @@ public final class CameraFrame {
 
     static int[] read(Bundle state) {
         int[] values=state.getIntArray("bodySettings");
-        return values==null||values.length<DEFAULT.length
-                ? DEFAULT.clone() : java.util.Arrays.copyOf(values, DEFAULT.length);
+        if(values==null||values.length<DEFAULT.length)return DEFAULT.clone();
+        int[] settings=java.util.Arrays.copyOf(values,DEFAULT.length);
+        if(settings[MODEL]<0||settings[MODEL]>=MODELS.length)settings[MODEL]=DEFAULT[MODEL];
+        return settings;
     }
 
     static boolean portrait(Bitmap photo) {
@@ -41,8 +46,25 @@ public final class CameraFrame {
         return FrostedBackground.create(photo, portrait(photo)?2:3, portrait(photo)?3:2, 95);
     }
 
-    private static final Rect[] CROP={new Rect(292,658,2708,2342),new Rect(326,384,2660,1728)};
-    private static final Rect[] LCD={new Rect(697,1383,1748,2172),new Rect(632,571,2012,1611)};
+    private static final class BodySource {
+        final String asset;
+        final Rect crop,screen;
+        final int[] strapHoles;
+        BodySource(String file,Rect crop,Rect screen,int... strapHoles){
+            this.asset="camera/"+file;
+            this.crop=crop;
+            this.screen=screen;
+            this.strapHoles=strapHoles;
+        }
+    }
+    private static final BodySource[] SOURCES={
+        new BodySource("a7.jpg", new Rect(292,658,2708,2342),new Rect(697,1383,1748,2172),345,1125,26,2654,1107,26),
+        new BodySource("rx.jpg", new Rect(326,384,2660,1728),new Rect(632,571,2012,1611)),
+        new BodySource("nikon-z6iii.jpg",new Rect(348,156,1718,1116),new Rect(546,592,1182,1020),377,423,12,1687,416,12),
+        new BodySource("nikon-z8.jpg",new Rect(340,62,1726,1136),new Rect(541,590,1140,989),370,369,13,1695,365,13),
+        new BodySource("nikon-z30.jpg",new Rect(384,354,1742,1128),new Rect(563,620,1205,1049)),
+        new BodySource("lumix-s5ii.jpg",new Rect(0,316,2450,2162),new Rect(401,1294,1543,2059))
+    };
     private static Paint filtered(){return new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);}
 
     private static int gray(int c){return (Color.red(c)+Color.green(c)+Color.blue(c))/3;}
@@ -55,9 +77,10 @@ public final class CameraFrame {
         }
     }
     private static Bitmap body(AssetManager assets,int model,int sample)throws IOException {
-        Rect bounds=CROP[model];
+        BodySource source=SOURCES[model];
+        Rect bounds=source.crop;
         Bitmap image;
-        try(InputStream in=assets.open(model==0?"camera/a7.jpg":"camera/rx.jpg")){
+        try(InputStream in=assets.open(source.asset)){
             BitmapFactory.Options options=new BitmapFactory.Options();
             options.inSampleSize=sample;
             options.inPreferredConfig=Bitmap.Config.ARGB_8888;
@@ -88,10 +111,13 @@ public final class CameraFrame {
             image.getPixels(strip,0,w,0,y,w,1);
             for(int x=0;x<w;x++){
                 if(y<first[x]||y>last[x])strip[x]=0;
-                else if(model==0){
+                else if(source.strapHoles.length>0){
                     float px=bounds.left+(x+.5f)*sample,py=bounds.top+(y+.5f)*sample;
-                    if((px-345)*(px-345)+(py-1125)*(py-1125)<26*26 ||
-                       (px-2654)*(px-2654)+(py-1107)*(py-1107)<26*26)strip[x]=0;
+                    for(int hole=0;hole<source.strapHoles.length;hole+=3){
+                        float dx=px-source.strapHoles[hole],dy=py-source.strapHoles[hole+1];
+                        int radius=source.strapHoles[hole+2];
+                        if(dx*dx+dy*dy<radius*radius)strip[x]=0;
+                    }
                 }
             }
             clearEdge(strip,0,1,w);clearEdge(strip,w-1,-1,w);
@@ -117,7 +143,7 @@ public final class CameraFrame {
      * bodies. Export retains only the current body for consecutive photos. */
     public static final class Materials {
         private final AssetManager assets;
-        private final Body[] bodies=new Body[2];
+        private final Body[] bodies=new Body[SOURCES.length];
         private final boolean preview;
         private Bitmap wood;
         private int sample;
@@ -137,7 +163,7 @@ public final class CameraFrame {
         }
         Bitmap wood(){return wood;}
         void release(){
-            for(int i=0;i<2;i++)if(bodies[i]!=null){
+            for(int i=0;i<bodies.length;i++)if(bodies[i]!=null){
                 bodies[i].image.recycle();bodies[i].shadow.recycle();bodies[i]=null;
             }
             if(wood!=null){wood.recycle();wood=null;}
@@ -192,7 +218,7 @@ public final class CameraFrame {
 
         int model=v[MODEL];
         Body body=mat.bodies[model];
-        Rect crop=CROP[model];
+        Rect crop=SOURCES[model].crop;
         float scale=Math.min(imageEdge*v[SIZE]/100f/crop.width(),division*.92f/crop.height());
         float bodyWidth=crop.width()*scale,bodyHeight=crop.height()*scale;
         float x=(cameraArea.width()-(vertical?bodyHeight:bodyWidth))/2;
@@ -225,7 +251,7 @@ public final class CameraFrame {
         canvas.drawBitmap(body.image,null,bodyRect,paint);
         canvas.restoreToCount(bodySave);
 
-        RectF screen=new RectF(LCD[model]);
+        RectF screen=new RectF(SOURCES[model].screen);
         screen.offset(-crop.left,-crop.top);
         placement.mapRect(screen);
         drawScreen(canvas,photo,screen,paint);
