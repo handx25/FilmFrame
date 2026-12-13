@@ -1,0 +1,21 @@
+FilmFrame 相机边框素材
+
+与 Android v1.11.1 交付源码包中的素材一致。胡桃木底纹由 ImageGen 生成。厂商机身照片权利归各原权利人，尚未核实公开再分发授权。
+
+Sony α7R IV A
+https://store.sony.com.tw/resource/file/product_files/ILCE-7RM4A/ilce-7rm401_607512136.jpg
+
+Sony RX100 VI
+https://store.sony.com.tw/resource/file/product_files/DSC-RX100M6/CX64200_Rear-Large_d023d.jpg
+
+Nikon Z6III
+https://imaging.nikon.com/imaging/lineup/mirrorless/z6_3/img/product_01_02.jpg
+
+Nikon Z 8
+https://imaging.nikon.com/imaging/lineup/mirrorless/z_8/img/product_01_02.jpg
+
+Nikon Z 30
+https://imaging.nikon.com/imaging/lineup/mirrorless/z_30/img/product_01_02.jpg
+
+LUMIX S5II
+https://latam.connect.panasonic.com/sites/default/files/media/image/2026-09/1765190341img1906830.jpg
