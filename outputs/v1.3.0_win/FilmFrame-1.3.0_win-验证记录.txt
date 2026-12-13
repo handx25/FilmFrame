@@ -1,0 +1,66 @@
+﻿FilmFrame v1.3.0_win 验证记录
+2026-12-13（北京时间）
+
+以本地安卓 v1.11.1 六机型交付源码为参考。Windows 发行包内的六张机身 JPEG 与胡桃木底纹逐字节一致。
+安卓参考 APK SHA-256 ada55a993707b0fc694dd1b9c0add32c38bc873034f51d2fc6cfd9912ba8c4b8
+
+Windows WPF 本机 47 项检查通过。相机边框覆盖六款机型与四种背景的 24 组渲染、三档长边的横竖及方图几何、六个机型的下拉菜单、机身与背景菜单图标、参数同步与独立编辑，以及相邻预览命中。实际编码的横图和竖图分别为 1620 × 2160 和 2160 × 1620。交付截图来自实际运行窗口。验证使用本机与合成示例图。
+
+EXE 文件版本 1.3.0.0，产品版本 1.3.0_win。
+EXE 大小 11,291,136 字节
+EXE SHA-256 316d4a545ae4184a5f91c113435d1f026b2de88f13478c9937a99b3e940fb555
+
+PASS  default minimal white frame adds 2.0 per side without cropping
+PASS  all eight visible ratios x three resolutions x portrait / landscape / panorama preserve full image
+PASS  independent margins, zero border, rounded photos and transparent pixels
+PASS  film square geometry, fine border on/off/zero, white/black and shadow directions
+PASS  minimal shadow keeps the original canvas dimensions and preserves the full photo
+PASS  frost blur zero vs 100 changes background detail without whitening photo
+PASS  watermark nine anchors, free XY, opacity and bold text use shared renderer
+PASS  film watermark remains entirely in bottom margin
+PASS  color frame layout, deterministic five-color extraction and custom camera units
+PASS  color text compacts missing rows and film matches camera type and size
+PASS  color title/date and all lower rows align visible ink to actual photo edges
+PASS  EXIF orientation 1-8 and strict bounded decode
+PASS  real EXIF camera, exposure, ISO and original date, automatic metadata stays per photo
+PASS  high resolution irregular sources retain original aspect in preview and JPG dimensions
+PASS  worker rendering, real 4096 JPG, quality and no clobber
+PASS  two-level home with four modes and preserved compact chrome
+PASS  Mac rounded icon retains Android artwork and is assigned to the native window
+PASS  Windows button order, native hit targets, resize/minimize/maximize/restore
+PASS  mode entry, empty dash, batch import, duplicate and invalid images
+PASS  minimal shadow controls match film, render live and retain per-photo / synced state
+PASS  preloaded navigation is immediate, retains a source and performs no repeated decode
+PASS  frame geometry animates during adjustment and settles without photo I/O or JPEG work
+PASS  0.1 controls, equal borders and manual edit returns to free ratio
+PASS  per-photo settings survive thumbnail changes and fresh import uses defaults
+PASS  fixed sync button across thumbnail scroll; copy then edit remains independent
+PASS  black canvas, frost control, latest preview resource and no stale photo
+PASS  PNG watermark immutable import, batch sync, replacement cannot alter another photo
+PASS  watermark presets persist, replace same name and retain independent image
+PASS  real batch shares resolution and quality but preserves each photo's watermark
+PASS  destination is selected on every export; cancel writes nothing
+PASS  export settings persist across selection and share one dialog with progress and results
+PASS  home re-entry resets batch mode, presets stay; film frame and text watermark
+PASS  color metadata fields, EXIF mode and per-photo custom state
+PASS  film chooser contains exactly six requested stocks in three specified rows
+PASS  film picker common/custom/cancel, separate export line, per-photo sync and presets
+PASS  compact 960x620 layout, all settings reachable inside their own card
+PASS  overflowing photo strip keeps sync fixed, late imports start fresh, preset delete dialog
+PASS  live 90-frame adjustment at 4096 without decode/JPEG/preferences I/O
+PASS  preview remains live while size-estimate worker is occupied
+PASS  clear dialog retains matching corners and cancellation preserves photos
+PASS  stop and close during export wait for decision without deleting completed files
+PASS  partial failure keeps only failed photos on request, with their edits
+PASS  camera panel geometry, six shared models and four renderable backgrounds
+PASS  camera editor dropdown, live settings, preload, independent edits and actual mixed JPG export
+PASS  remove and clear queue preserve original files and empty dash
+PASS  cold launch resets edits and keeps named presets / export destination
+PASS  one second splash title at 2/5 version at 3/4
+
+47 tests passed. Native Windows WPF rendering and real JPG encoding.
+
+
+12 preloaded photo selections: median=2.37 ms; max=4.39 ms; additional image decodes=0.
+90 adjustments at 4096, retained preview. Frames=385, control P95=8.54 ms, draw P95=0.02 ms.
+Extra photo decode / JPEG encode / settings writes during adjustments: 0 / 0 / 0.
