@@ -17,6 +17,7 @@ public final class EditorLayout extends LinearLayout {
         if(photoArea!=null&&MeasureSpec.getMode(heightSpec)!=MeasureSpec.UNSPECIFIED) {
             int height=Math.max(0,MeasureSpec.getSize(heightSpec)-getPaddingTop()-getPaddingBottom());
             int reserve=dp(collapsed?24+64+76:filmMode?24+64+122:24+64+216+12+76);
+            if(!collapsed&&!filmMode)reserve=Math.min(reserve,Math.max(dp(176),height-dp(110)));
             photoArea.getLayoutParams().height=Math.max(0,((filmMode||collapsed)?height-reserve:Math.min(Math.round(height*.50f),height-reserve)));
         }
         super.onMeasure(widthSpec,heightSpec);

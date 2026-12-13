@@ -1,0 +1,81 @@
+﻿FilmFrame v1.11.1 Android 验证记录
+
+包名 cn.whiteframe.album，versionCode 30，最低 Android 8.0，目标 API 35。
+APK SHA-256 5eeac253f13f7ae26169823a99378e7003e19cce6440edde22933f8aded65398
+v2、v3 签名与 zipalign 4 字节检查通过。证书与 v1.11.0 一致。
+证书 SHA-256 0c61f6185d7f518f80afaf8105354b438dbf4cd9dbda098f2e1917526030a571
+两款机身 JPEG 和胡桃木纹理在 APK 中与 v1.11.0 逐字节一致。
+
+12 项 Robolectric API 28 测试通过。验证了两个机型及四个背景、官方名称下拉菜单、竖图横排及手柄朝上、相机屏幕填满、外部原图完整、滑动缓存命中及动画、独立编辑和同步、重建恢复、各档长边渲染、大小估算及混合方向批量 JPG 导出。横图样片为生成山景，竖图样片为测试插画。未进行实体手机安装和帧率测试。
+
+cameraFrameWorkflow
+.
+Time: 23.925
+
+OK (1 test)
+
+cameraFrameStateAndSmallScreen
+.
+Time: 1.978
+
+OK (1 test)
+
+cameraTwoBodiesFourMaterialsAndResolutions
+.
+Time: 1.532
+
+OK (1 test)
+
+cameraPortraitGeometryAndFullBleedDisplay
+.
+Time: 0.222
+
+OK (1 test)
+
+colorHomeReadsEachPhotosMetadataAndExportsMixedBatchWithMatchingParameters
+.
+Time: 1.745
+
+OK (1 test)
+
+collapsedEntryBothEditorsSwipePhotosAndHomeShowsVersion
+.
+Time: 1.251
+
+OK (1 test)
+
+perPhotoEditsRemainIndependentAndExportUsesBatchSpecifications
+.
+Time: 1.365
+
+OK (1 test)
+
+freshDefaultsExactEightRatiosAndPinnedSyncControl
+.
+Time: 2.086
+
+OK (1 test)
+
+threeDestinationsSquareFrameAndSimpleOverlayHaveSeparateSettings
+.
+Time: 1.737
+
+OK (1 test)
+
+readsOriginalCameraMakeModelExposureAndTimeWithoutInventingMissingValues
+.
+Time: 0.422
+
+OK (1 test)
+
+openingHasNoHorizontalSlideAllSlidersHaveSteppersAndPhotoAnimatorRuns
+.
+Time: 0.464
+
+OK (1 test)
+
+neighboringPhotosPreloadAndSwipesReuseBitmapsInAllModes
+.
+Time: 0.602
+
+OK (1 test)

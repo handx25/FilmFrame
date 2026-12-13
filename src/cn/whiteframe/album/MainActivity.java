@@ -33,12 +33,12 @@ public class MainActivity extends Activity {
     private final String[] customCamera={"","","","","",""};private final ArrayList<Button> cameraModes=new ArrayList<>();
     private final Map<String,Bundle> photoEdits=new HashMap<>();private String editingKey="",activeStampPath="";private View syncButton;private Dialog syncNotice;
     private Bundle defaultsFor(int mode){Bundle b=new Bundle();b.putInt("marginTenths",mode==0?20:26);b.putInt("verticalMarginTenths",mode==0?20:26);b.putInt("cornerTenths",0);b.putInt("borderTenths",6);b.putInt("shadowSizeTenths",40);b.putInt("shadowAngle",45);b.putInt("canvasRatio",0);b.putInt("backgroundMode",0);b.putInt("borderColorMode",0);b.putInt("filmStock",0);b.putInt("watermarkMode",0);b.putInt("watermarkPosition",8);b.putInt("watermarkSize",28);b.putInt("watermarkOpacity",80);b.putInt("watermarkMarginTenths",500);b.putInt("watermarkColor",0);b.putInt("watermarkX",1000);b.putInt("watermarkY",1000);b.putInt("frostBlur",50);b.putBoolean("equalBorders",mode==0);b.putBoolean("ratioLocked",false);b.putBoolean("watermarkBold",false);b.putBoolean("cameraCustom",false);b.putBoolean("borderEnabled",mode==1);b.putBoolean("shadowEnabled",false);b.putBoolean("colorCamera",true);b.putBoolean("colorDate",true);b.putString("watermarkText","FilmFrame");b.putString("colorTitle","Nature's poetry");b.putString("activeStampPath","");b.putStringArray("camera",new String[]{"","","","","",""});return b;}
-    private Bundle captureEditState(){Bundle b=new Bundle();b.putInt("marginTenths",marginTenths);b.putInt("verticalMarginTenths",verticalMarginTenths);b.putInt("cornerTenths",cornerTenths);b.putInt("borderTenths",borderTenths);b.putInt("shadowSizeTenths",shadowSizeTenths);b.putInt("shadowAngle",shadowAngle);b.putInt("canvasRatio",canvasRatio);b.putInt("backgroundMode",backgroundMode);b.putInt("borderColorMode",borderColorMode);b.putInt("filmStock",filmStock);b.putInt("watermarkMode",watermarkMode);b.putInt("watermarkPosition",watermarkPosition);b.putInt("watermarkSize",watermarkSize);b.putInt("watermarkOpacity",watermarkOpacity);b.putInt("watermarkMarginTenths",watermarkMarginTenths);b.putInt("watermarkColor",watermarkColor);b.putInt("watermarkX",watermarkX);b.putInt("watermarkY",watermarkY);b.putInt("frostBlur",frostBlur);b.putBoolean("equalBorders",equalBorders);b.putBoolean("ratioLocked",ratioLocked);b.putBoolean("watermarkBold",watermarkBold);b.putBoolean("cameraCustom",cameraCustom);b.putBoolean("borderEnabled",borderEnabled);b.putBoolean("shadowEnabled",shadowEnabled);b.putBoolean("colorCamera",colorCamera);b.putBoolean("colorDate",colorDate);b.putString("watermarkText",watermarkText);b.putString("colorTitle",colorTitle);b.putString("activeStampPath",activeStampPath);b.putString("filmName",filmName);b.putStringArray("camera",customCamera.clone());return b;}
-    private void applyEditState(Bundle b){marginTenths=b.getInt("marginTenths");verticalMarginTenths=b.getInt("verticalMarginTenths");cornerTenths=b.getInt("cornerTenths");borderTenths=b.getInt("borderTenths");shadowSizeTenths=b.getInt("shadowSizeTenths");shadowAngle=b.getInt("shadowAngle");canvasRatio=b.getInt("canvasRatio");backgroundMode=b.getInt("backgroundMode");borderColorMode=b.getInt("borderColorMode");filmStock=b.getInt("filmStock");watermarkMode=b.getInt("watermarkMode");watermarkPosition=b.getInt("watermarkPosition");watermarkSize=b.getInt("watermarkSize");watermarkOpacity=b.getInt("watermarkOpacity");watermarkMarginTenths=b.getInt("watermarkMarginTenths");watermarkColor=b.getInt("watermarkColor");watermarkX=b.getInt("watermarkX");watermarkY=b.getInt("watermarkY");frostBlur=b.getInt("frostBlur");equalBorders=b.getBoolean("equalBorders");ratioLocked=b.getBoolean("ratioLocked");watermarkBold=b.getBoolean("watermarkBold");cameraCustom=b.getBoolean("cameraCustom");borderEnabled=b.getBoolean("borderEnabled");shadowEnabled=b.getBoolean("shadowEnabled");colorCamera=b.getBoolean("colorCamera");colorDate=b.getBoolean("colorDate");filmName=b.getString("filmName","");watermarkText=b.getString("watermarkText","");colorTitle=b.getString("colorTitle","");String[] values=b.getStringArray("camera");for(int i=0;i<6;i++)customCamera[i]=values==null?"":values[i];loadStamp(b.getString("activeStampPath",""));}
+    private Bundle captureEditState(){Bundle b=new Bundle();if(editorMode==CAMERA_MODE)b.putIntArray("bodySettings",bodyValues.clone());b.putInt("marginTenths",marginTenths);b.putInt("verticalMarginTenths",verticalMarginTenths);b.putInt("cornerTenths",cornerTenths);b.putInt("borderTenths",borderTenths);b.putInt("shadowSizeTenths",shadowSizeTenths);b.putInt("shadowAngle",shadowAngle);b.putInt("canvasRatio",canvasRatio);b.putInt("backgroundMode",backgroundMode);b.putInt("borderColorMode",borderColorMode);b.putInt("filmStock",filmStock);b.putInt("watermarkMode",watermarkMode);b.putInt("watermarkPosition",watermarkPosition);b.putInt("watermarkSize",watermarkSize);b.putInt("watermarkOpacity",watermarkOpacity);b.putInt("watermarkMarginTenths",watermarkMarginTenths);b.putInt("watermarkColor",watermarkColor);b.putInt("watermarkX",watermarkX);b.putInt("watermarkY",watermarkY);b.putInt("frostBlur",frostBlur);b.putBoolean("equalBorders",equalBorders);b.putBoolean("ratioLocked",ratioLocked);b.putBoolean("watermarkBold",watermarkBold);b.putBoolean("cameraCustom",cameraCustom);b.putBoolean("borderEnabled",borderEnabled);b.putBoolean("shadowEnabled",shadowEnabled);b.putBoolean("colorCamera",colorCamera);b.putBoolean("colorDate",colorDate);b.putString("watermarkText",watermarkText);b.putString("colorTitle",colorTitle);b.putString("activeStampPath",activeStampPath);b.putString("filmName",filmName);b.putStringArray("camera",customCamera.clone());return b;}
+    private void applyEditState(Bundle b){bodyValues=CameraFrame.read(b);marginTenths=b.getInt("marginTenths");verticalMarginTenths=b.getInt("verticalMarginTenths");cornerTenths=b.getInt("cornerTenths");borderTenths=b.getInt("borderTenths");shadowSizeTenths=b.getInt("shadowSizeTenths");shadowAngle=b.getInt("shadowAngle");canvasRatio=b.getInt("canvasRatio");backgroundMode=b.getInt("backgroundMode");borderColorMode=b.getInt("borderColorMode");filmStock=b.getInt("filmStock");watermarkMode=b.getInt("watermarkMode");watermarkPosition=b.getInt("watermarkPosition");watermarkSize=b.getInt("watermarkSize");watermarkOpacity=b.getInt("watermarkOpacity");watermarkMarginTenths=b.getInt("watermarkMarginTenths");watermarkColor=b.getInt("watermarkColor");watermarkX=b.getInt("watermarkX");watermarkY=b.getInt("watermarkY");frostBlur=b.getInt("frostBlur");equalBorders=b.getBoolean("equalBorders");ratioLocked=b.getBoolean("ratioLocked");watermarkBold=b.getBoolean("watermarkBold");cameraCustom=b.getBoolean("cameraCustom");borderEnabled=b.getBoolean("borderEnabled");shadowEnabled=b.getBoolean("shadowEnabled");colorCamera=b.getBoolean("colorCamera");colorDate=b.getBoolean("colorDate");filmName=b.getString("filmName","");watermarkText=b.getString("watermarkText","");colorTitle=b.getString("colorTitle","");String[] values=b.getStringArray("camera");for(int i=0;i<6;i++)customCamera[i]=values==null?"":values[i];if(editorMode!=CAMERA_MODE)loadStamp(b.getString("activeStampPath",""));}
     private String editKey(String uri){return editorMode+"|"+uri;}
     private void storeCurrentState(){if(syncingInputs||busy||editingKey.isEmpty()||!photos.contains(editingKey))return;photoEdits.put(editKey(editingKey),captureEditState());}
     private Bundle stateFor(String uri){Bundle state=photoEdits.get(editKey(uri));return state==null?defaultsFor(editorMode):new Bundle(state);}
-    private void switchPhotoState(){String uri=photos.isEmpty()?"":photos.get(index);if(uri.equals(editingKey))return;storeCurrentState();editingKey=uri;applyEditState(uri.isEmpty()?defaultsFor(editorMode):stateFor(uri));syncModeControls();updateSettings();}
+    private void switchPhotoState(){String uri=photos.isEmpty()?"":photos.get(index);if(uri.equals(editingKey))return;storeCurrentState();editingKey=uri;applyEditState(uri.isEmpty()?defaultsFor(editorMode):stateFor(uri));if(editorMode!=CAMERA_MODE){syncModeControls();updateSettings();}}
     private void syncAllPhotos(){if(busy||watermarkLoading||photos.isEmpty())return;storeCurrentState();Bundle state=captureEditState();for(String uri:photos)photoEdits.put(editKey(uri),new Bundle(state));syncButton.announceForAccessibility("已同步到全部 "+photos.size()+" 张照片");LinearLayout card=vertical();card.addView(label("已同步 "+photos.size()+" 张照片",19,INK,true));if(syncNotice!=null)syncNotice.dismiss();Dialog done=styledDialog(card);syncNotice=done;done.setOnDismissListener(d->{if(syncNotice==done)syncNotice=null;});mainHandler.postDelayed(()->{if(done.isShowing())done.dismiss();},1100);}
     private java.io.File newStampFile(){java.io.File directory=new java.io.File(getFilesDir(),"editing-watermarks");directory.mkdirs();return new java.io.File(directory,UUID.randomUUID().toString()+".png");}
     private void loadStamp(String path){if(path.equals(activeStampPath)&&((path.isEmpty()&&watermarkImage==null)||(!path.isEmpty()&&watermarkImage!=null)))return;Bitmap loaded=path.isEmpty()?null:BitmapFactory.decodeFile(path);if(watermarkImage!=null)watermarkImage.recycle();watermarkImage=loaded;activeStampPath=path;watermarkRevision++;}
@@ -83,11 +83,19 @@ public class MainActivity extends Activity {
     private final LruCache<String,Bitmap> thumbnails=new LruCache<String,Bitmap>(8*1024*1024) {
         @Override protected int sizeOf(String key,Bitmap bitmap) { return bitmap.getAllocationByteCount(); }
     };
-    private static final class PreviewEntry {final Bitmap bitmap;final CameraMetadata metadata;final int[] palette;PreviewEntry(Bitmap bitmap,CameraMetadata metadata,int[] palette){this.bitmap=bitmap;this.metadata=metadata;this.palette=palette;}}
+    private Bitmap cameraBackdrop;
+    private static final class PreviewEntry {
+        final Bitmap bitmap,backdrop;
+        final CameraMetadata metadata;
+        final int[] palette;
+        PreviewEntry(Bitmap bitmap,Bitmap backdrop,CameraMetadata metadata,int[] palette){
+            this.bitmap=bitmap;this.backdrop=backdrop;this.metadata=metadata;this.palette=palette;
+        }
+    }
     private final ThreadPoolExecutor previewWorker=new ThreadPoolExecutor(1,1,0L,TimeUnit.MILLISECONDS,new LinkedBlockingDeque<Runnable>());private final Map<String,Runnable> previewJobs=new HashMap<>();private volatile Set<String> wantedPreviews=Collections.emptySet();
     private final HashSet<String> pendingPreviews=new HashSet<>();private String previewKey="";
     private int previewCacheHits;
-    private final LruCache<String,PreviewEntry> previewCache=new LruCache<String,PreviewEntry>(24*1024*1024){@Override protected int sizeOf(String key,PreviewEntry entry){return entry.bitmap.getAllocationByteCount();}@Override protected void entryRemoved(boolean evicted,String key,PreviewEntry old,PreviewEntry replacement){if(old!=replacement&&old.bitmap!=previewBitmap&&!old.bitmap.isRecycled())old.bitmap.recycle();}};
+    private final LruCache<String,PreviewEntry> previewCache=new LruCache<String,PreviewEntry>(24*1024*1024){@Override protected int sizeOf(String key,PreviewEntry entry){return entry.bitmap.getAllocationByteCount()+(entry.backdrop==null?0:entry.backdrop.getAllocationByteCount());}@Override protected void entryRemoved(boolean evicted,String key,PreviewEntry old,PreviewEntry replacement){if(old!=replacement&&old.bitmap!=previewBitmap&&!old.bitmap.isRecycled())old.bitmap.recycle();}};
     private int index,previewToken,outputSize=1080,canvasRatio,quality=95,backgroundMode,borderColorMode,marginTenths=26,borderTenths=6,currentPage;
     private int shadowSizeTenths=40,shadowAngle=45,verticalMarginTenths=26,cornerTenths;
     private Dialog exportDialog;
@@ -115,8 +123,8 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        typography=new AppTypography(this);presets=new PresetStore(this);
-        if(state!=null){editorMode=Math.max(0,Math.min(2,state.getInt("editorMode",0)));homeVisible=state.getBoolean("home",false);}
+        typography=new AppTypography(this);bodyExport=new CameraFrame.Materials(getAssets(),false);presets=new PresetStore(this);
+        if(state!=null){editorMode=Math.max(0,Math.min(CAMERA_MODE,state.getInt("editorMode",0)));homeVisible=state.getBoolean("home",false);}
         if(state!=null) { ArrayList<String> saved=state.getStringArrayList("photos"); if(saved!=null) photos.addAll(saved); index=Math.max(0,Math.min(state.getInt("index"),photos.size()-1)); currentPage=Math.max(0,Math.min(2,state.getInt("page"))); }
         if(state!=null){Bundle saved=state.getBundle("photoEdits");if(saved!=null)for(String key:saved.keySet()){Bundle item=saved.getBundle(key);if(item!=null)photoEdits.put(key,item);}}
         if(state!=null) {
@@ -125,7 +133,7 @@ public class MainActivity extends Activity {
             quality=Math.max(1,Math.min(100,state.getInt("batchQuality",95)));
         }
         applyEditState(photos.isEmpty()?defaultsFor(editorMode):stateFor(photos.get(index)));editingKey=photos.isEmpty()?"":photos.get(index);buildUi();updateSelection();updateSettings();showPage(currentPage);applyEditorMode();if(homeVisible)showHome();else{panelExpanded=false;applyEditorMode();}loadPreview();
-        if(state==null){String version="1.10.14";try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(PackageManager.NameNotFoundException ignored){}if(version==null||version.isEmpty())version="1.10.14";intro=new IntroView(this,typography,version);stage.addView(intro,new FrameLayout.LayoutParams(-1,-1));mainHandler.postDelayed(finishIntro,IntroView.DURATION_MS);}else requestInitialAlbumPermission();
+        if(state==null){String version="1.11.1";try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(PackageManager.NameNotFoundException ignored){}if(version==null||version.isEmpty())version="1.11.1";intro=new IntroView(this,typography,version);stage.addView(intro,new FrameLayout.LayoutParams(-1,-1));mainHandler.postDelayed(finishIntro,IntroView.DURATION_MS);}else requestInitialAlbumPermission();
     }
     private int dp(float value) { return Math.round(value*getResources().getDisplayMetrics().density); }
     private void finishIntro() {if(destroyed)return;if(intro!=null){stage.removeView(intro);intro=null;}requestInitialAlbumPermission();}
@@ -175,6 +183,202 @@ public class MainActivity extends Activity {
         for(Map.Entry<SeekBar,Button[]> entry:allSteppers.entrySet()){SeekBar seek=entry.getKey();Button[] buttons=entry.getValue();buttons[0].setEnabled(!busy&&seek.isEnabled()&&seek.getProgress()>0);buttons[1].setEnabled(!busy&&seek.isEnabled()&&seek.getProgress()<seek.getMax());for(Button button:buttons)button.setAlpha(button.isEnabled()?1f:.3f);}
         for(Button b:new Button[]{marginMinus,marginPlus,verticalMarginMinus,verticalMarginPlus,cornerMinus,cornerPlus,borderMinus,borderPlus,shadowSizeMinus,shadowSizePlus,shadowAngleMinus,shadowAnglePlus}) b.setAlpha(b.isEnabled()?1f:.3f);
     }
+    private static final int CAMERA_MODE=3;
+    private static final String[] NORMAL_TABS={"画框","画布","水印"}, BODY_TABS={"机身","背景","水印"};
+    private int[] bodyValues=CameraFrame.DEFAULT.clone();
+    private Button modelPicker;
+    private PopupWindow modelMenu;
+    private final MaterialTile[] deskChoices=new MaterialTile[4];
+    private final SeekBar[] bodySliders=new SeekBar[CameraFrame.DEFAULT.length];
+    private final TextView[] bodyLabels=new TextView[CameraFrame.DEFAULT.length];
+    private final String[] sliderTitles=new String[CameraFrame.DEFAULT.length];
+    private CameraFrame.Materials bodyPreview,bodyExport;
+    private boolean loadingBodies,bodyFailed;
+    private void loadBodies(){
+        if(bodyPreview!=null||loadingBodies||destroyed)return;
+        loadingBodies=true;bodyFailed=false;
+        CameraFrame.Materials mat=new CameraFrame.Materials(getAssets(),true);
+        previewWorker.execute(()->{
+            boolean ok=false;
+            try{mat.load(0,1080,true);mat.load(1,1080,false);ok=true;}
+            catch(java.io.IOException|RuntimeException|OutOfMemoryError failure){
+                android.util.Log.e("FilmFrame","Camera preview",failure);
+            }
+            final boolean loaded=ok;
+            runOnUiThread(()->{
+                loadingBodies=false;
+                if(destroyed||!loaded||homeVisible||editorMode!=CAMERA_MODE){mat.release();bodyFailed=!loaded;}
+                else bodyPreview=mat;
+                if(!destroyed){preview.invalidate();deskChoices[3].invalidate();}
+            });
+        });
+    }
+    private int pageIndex(int tab){
+        return editorMode==CAMERA_MODE?pages.length+1+tab:editorMode==2?pages.length:tab;
+    }
+    private void updateNav(){
+        String[] titles=editorMode==CAMERA_MODE?BODY_TABS:NORMAL_TABS;
+        for(int i=0;i<3;i++){
+            NavItem nav=navButtons.get(i);
+            if(!titles[i].contentEquals(nav.text.getText())){
+                nav.text.setText(titles[i]);nav.setContentDescription("切换到"+titles[i]+"页面");nav.icon.invalidate();
+            }
+        }
+    }
+    private void bodyChange(int key,int value){
+        if(syncingInputs||busy||editorMode!=CAMERA_MODE||bodyValues[key]==value)return;
+        bodyValues[key]=value;saveSettings();refreshBody();updateStepperButtons();
+        requestSizeEstimate();preview.invalidate();
+    }
+    private LinearLayout bodyPanel(int index){
+        LinearLayout pane=panel(null);pane.setPadding(0,0,0,0);pane.setTag("bodyPage:"+index);
+        ScrollView scroll=settingsScroll("bodyScroll:"+index);
+        LinearLayout stack=vertical();stack.setPadding(dp(16),dp(11),dp(16),dp(12));
+        scroll.addView(stack,new ScrollView.LayoutParams(-1,-2));pane.addView(scroll,new LinearLayout.LayoutParams(-1,-1));
+        pageHost.addView(pane,new FrameLayout.LayoutParams(-1,-1));return stack;
+    }
+    private void bodySlider(LinearLayout stack,int key,String title,int min,int max){
+        sliderTitles[key]=title;
+        TextView name=label("",13,INK,true);bodyLabels[key]=name;stack.addView(name);
+        SeekBar bar=frameSlider(stack,max-min,bodyValues[key]-min,"body:"+CameraFrame.KEYS[key]);
+        bodySliders[key]=bar;bar.setContentDescription(title);
+        allSteppers.get(bar)[0].setContentDescription("减少"+title+" 1");
+        allSteppers.get(bar)[1].setContentDescription("增加"+title+" 1");
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+            public void onProgressChanged(SeekBar s,int value,boolean user){bodyChange(key,min+value);}
+            public void onStartTrackingTouch(SeekBar s){}
+            public void onStopTrackingTouch(SeekBar s){}
+        });
+    }
+    private void buildBodyPages(){
+        LinearLayout body=bodyPanel(0);
+        body.addView(label("相机型号",13,INK,true));
+        space(body,5);
+        modelPicker=button("",false);
+        modelPicker.setTag("body:model");
+        modelPicker.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+        modelPicker.setPadding(dp(13),0,dp(13),0);
+        modelPicker.setCompoundDrawables(null,null,new ModelMark(false),null);
+        modelPicker.setOnClickListener(v->showModelMenu());
+        body.addView(modelPicker,new LinearLayout.LayoutParams(-1,dp(42)));
+        space(body,6);bodySlider(body,CameraFrame.SIZE,"机身大小",35,88);
+        bodySlider(body,CameraFrame.Y,"垂直位置",0,100);
+        LinearLayout desk=bodyPanel(1);desk.addView(label("背景材质",13,INK,true));space(desk,5);
+        LinearLayout tiles=row();desk.addView(tiles,new LinearLayout.LayoutParams(-1,dp(67)));
+        for(int i=0;i<4;i++){
+            final int id=i;MaterialTile tile=new MaterialTile(i);deskChoices[i]=tile;
+            tile.setOnClickListener(v->bodyChange(CameraFrame.DESK,id));
+            tiles.addView(tile,new LinearLayout.LayoutParams(0,-1,1));
+        }
+        space(desk,6);bodySlider(desk,CameraFrame.LIGHT,"光影强度",0,100);
+        bodySlider(desk,CameraFrame.SHADE,"阴影",0,100);
+    }
+    private void showModelMenu(){
+        if(busy||editorMode!=CAMERA_MODE)return;
+        closeModelMenu();
+        LinearLayout menu=vertical();
+        menu.setTag("body:modelMenu");
+        menu.setBackground(background(Color.WHITE,INSET_RADIUS,HAIRLINE));
+        menu.setPadding(dp(5),dp(5),dp(5),dp(5));
+        for(int i=0;i<CameraFrame.MODELS.length;i++){
+            int choice=i;
+            Button row=button(CameraFrame.MODELS[i],false);
+            boolean selected=bodyValues[CameraFrame.MODEL]==i;
+            row.setTag("body:model:"+i);
+            row.setSelected(selected);
+            row.setTextColor(selected?GREEN:INK);
+            row.setBackground(surface(selected?0xffe1ecdf:Color.WHITE,INSET_RADIUS,0));
+            row.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+            row.setPadding(dp(10),0,dp(9),0);
+            if(selected)row.setCompoundDrawables(null,null,new ModelMark(true),null);
+            row.setOnClickListener(v->{closeModelMenu();bodyChange(CameraFrame.MODEL,choice);});
+            menu.addView(row,new LinearLayout.LayoutParams(-1,dp(44)));
+        }
+        PopupWindow popup=new PopupWindow(menu,modelPicker.getWidth(),dp(98),true);
+        popup.setBackgroundDrawable(background(Color.TRANSPARENT,INSET_RADIUS,0));
+        popup.setElevation(dp(5));
+        popup.setOutsideTouchable(true);
+        popup.setOnDismissListener(()->{if(modelMenu==popup)modelMenu=null;});
+        modelMenu=popup;
+        popup.showAsDropDown(modelPicker,0,dp(4));
+    }
+    private void closeModelMenu(){
+        if(modelMenu!=null)modelMenu.dismiss();
+    }
+    private class ModelMark extends Drawable {
+        private final boolean check;
+        private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+        ModelMark(boolean check){
+            this.check=check;
+            setBounds(0,0,dp(18),dp(18));
+            paint.setColor(GREEN);paint.setStrokeWidth(dp(1.8f));paint.setStrokeCap(Paint.Cap.ROUND);
+        }
+        public void draw(Canvas c){
+            c.drawLine(dp(3),dp(check?9:7),dp(8),dp(12),paint);
+            c.drawLine(dp(8),dp(12),dp(15),dp(check?5:7),paint);
+        }
+        public void setAlpha(int alpha){paint.setAlpha(alpha);}
+        public void setColorFilter(ColorFilter f){paint.setColorFilter(f);}
+        public int getOpacity(){return PixelFormat.TRANSLUCENT;}
+    }
+    private void refreshBody(){
+        if(editorMode!=CAMERA_MODE||modelPicker==null)return;
+        boolean previous=syncingInputs;
+        syncingInputs=true;
+        try{
+            String model=CameraFrame.MODELS[bodyValues[CameraFrame.MODEL]];
+            if(!model.contentEquals(modelPicker.getText())){
+                modelPicker.setText(model);
+                modelPicker.setContentDescription("相机型号，"+model+"，展开选择");
+            }
+            modelPicker.setEnabled(!busy);
+            for(int i=0;i<deskChoices.length;i++){
+                MaterialTile tile=deskChoices[i];
+                tile.setEnabled(!busy);
+                boolean selected=bodyValues[CameraFrame.DESK]==i;
+                if(tile.isSelected()!=selected){tile.setSelected(selected);tile.invalidate();}
+            }
+            for(int i=0;i<bodySliders.length;i++)if(bodySliders[i]!=null){
+                boolean applies=i!=CameraFrame.LIGHT||bodyValues[CameraFrame.DESK]!=1;
+                bodyLabels[i].setVisibility(applies?View.VISIBLE:View.GONE);
+                ((View)bodySliders[i].getParent()).setVisibility(applies?View.VISIBLE:View.GONE);
+                bodySliders[i].setEnabled(!busy&&applies);
+                bodySliders[i].setProgress(bodyValues[i]-(i==CameraFrame.SIZE?35:0));
+                String title=sliderTitles[i]+"  "+bodyValues[i];
+                if(!title.contentEquals(bodyLabels[i].getText()))bodyLabels[i].setText(title);
+            }
+        }finally{syncingInputs=previous;}
+    }
+    private class MaterialTile extends View {
+        final int desk;final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
+        MaterialTile(int index){super(MainActivity.this);desk=index;setContentDescription(CameraFrame.FINISH[index]);
+            setTag("body:desk:"+index);setFocusable(true);}
+        @Override protected void onDraw(Canvas c){
+            float mid=getWidth()/2f,half=Math.min(dp(22),mid-dp(4));
+            RectF box=new RectF(mid-half,dp(3),mid+half,dp(46));int r=dp(11);
+            int saved=c.save();Path clip=new Path();clip.addRoundRect(box,r,r,Path.Direction.CW);c.clipPath(clip);
+            p.setStyle(Paint.Style.FILL);p.setColor(Color.WHITE);
+            if(desk==3&&bodyPreview!=null)c.drawBitmap(bodyPreview.wood(),null,box,p);
+            else{
+                int[][] colors={{0xfff9f2da,0xffa4bcba,0xff43534d},{-1,-1},{0xff59595b,0xff101012},{0xff915535,0xff35180f}};
+                p.setShader(new LinearGradient(box.left,0,box.right,box.bottom,colors[desk],null,Shader.TileMode.CLAMP));
+                c.drawRect(box,p);p.setShader(null);
+            }
+            c.restoreToCount(saved);
+            p.setColor(isSelected()?GREEN:HAIRLINE);p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(dp(isSelected()?2:1));c.drawRoundRect(box,r,r,p);
+            if(isSelected()){
+                float x=box.right-dp(6),y=dp(9);p.setStyle(Paint.Style.FILL);p.setColor(Color.WHITE);
+                c.drawCircle(x,y,dp(9),p);p.setColor(GREEN);c.drawCircle(x,y,dp(8),p);
+                p.setColor(Color.WHITE);p.setStrokeWidth(dp(1.6f));p.setStrokeCap(Paint.Cap.ROUND);
+                c.drawLine(x-dp(4),y,x-dp(1),y+dp(3),p);c.drawLine(x-dp(1),y+dp(3),x+dp(4),y-dp(3),p);
+            }
+            p.setStyle(Paint.Style.FILL);p.setColor(isSelected()?GREEN:INK);p.setTextAlign(Paint.Align.CENTER);
+            p.setTextSize(dp(11));p.setTypeface(typography.chinese(isSelected()));
+            c.drawText(CameraFrame.FINISH[desk],mid,dp(62),p);
+        }
+    }
+
     private void buildUi() {
         EditorLayout root=new EditorLayout(this);editor=root; root.setTag("editor");root.setBackgroundColor(BG);
         if(Build.VERSION.SDK_INT>=35) root.setOnApplyWindowInsetsListener((v,insets)->{ Insets i=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()); v.setPadding(i.left,i.top,i.right,i.bottom); return insets; });
@@ -238,6 +442,7 @@ public class MainActivity extends Activity {
             host.addView(pages[i],new FrameLayout.LayoutParams(-1,-1));
         }
         host.addView(colorOptions,new FrameLayout.LayoutParams(-1,-1));
+        buildBodyPages();
         FrameLayout dock=new FrameLayout(this); dock.setClipChildren(false); dock.setClipToPadding(false);
         LinearLayout navigation=row(); navigation.setPadding(dp(6),dp(5),dp(6),dp(5)); navigation.setBackground(background(0xFCFFFFFF,PILL_RADIUS,HAIRLINE)); navigation.setElevation(0);
         String[] names={"画框","画布","水印"};
@@ -322,12 +527,17 @@ public class MainActivity extends Activity {
     private int effectiveBackground(){return editorMode==1?0:backgroundMode;}
     private void drawWatermark(Canvas canvas,FrameGeometry geometry,int mode,WatermarkRenderer.Spec spec,Bitmap stamp,int x,int y){if(mode==1)WatermarkRenderer.drawOutside(canvas,geometry,spec,stamp,typography);else WatermarkRenderer.drawFree(canvas,geometry.canvasWidth,geometry.canvasHeight,spec,stamp,typography,x/10.0,y/10.0);}
 
-    private void applyEditorMode(){boolean square=editorMode==1,color=editorMode==2;editor.setFilmMode(false);pageHost.setVisibility(panelExpanded?View.VISIBLE:View.GONE);editor.setCollapsed(!panelExpanded);filmOptions.setVisibility(View.GONE);navButtons.get(1).setVisibility(square||color?View.GONE:View.VISIBLE);navButtons.get(2).setVisibility(color?View.GONE:View.VISIBLE);editor.findViewWithTag("equalRow").setVisibility(editorMode==0?View.VISIBLE:View.GONE);syncingInputs=true;equalSwitch.setChecked(equalBorders);syncingInputs=false;equalSwitch.setEnabled(!busy);editorTitle.setText(color?"色卡边框":square?"胶片边框":"FilmFrame");editorTitle.setTextSize(editorMode==0?22:18);marginLabel.setText((square?"最小留白  ":"横向边框粗细  ")+percent(marginTenths));verticalMarginLabel.setVisibility(square?View.GONE:View.VISIBLE);((View)verticalMarginSeek.getParent()).setVisibility(square?View.GONE:View.VISIBLE);editor.findViewWithTag("borderRow").setVisibility(square?View.VISIBLE:View.GONE);borderDetails.setVisibility(square&&borderEnabled?View.VISIBLE:View.GONE);shadowDetails.setVisibility(shadowEnabled?View.VISIBLE:View.GONE);for(int i=0;i<navButtons.size();i++)navButtons.get(i).setActive(panelExpanded&&i==currentPage);editor.requestLayout();}
-    private void showHome(){if(busy||watermarkLoading)return;homeVisible=true;editor.setVisibility(View.GONE);if(home.getParent()==null)stage.addView(home,new FrameLayout.LayoutParams(-1,-1));home.setVisibility(View.VISIBLE);home.requestApplyInsets();saveSettings();}
-    private void enterEditor(int mode){if(busy||watermarkLoading)return;storeCurrentState();editorMode=Math.max(0,Math.min(2,mode));String prefix=editorMode+"|";for(String key:new ArrayList<>(photoEdits.keySet()))if(key.startsWith(prefix))photoEdits.remove(key);editingKey="";applyEditState(defaultsFor(editorMode));syncModeControls();currentPage=0;panelExpanded=false;homeVisible=false;preview.clearPhotoSlide();if(home.getParent()!=null)stage.removeView(home);editor.setVisibility(View.VISIBLE);applyEditorMode();loadPreview();updateSelection();updateSettings();editor.requestApplyInsets();}
+    private void applyEditorMode(){updateNav();if(editorMode==CAMERA_MODE&&!homeVisible&&!bodyFailed)loadBodies();boolean square=editorMode==1,color=editorMode==2;editor.setFilmMode(false);pageHost.setVisibility(panelExpanded?View.VISIBLE:View.GONE);editor.setCollapsed(!panelExpanded);filmOptions.setVisibility(View.GONE);navButtons.get(1).setVisibility(square||color?View.GONE:View.VISIBLE);navButtons.get(2).setVisibility(color||editorMode==CAMERA_MODE?View.GONE:View.VISIBLE);editor.findViewWithTag("equalRow").setVisibility(editorMode==0?View.VISIBLE:View.GONE);syncingInputs=true;equalSwitch.setChecked(equalBorders);syncingInputs=false;equalSwitch.setEnabled(!busy);editorTitle.setText(editorMode==CAMERA_MODE?"相机边框":color?"色卡边框":square?"胶片边框":"FilmFrame");editorTitle.setTextSize(editorMode==0?22:18);marginLabel.setText((square?"最小留白  ":"横向边框粗细  ")+percent(marginTenths));verticalMarginLabel.setVisibility(square?View.GONE:View.VISIBLE);((View)verticalMarginSeek.getParent()).setVisibility(square?View.GONE:View.VISIBLE);editor.findViewWithTag("borderRow").setVisibility(square?View.VISIBLE:View.GONE);borderDetails.setVisibility(square&&borderEnabled?View.VISIBLE:View.GONE);shadowDetails.setVisibility(shadowEnabled?View.VISIBLE:View.GONE);for(int i=0;i<navButtons.size();i++)navButtons.get(i).setActive(panelExpanded&&i==currentPage);editor.requestLayout();}
+    private void showHome(){if(busy||watermarkLoading)return;
+        if(editorMode==CAMERA_MODE){closeModelMenu();bodyPreview=null;cancelSizeEstimate();worker.execute(bodyExport::release);}
+        homeVisible=true;editor.setVisibility(View.GONE);if(home.getParent()==null)stage.addView(home,new FrameLayout.LayoutParams(-1,-1));home.setVisibility(View.VISIBLE);home.requestApplyInsets();saveSettings();}
+    private void enterEditor(int mode){if(busy||watermarkLoading)return;storeCurrentState();int nextMode=Math.max(0,Math.min(CAMERA_MODE,mode));
+        if((nextMode==CAMERA_MODE)!=(editorMode==CAMERA_MODE))previewCache.evictAll();
+        editorMode=nextMode;bodyFailed=false;String prefix=editorMode+"|";for(String key:new ArrayList<>(photoEdits.keySet()))if(key.startsWith(prefix))photoEdits.remove(key);editingKey="";applyEditState(defaultsFor(editorMode));syncModeControls();currentPage=0;panelExpanded=false;homeVisible=false;preview.clearPhotoSlide();if(home.getParent()!=null)stage.removeView(home);editor.setVisibility(View.VISIBLE);applyEditorMode();loadPreview();updateSelection();updateSettings();editor.requestApplyInsets();}
     private void animatePanel(){android.transition.TransitionManager.endTransitions(editor);if(android.animation.ValueAnimator.areAnimatorsEnabled()&&editor.isLaidOut()){android.transition.TransitionSet set=new android.transition.TransitionSet();set.addTransition(new android.transition.ChangeBounds());set.addTransition(new android.transition.Slide(Gravity.BOTTOM).addTarget(pageHost));set.setDuration(220);android.transition.TransitionManager.beginDelayedTransition(editor,set);}}
     private void collapsePanel(){
-        pageHost.showImmediate(editorMode==2?pages.length:currentPage);
+        closeModelMenu();
+        pageHost.showImmediate(pageIndex(currentPage));
         animatePanel();
         panelExpanded=false;
         pageHost.setVisibility(View.GONE);
@@ -336,8 +546,9 @@ public class MainActivity extends Activity {
         editor.requestLayout();
     }
     private void showPage(int page) {
-        if(editorMode==2||(editorMode==1&&page==1)) page=0;
-        int panel=editorMode==2?pages.length:page;
+        closeModelMenu();
+        if(editorMode==2||(editorMode==1&&page==1)||(editorMode==CAMERA_MODE&&page==2)) page=0;
+        int panel=pageIndex(page);
         if(!panelExpanded) {
             pageHost.showImmediate(panel);
             animatePanel();
@@ -349,7 +560,7 @@ public class MainActivity extends Activity {
         pageHost.setVisibility(View.VISIBLE);
         editor.setCollapsed(false);
         for(int i=0;i<navButtons.size();i++) navButtons.get(i).setActive(i==page);
-        if(page==1) revealRatio();
+        if(page==1&&editorMode==0) revealRatio();
         editor.requestLayout();
     }
     private void revealRatio(){ratioScroller.post(()->{if(destroyed||currentPage!=1)return;View selected=ratioButtons.get(canvasRatio);ratioScroller.scrollTo(Math.max(0,selected.getLeft()-(ratioScroller.getWidth()-selected.getWidth())/2),0);});}
@@ -369,12 +580,19 @@ public class MainActivity extends Activity {
         }
         return PhotoShadow.geometry(width,height,horizontal,renderVertical(mode,horizontal,vertical,longest,longest,wm),border,longest,longest,shadow);
     }
-    private int[] dimensions(){if(previewBitmap!=null){if(editorMode==2)return ColorWatermarkRenderer.dimensions(previewBitmap.getWidth(),previewBitmap.getHeight(),outputSize);FrameGeometry g=frameGeometry(previewBitmap,outputSize,editorMode,marginTenths/10.0,verticalMarginTenths/10.0,ratioLocked?canvasRatio:-1,effectiveBorderPercent(),shadowSpec(),watermarkSpec());return new int[]{g.canvasWidth,g.canvasHeight};}return editorMode==1?new int[]{outputSize,outputSize}:CanvasSpec.dimensions(canvasRatio,outputSize);}
+    private int[] dimensions(){if(editorMode==CAMERA_MODE)return previewBitmap==null?new int[]{outputSize*3/4,outputSize}:CameraFrame.dimensions(previewBitmap,outputSize);if(previewBitmap!=null){if(editorMode==2)return ColorWatermarkRenderer.dimensions(previewBitmap.getWidth(),previewBitmap.getHeight(),outputSize);FrameGeometry g=frameGeometry(previewBitmap,outputSize,editorMode,marginTenths/10.0,verticalMarginTenths/10.0,ratioLocked?canvasRatio:-1,effectiveBorderPercent(),shadowSpec(),watermarkSpec());return new int[]{g.canvasWidth,g.canvasHeight};}return editorMode==1?new int[]{outputSize,outputSize}:CanvasSpec.dimensions(canvasRatio,outputSize);}
     private String percent(int tenths) { return String.format(Locale.ROOT,"%.1f",tenths/10.0); }
     private void saveSettings(){storeCurrentState();}
     private double effectiveBorderPercent(){return editorMode==1&&borderEnabled?borderTenths/10.0:0.0;}
     private PhotoShadow.Spec shadowSpec(){return new PhotoShadow.Spec(shadowEnabled,shadowSizeTenths/10.0,shadowAngle);}
     private void updateSettings() {
+        if(editorMode==CAMERA_MODE){
+            refreshBody();updateStepperButtons();
+            qualityLabel.setText("JPG 输出质量  "+quality);
+            for(Button b:resolutionButtons)styleChoice(b,((Integer)b.getTag())==outputSize,true);
+            requestSizeEstimate();preview.invalidate();
+            return;
+        }
         marginLabel.setText((editorMode==1?"最小留白  ":"横向边框粗细  ")+percent(marginTenths));verticalMarginLabel.setText("竖向边框粗细  "+percent(verticalMarginTenths));cornerLabel.setText("照片圆角  "+percent(cornerTenths)); borderLabel.setText("边框粗细  "+percent(borderTenths)); qualityLabel.setText("JPG 输出质量  "+quality+"");
         borderDetails.setVisibility(borderEnabled?View.VISIBLE:View.GONE);borderSeek.setEnabled(!busy&&borderEnabled);for(Button b:borderColorButtons)b.setEnabled(!busy&&borderEnabled);borderSwitch.setChecked(borderEnabled);borderSwitch.setEnabled(!busy);
         shadowSwitch.setChecked(shadowEnabled);shadowSwitch.setEnabled(!busy);shadowDetails.setVisibility(shadowEnabled?View.VISIBLE:View.GONE);shadowSizeSeek.setEnabled(!busy&&shadowEnabled);shadowAngleSeek.setEnabled(!busy&&shadowEnabled);shadowSizeLabel.setText("阴影大小  "+percent(shadowSizeTenths));shadowAngleLabel.setText("阴影角度  "+shadowAngle+"°");
@@ -385,17 +603,20 @@ public class MainActivity extends Activity {
         frostControls.setVisibility(backgroundMode==2?View.VISIBLE:View.GONE);frostLabel.setText("毛玻璃模糊度  "+frostBlur);frostSeek.setEnabled(!busy);
         int[] d=dimensions(); canvasSummary.setText("当前画布  "+(ratioLocked?CanvasSpec.LABELS[canvasRatio]:"自由")+"  ·  "+d[0]+" × "+d[1]);requestSizeEstimate();applyEditorMode(); preview.invalidate();
     }
-    private String sizeKey(){return photos.isEmpty()?"":photos.get(index)+"|"+editorMode+"|"+frostBlur+"|"+equalBorders+"|"+ratioLocked+"|"+cameraCustom+"|"+filmName+"|"+Arrays.toString(customCamera)+"|"+filmStock+"|"+watermarkX+"|"+watermarkY+"|"+watermarkSpec().key()+"|"+watermarkRevision+"|"+colorTitle+"|"+colorCamera+"|"+colorDate+"|"+outputSize+"|"+canvasRatio+"|"+quality+"|"+backgroundMode+"|"+marginTenths+"|"+verticalMarginTenths+"|"+cornerTenths+"|"+borderEnabled+"|"+borderTenths+"|"+borderColorMode+"|"+shadowEnabled+"|"+shadowSizeTenths+"|"+shadowAngle;}
+    private String sizeKey(){return photos.isEmpty()?"":photos.get(index)+"|"+editorMode+"|"+Arrays.toString(bodyValues)+"|"+frostBlur+"|"+equalBorders+"|"+ratioLocked+"|"+cameraCustom+"|"+filmName+"|"+Arrays.toString(customCamera)+"|"+filmStock+"|"+watermarkX+"|"+watermarkY+"|"+watermarkSpec().key()+"|"+watermarkRevision+"|"+colorTitle+"|"+colorCamera+"|"+colorDate+"|"+outputSize+"|"+canvasRatio+"|"+quality+"|"+backgroundMode+"|"+marginTenths+"|"+verticalMarginTenths+"|"+cornerTenths+"|"+borderEnabled+"|"+borderTenths+"|"+borderColorMode+"|"+shadowEnabled+"|"+shadowSizeTenths+"|"+shadowAngle;}
     private void updateOutputSummary(){int[] d=dimensions();String size=photos.isEmpty()?"—":estimatedBytes>=0?"约 "+JpegSizeEstimator.format(estimatedBytes):estimatedBytes==-2?"大小暂不可用":"大小计算中…";String dimensions=editorMode>0&&previewBitmap==null?"长边 "+outputSize+" px":d[0]+" × "+d[1]+" px";outputSummary.setText("当前照片  "+dimensions+"  ·  JPG  ·  "+quality+"  ·  "+size);}
     private void cancelSizeEstimate(){mainHandler.removeCallbacks(estimateTask);sizeToken++;pendingSizeKey="";}
     private void requestSizeEstimate(){
-        if(busy||destroyed)return;String key=sizeKey();
+        if(busy||destroyed||homeVisible)return;String key=sizeKey();
         if(key.isEmpty()){cancelSizeEstimate();measuredSizeKey="";estimatedBytes=-1;updateOutputSummary();return;}
         if(key.equals(measuredSizeKey)||key.equals(pendingSizeKey)){updateOutputSummary();return;}
         cancelSizeEstimate();measuredSizeKey="";estimatedBytes=-1;pendingSizeKey=key;updateOutputSummary();mainHandler.postDelayed(estimateTask,250);
     }
     private WatermarkRenderer.Spec watermarkFor(Bundle state){return new WatermarkRenderer.Spec(state.getInt("watermarkMode"),state.getString("watermarkText",""),state.getInt("watermarkPosition"),state.getInt("watermarkSize"),state.getInt("watermarkOpacity"),state.getInt("watermarkColor")==1?Color.WHITE:Color.BLACK,state.getInt("watermarkMarginTenths")/10.0,state.getBoolean("watermarkBold"));}
     private Bitmap renderEdited(Bitmap source,Uri uri,Bundle state,int mode,int longest) throws java.io.IOException {
+        if(mode==CAMERA_MODE){
+            return CameraFrame.render(bodyExport,source,longest,CameraFrame.read(state));
+        }
         if(mode==2)return ColorWatermarkRenderer.render(source,longest,new ColorWatermarkRenderer.Spec(state.getString("colorTitle",""),state.getBoolean("colorCamera"),state.getBoolean("colorDate"),state.getBoolean("cameraCustom")?state.getString("filmName",""):""),resolveMetadata(CameraMetadata.read(getContentResolver(),uri),state.getBoolean("cameraCustom"),state.getStringArray("camera")),typography);
         WatermarkRenderer.Spec wm=watermarkFor(state);PhotoShadow.Spec shadow=new PhotoShadow.Spec(state.getBoolean("shadowEnabled"),state.getInt("shadowSizeTenths")/10.0,state.getInt("shadowAngle"));FrameGeometry geometry=frameGeometry(source,longest,mode,state.getInt("marginTenths")/10.0,state.getInt("verticalMarginTenths")/10.0,state.getBoolean("ratioLocked")?state.getInt("canvasRatio"):-1,mode==1&&state.getBoolean("borderEnabled")?state.getInt("borderTenths")/10.0:0,shadow,wm);
         Bitmap stamp=null,result=null;try{String path=state.getString("activeStampPath","");if(wm.mode==2&&!path.isEmpty()){stamp=BitmapFactory.decodeFile(path);if(stamp==null)throw new java.io.IOException("图片水印无法读取，请重新导入");}result=FrameRenderer.render(source,geometry,mode==1?0:state.getInt("backgroundMode"),state.getInt("borderColorMode")==1?Color.WHITE:Color.BLACK,shadow,state.getInt("cornerTenths")/10.0,state.getInt("frostBlur"));drawWatermark(new Canvas(result),geometry,mode,wm,stamp,state.getInt("watermarkX"),state.getInt("watermarkY"));return result;}catch(RuntimeException|OutOfMemoryError e){if(result!=null)result.recycle();throw e;}finally{if(stamp!=null)stamp.recycle();}
@@ -403,8 +624,18 @@ public class MainActivity extends Activity {
     private void estimateCurrentSize(){
         if(destroyed||busy||photos.isEmpty())return;final int token=sizeToken,mode=editorMode,longest=outputSize,selectedQuality=quality;final String key=pendingSizeKey;final Uri uri=Uri.parse(photos.get(index));final Bundle state=captureEditState();worker.execute(()->{Bitmap source=null,output=null;long bytes=-2;try{if(token!=sizeToken)return;source=FrameRenderer.decode(getContentResolver(),uri,longest);if(token!=sizeToken)return;output=renderEdited(source,uri,state,mode,longest);if(token!=sizeToken)return;bytes=JpegSizeEstimator.measure(output,selectedQuality);}catch(Exception|OutOfMemoryError ignored){}finally{if(source!=null)source.recycle();if(output!=null)output.recycle();}final long measured=bytes;runOnUiThread(()->{if(destroyed||token!=sizeToken)return;pendingSizeKey="";measuredSizeKey=key;estimatedBytes=measured;updateOutputSummary();});});
     }
-    private void select(int target) { if(!busy&&!watermarkLoading&&target>=0&&target<photos.size()&&target!=index) {preview.captureSlide(target>index?1:-1);index=target; updateSelection(); loadPreview();} }
+    private void select(int target) {
+        if(busy||watermarkLoading||target<0||target>=photos.size()||target==index)return;
+        preview.captureSlide(target>index?1:-1);
+        setThumbnailSelected(index,false);
+        index=target;
+        setThumbnailSelected(index,true);
+        position.setText("当前 "+(index+1)+" / "+photos.size());
+        revealCurrentThumbnail();
+        loadPreview();
+    }
     private void updateSelection() {
+        refreshBody();
         syncButton.setEnabled(!busy&&!watermarkLoading&&photos.size()>1);syncButton.invalidate();count.setText(photos.isEmpty()?"尚未导入照片":"已导入 "+photos.size()+" 张"); position.setText(photos.isEmpty()?"":"当前 "+(index+1)+" / "+photos.size());
         updateWatermarkControls();updateFilmChoices();updateStepperButtons(); for(Button b:colorButtons) b.setEnabled(!busy);
         for(Button b:borderColorButtons)b.setEnabled(!busy&&borderEnabled);borderSwitch.setEnabled(!busy);
@@ -426,13 +657,20 @@ public class MainActivity extends Activity {
         addTile.setEnabled(!busy); addTile.setAlpha(busy?.4f:1f); clearTile.setEnabled(!busy&&!photos.isEmpty()); clearTile.setAlpha(clearTile.isEnabled()?1f:.35f);
         loadVisibleThumbnails();
         requestSizeEstimate();
+        revealCurrentThumbnail();
+    }
+    private void setThumbnailSelected(int at,boolean selected){
+        strip.getChildAt(at).setSelected(selected);
+        invalidateThumbnail(at);
+    }
+    private void revealCurrentThumbnail(){
         horizontal.post(()->{ if(destroyed) return; int x=index*dp(64),visible=horizontal.getWidth()-dp(32); if(x<horizontal.getScrollX()) horizontal.scrollTo(x,0); else if(x+dp(56)>horizontal.getScrollX()+visible) horizontal.scrollTo(Math.max(0,x+dp(56)-visible),0); loadVisibleThumbnails(); });
     }
     private void addStripTile(View tile) {LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(56),dp(56)); lp.rightMargin=dp(8); strip.addView(tile,lp);}
     private void invalidateThumbnail(int target) {if(target>=0&&target<photos.size()&&target<strip.getChildCount()) {FrameLayout tile=(FrameLayout)strip.getChildAt(target); tile.invalidate(); tile.getChildAt(0).invalidate();}}
     private void removePhoto(int target) {
         if(busy||watermarkLoading||target<0||target>=photos.size()) return;
-        storeCurrentState();String removed=photos.remove(target);for(int mode=0;mode<3;mode++)photoEdits.remove(mode+"|"+removed);if(removed.equals(editingKey))editingKey="";if(target<index) index--; index=Math.max(0,Math.min(index,photos.size()-1));
+        storeCurrentState();String removed=photos.remove(target);for(int mode=0;mode<=CAMERA_MODE;mode++)photoEdits.remove(mode+"|"+removed);if(removed.equals(editingKey))editingKey="";if(target<index) index--; index=Math.max(0,Math.min(index,photos.size()-1));
         updateSelection(); loadPreview(); 
     }
     private void requestClearPhotos() {
@@ -468,7 +706,21 @@ public class MainActivity extends Activity {
         NavIcon(int kind) {super(MainActivity.this); this.kind=kind;}
         @Override protected void onDraw(Canvas c) {
             c.save(); c.scale(getWidth()/24f,getHeight()/24f); paint.setColor(active?GREEN:MUTED); paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(1.8f); paint.setStrokeCap(Paint.Cap.ROUND); paint.setStrokeJoin(Paint.Join.ROUND);
-            if(kind==0) {c.drawRoundRect(3,3,21,21,3,3,paint); c.drawRect(7,7,17,17,paint);}
+            if(editorMode==CAMERA_MODE){
+                if(kind==0){
+                    Path frame=new Path();frame.moveTo(5,6);frame.lineTo(8,6);frame.lineTo(10,3);frame.lineTo(14,3);frame.lineTo(16,6);frame.lineTo(19,6);
+                    frame.quadTo(22,6,22,9);frame.lineTo(22,17);frame.quadTo(22,20,19,20);frame.lineTo(5,20);
+                    frame.quadTo(2,20,2,17);frame.lineTo(2,9);frame.quadTo(2,6,5,6);frame.close();
+                    c.drawPath(frame,paint);c.drawCircle(12,13,4,paint);
+                }else if(kind==1){
+                    Path layers=new Path();layers.moveTo(2,7);layers.lineTo(12,2);layers.lineTo(22,7);layers.lineTo(12,12);layers.close();
+                    for(int i=0;i<2;i++){layers.moveTo(2,12+5*i);layers.lineTo(12,17+5*i);layers.lineTo(22,12+5*i);}
+                    c.drawPath(layers,paint);
+                }else{
+                    paint.setStyle(Paint.Style.FILL);paint.setTextSize(18);paint.setTypeface(typography.latin(false));
+                    paint.setTextAlign(Paint.Align.CENTER);c.drawText("Aa",12,18,paint);
+                }
+            }else if(kind==0) {c.drawRoundRect(3,3,21,21,3,3,paint); c.drawRect(7,7,17,17,paint);}
             else if(kind==1) {c.drawRoundRect(5,2,19,22,2,2,paint); c.drawLine(8,6,16,6,paint); c.drawLine(8,18,16,18,paint);}
             else {c.drawLine(3,6,21,6,paint);c.drawLine(3,12,21,12,paint);c.drawLine(3,18,21,18,paint);paint.setStyle(Paint.Style.FILL);paint.setColor(active?0xFFE8EFE6:Color.WHITE);c.drawCircle(8,6,3,paint);c.drawCircle(16,12,3,paint);c.drawCircle(10,18,3,paint);paint.setStyle(Paint.Style.STROKE);paint.setColor(active?GREEN:MUTED);c.drawCircle(8,6,2.6f,paint);c.drawCircle(16,12,2.6f,paint);c.drawCircle(10,18,2.6f,paint);}
             c.restore();
@@ -530,24 +782,75 @@ public class MainActivity extends Activity {
         for(Uri uri:incoming) {
             if(uri==null || photos.contains(uri.toString())) continue;
             try { getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (SecurityException ignored) { }
+            if(photos.isEmpty()&&editorMode==CAMERA_MODE)photoEdits.put(editKey(uri.toString()),captureEditState());
             photos.add(uri.toString()); added++;
         }
         updateSelection(); loadPreview();
     }
-    private void releaseActivePreview(){Bitmap old=previewBitmap;previewBitmap=null;previewKey="";if(old!=null&&!old.isRecycled()){boolean retained=false;for(PreviewEntry item:previewCache.snapshot().values())if(item.bitmap==old){retained=true;break;}if(!retained)old.recycle();}}
+    private void releaseActivePreview(){Bitmap old=previewBitmap;previewBitmap=null;cameraBackdrop=null;previewKey="";if(old!=null&&!old.isRecycled()){boolean retained=false;for(PreviewEntry item:previewCache.snapshot().values())if(item.bitmap==old){retained=true;break;}if(!retained)old.recycle();}}
     private void loadPreview(){
-        switchPhotoState();previewToken++;HashSet<String> wanted=new HashSet<>();for(int at=Math.max(0,index-2);at<Math.min(photos.size(),index+3);at++)wanted.add(photos.get(at));wantedPreviews=wanted;preview.clearFrost();preview.clearShadow();releaseActivePreview();previewMetadata=CameraMetadata.EMPTY;previewPalette=null;updateCameraInfo();
+        previewToken++;HashSet<String> wanted=new HashSet<>();for(int at=Math.max(0,index-2);at<Math.min(photos.size(),index+3);at++)wanted.add(photos.get(at));wantedPreviews=wanted;preview.clearFrost();preview.clearShadow();releaseActivePreview();previewMetadata=CameraMetadata.EMPTY;previewPalette=null;switchPhotoState();updateCameraInfo();
         for(String key:new ArrayList<>(previewCache.snapshot().keySet()))if(!photos.contains(key))previewCache.remove(key);
         if(photos.isEmpty()){preview.clearPhotoSlide();preview.message="";preview.invalidate();return;}
         String key=photos.get(index);PreviewEntry ready=previewCache.get(key);if(ready!=null&&!ready.bitmap.isRecycled()){previewCacheHits++;installPreview(key,ready);return;}
-        preview.message="正在读取照片…";preview.invalidate();requestPreview(key);
+        preview.message="正在读取照片…";preview.invalidate();requestPreview(key);preloadNeighbors();
     }
     private void requestPreview(String key){
-        if(destroyed||previewCache.get(key)!=null)return;if(pendingPreviews.contains(key)){prioritizePreview(key);return;}pendingPreviews.add(key);
-        Runnable job=()->{if(!wantedPreviews.contains(key)){runOnUiThread(()->{pendingPreviews.remove(key);previewJobs.remove(key);if(!destroyed&&!photos.isEmpty()&&photos.get(index).equals(key))requestPreview(key);});return;}Bitmap image=null;PreviewEntry entry=null;try{android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);image=FrameRenderer.decode(getContentResolver(),Uri.parse(key),1080);CameraMetadata metadata=CameraMetadata.read(getContentResolver(),Uri.parse(key));int[] colors=PhotoPalette.colors(image);image.prepareToDraw();entry=new PreviewEntry(image,metadata,colors);}catch(Exception|OutOfMemoryError ignored){if(image!=null)image.recycle();}final PreviewEntry result=entry;runOnUiThread(()->{pendingPreviews.remove(key);previewJobs.remove(key);if(destroyed||!photos.contains(key)){if(result!=null)result.bitmap.recycle();return;}if(result!=null){if(busy&&!photos.get(index).equals(key)){result.bitmap.recycle();return;}previewCache.put(key,result);if(!photos.isEmpty()&&photos.get(index).equals(key)&&!key.equals(previewKey))installPreview(key,result);}else if(!photos.isEmpty()&&photos.get(index).equals(key)){preview.message="无法预览此图，请重新选择";preview.clearPhotoSlide();preview.invalidate();}});};previewJobs.put(key,job);previewWorker.execute(job);prioritizePreview(key);
+        if(destroyed||previewCache.get(key)!=null)return;
+        if(pendingPreviews.contains(key)){prioritizePreview(key);return;}
+        pendingPreviews.add(key);
+        boolean camera=editorMode==CAMERA_MODE;
+        Runnable job=()->{
+            PreviewEntry entry=null;
+            Bitmap image=null;
+            boolean started=wantedPreviews.contains(key);
+            if(started){
+                try{
+                    android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
+                    Uri uri=Uri.parse(key);
+                    image=FrameRenderer.decode(getContentResolver(),uri,1080);
+                    Bitmap backdrop=camera?CameraFrame.backdrop(image):null;
+                    CameraMetadata metadata=camera?CameraMetadata.EMPTY:CameraMetadata.read(getContentResolver(),uri);
+                    int[] colors=camera?null:PhotoPalette.colors(image);
+                    image.prepareToDraw();
+                    if(backdrop!=null)backdrop.prepareToDraw();
+                    entry=new PreviewEntry(image,backdrop,metadata,colors);
+                }catch(Exception|OutOfMemoryError failure){
+                    if(image!=null)image.recycle();
+                }
+            }
+            final PreviewEntry ready=entry;
+            runOnUiThread(()->{
+                pendingPreviews.remove(key);
+                previewJobs.remove(key);
+                if(destroyed||!photos.contains(key)||(busy&&!photos.get(index).equals(key))){
+                    if(ready!=null)ready.bitmap.recycle();
+                    return;
+                }
+                boolean selected=!photos.isEmpty()&&photos.get(index).equals(key);
+                if(ready!=null){
+                    if((editorMode==CAMERA_MODE)!=(ready.backdrop!=null)){
+                        ready.bitmap.recycle();
+                        requestPreview(key);
+                        return;
+                    }
+                    previewCache.put(key,ready);
+                    if(selected&&!key.equals(previewKey))installPreview(key,ready);
+                }else if(selected&&!started){
+                    requestPreview(key);
+                }else if(selected){
+                    preview.message="无法预览此图，请重新选择";
+                    preview.clearPhotoSlide();
+                    preview.invalidate();
+                }
+            });
+        };
+        previewJobs.put(key,job);
+        previewWorker.execute(job);
+        prioritizePreview(key);
     }
     private void prioritizePreview(String key){if(!photos.isEmpty()&&photos.get(index).equals(key)){Runnable job=previewJobs.get(key);if(job!=null&&previewWorker.getQueue().remove(job))((LinkedBlockingDeque<Runnable>)previewWorker.getQueue()).offerFirst(job);}}
-    private void installPreview(String key,PreviewEntry entry){if(!key.equals(previewKey))releaseActivePreview();previewBitmap=entry.bitmap;previewKey=key;previewMetadata=entry.metadata;previewPalette=entry.palette;preview.message="";updateRatioThickness();syncModeControls();updateSettings();updateCameraInfo();preview.startPhotoSlide();preview.invalidate();preloadNeighbors();}
+    private void installPreview(String key,PreviewEntry entry){if(!key.equals(previewKey))releaseActivePreview();previewBitmap=entry.bitmap;cameraBackdrop=entry.backdrop;previewKey=key;previewMetadata=entry.metadata;previewPalette=entry.palette;preview.message="";updateRatioThickness();if(editorMode!=CAMERA_MODE)syncModeControls();updateSettings();updateCameraInfo();preview.startPhotoSlide();preview.invalidate();preloadNeighbors();}
     private void preloadNeighbors(){if(destroyed||photos.isEmpty())return;for(int distance=1;distance<=2;distance++)for(int direction:new int[]{1,-1}){int target=index+distance*direction;if(target>=0&&target<photos.size())requestPreview(photos.get(target));}}
     private void showExportSettings() {
         if(busy||watermarkLoading||photos.isEmpty()||(exportDialog!=null&&exportDialog.isShowing()))return;
@@ -633,6 +936,7 @@ public class MainActivity extends Activity {
                 finally {if(source!=null) source.recycle(); if(output!=null) output.recycle();}
                 final int done=i+1; processed=done; runOnUiThread(()->{if(!destroyed) {progress.setProgress(done);status.setText("已处理 "+done+" / "+batch.size()+" 张");progress.setContentDescription(status.getText());}});
             }
+            if(selectedMode==CAMERA_MODE)bodyExport.release();
             final int ok=saved,bad=failed; final String detail=firstError; final boolean stopped=cancel; final ArrayList<String> remaining=new ArrayList<>(failedPhotos); if(stopped) remaining.addAll(batch.subList(processed,batch.size()));
             runOnUiThread(()->{ if(destroyed) return; busy=false;preloadNeighbors(); getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); if(stopped) {photos.clear(); photos.addAll(remaining); index=0;} updateSelection(); if(stopped) loadPreview();
                 showExportResult(ok,bad,selectedDimensions[0],selectedDimensions[1],selectedQuality,stopped,detail,selectedMode==2||batch.size()>1,longest,()->{photos.clear(); photos.addAll(failedPhotos); index=0; updateSelection(); loadPreview();});
@@ -697,7 +1001,7 @@ public class MainActivity extends Activity {
     }
     @Override protected void onSaveInstanceState(Bundle state) { state.putInt("batchOutputSize",outputSize);state.putInt("batchQuality",quality);state.putBoolean("home",homeVisible);state.putInt("editorMode",editorMode);state.putStringArrayList("photos",photos); state.putInt("index",index); state.putInt("page",currentPage); saveSettings();Bundle edits=new Bundle();for(Map.Entry<String,Bundle> entry:photoEdits.entrySet())edits.putBundle(entry.getKey(),entry.getValue());state.putBundle("photoEdits",edits); super.onSaveInstanceState(state); }
     @Override public void onTrimMemory(int level){super.onTrimMemory(level);if(level>=TRIM_MEMORY_RUNNING_LOW){previewCache.evictAll();thumbnails.evictAll();}}
-    @Override protected void onDestroy() { destroyed=true;if(syncNotice!=null)syncNotice.dismiss();if(exportDialog!=null)exportDialog.dismiss();if(home!=null)home.release();if(watermarkImage!=null){watermarkImage.recycle();watermarkImage=null;}mainHandler.removeCallbacks(finishIntro);cancelSizeEstimate(); cancel=true; previewToken++; worker.shutdown();previewWorker.shutdownNow(); thumbnailWorker.shutdownNow(); thumbnails.evictAll(); preview.clearPhotoSlide();preview.clearFrost();preview.clearShadow(); releaseActivePreview();previewCache.evictAll();super.onDestroy(); }
+    @Override protected void onDestroy() { destroyed=true;closeModelMenu();if(syncNotice!=null)syncNotice.dismiss();if(exportDialog!=null)exportDialog.dismiss();if(home!=null)home.release();if(watermarkImage!=null){watermarkImage.recycle();watermarkImage=null;}mainHandler.removeCallbacks(finishIntro);cancelSizeEstimate(); cancel=true; previewToken++; worker.execute(bodyExport::release);worker.shutdown();previewWorker.shutdownNow(); thumbnailWorker.shutdownNow(); thumbnails.evictAll(); preview.clearPhotoSlide();preview.clearFrost();preview.clearShadow(); releaseActivePreview();previewCache.evictAll();super.onDestroy(); }
     private class Preview extends View {
         String message=""; Bitmap frosted; int frostedRatio=-1,frostedWidth,frostedHeight,frostedBlur=-1; final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
         PhotoShadow.Layer shadowLayer;String shadowKey="";
@@ -709,12 +1013,31 @@ public class MainActivity extends Activity {
         void clearShadow(){if(shadowLayer!=null){shadowLayer.recycle();shadowLayer=null;}shadowKey="";}
         Bitmap slideSnapshot,slideIncoming;android.animation.ValueAnimator photoAnimation;float photoFraction;int photoDirection;
         void clearPhotoSlide(){if(photoAnimation!=null){photoAnimation.removeAllListeners();photoAnimation.cancel();photoAnimation=null;}if(slideSnapshot!=null){slideSnapshot.recycle();slideSnapshot=null;}if(slideIncoming!=null){slideIncoming.recycle();slideIncoming=null;}invalidate();}
-        void captureSlide(int direction){if(previewBitmap==null||getWidth()<1||getHeight()<1||!android.animation.ValueAnimator.areAnimatorsEnabled()){clearPhotoSlide();return;}Bitmap captured=null;try{captured=Bitmap.createBitmap(getWidth(),getHeight(),Bitmap.Config.ARGB_8888);onDraw(new Canvas(captured));clearPhotoSlide();slideSnapshot=captured;photoDirection=direction;photoFraction=0;}catch(OutOfMemoryError e){if(captured!=null)captured.recycle();clearPhotoSlide();}}
-        void startPhotoSlide(){if(slideSnapshot==null)return;if(previewBitmap==null||!android.animation.ValueAnimator.areAnimatorsEnabled()){clearPhotoSlide();return;}try{slideIncoming=Bitmap.createBitmap(getWidth(),getHeight(),Bitmap.Config.ARGB_8888);drawContent(new Canvas(slideIncoming));}catch(OutOfMemoryError e){clearPhotoSlide();return;}photoAnimation=android.animation.ValueAnimator.ofFloat(0,1);photoAnimation.setDuration(220);photoAnimation.setInterpolator(new android.view.animation.PathInterpolator(.22f,.68f,0f,1f));photoAnimation.addUpdateListener(value->{photoFraction=(Float)value.getAnimatedValue();invalidate();});photoAnimation.addListener(new android.animation.AnimatorListenerAdapter(){@Override public void onAnimationEnd(android.animation.Animator animator){clearPhotoSlide();}});photoAnimation.start();}
+        void captureSlide(int direction){if((previewBitmap==null&&slideSnapshot==null)||getWidth()<1||getHeight()<1||!android.animation.ValueAnimator.areAnimatorsEnabled()){clearPhotoSlide();return;}Bitmap captured=null;try{captured=Bitmap.createBitmap(getWidth(),getHeight(),Bitmap.Config.ARGB_8888);onDraw(new Canvas(captured));clearPhotoSlide();slideSnapshot=captured;photoDirection=direction;photoFraction=0;}catch(OutOfMemoryError e){if(captured!=null)captured.recycle();clearPhotoSlide();}}
+        void startPhotoSlide(){if(slideSnapshot==null)return;if(previewBitmap==null||!android.animation.ValueAnimator.areAnimatorsEnabled()){clearPhotoSlide();return;}try{if(editorMode!=CAMERA_MODE){slideIncoming=Bitmap.createBitmap(getWidth(),getHeight(),Bitmap.Config.ARGB_8888);drawContent(new Canvas(slideIncoming));}}catch(OutOfMemoryError e){clearPhotoSlide();return;}photoAnimation=android.animation.ValueAnimator.ofFloat(0,1);photoAnimation.setDuration(220);photoAnimation.setInterpolator(new android.view.animation.PathInterpolator(.22f,.68f,0f,1f));photoAnimation.addUpdateListener(value->{photoFraction=(Float)value.getAnimatedValue();invalidate();});photoAnimation.addListener(new android.animation.AnimatorListenerAdapter(){@Override public void onAnimationEnd(android.animation.Animator animator){clearPhotoSlide();}});photoAnimation.start();}
         @Override protected void onSizeChanged(int w,int h,int oldw,int oldh){super.onSizeChanged(w,h,oldw,oldh);if(w!=oldw||h!=oldh)clearPhotoSlide();}
-        @Override protected void onDraw(Canvas c){if(slideSnapshot==null){drawContent(c);return;}c.drawColor(BG);int save=c.save();c.clipRect(0,0,getWidth(),getHeight());c.drawBitmap(slideSnapshot,-photoDirection*getWidth()*photoFraction,0,paint);if(slideIncoming!=null)c.drawBitmap(slideIncoming,photoDirection*getWidth()*(1-photoFraction),0,paint);c.restoreToCount(save);}
+        @Override protected void onDraw(Canvas c){if(slideSnapshot==null){drawContent(c);return;}c.drawColor(BG);int save=c.save();c.clipRect(0,0,getWidth(),getHeight());c.drawBitmap(slideSnapshot,-photoDirection*getWidth()*photoFraction,0,paint);float incomingX=photoDirection*getWidth()*(1-photoFraction);
+            if(slideIncoming!=null)c.drawBitmap(slideIncoming,incomingX,0,paint);
+            else if(editorMode==CAMERA_MODE&&photoAnimation!=null){
+                c.translate(incomingX,0);
+                c.clipRect(0,0,getWidth(),getHeight());
+                drawContent(c);
+            }
+            c.restoreToCount(save);}
         private void drawContent(Canvas c) {
             c.drawColor(BG); if(getHeight()<1) return;
+            if(editorMode==CAMERA_MODE){
+                if(previewBitmap==null||bodyPreview==null){
+                    paint.setTextSize(dp(13));paint.setTypeface(typography.chinese(false));paint.setTextAlign(Paint.Align.CENTER);paint.setColor(MUTED);
+                    c.drawText(bodyFailed?"机身加载失败":previewBitmap!=null?"正在加载机身…":message.isEmpty()?"点下方＋添加照片":message,getWidth()/2f,getHeight()/2f+dp(4),paint);return;
+                }
+                int[] d=dimensions();
+                float s=Math.min(Math.max(1,getWidth()-dp(32))/(float)d[0],Math.max(1,getHeight()-dp(12))/(float)d[1]);
+                int save=c.save();c.translate((getWidth()-d[0]*s)/2,(getHeight()-d[1]*s)/2);c.scale(s,s);
+                c.clipRect(0,0,d[0],d[1]);
+                CameraFrame.draw(c,bodyPreview,previewBitmap,bodyValues,d[0],d[1],cameraBackdrop);
+                c.restoreToCount(save);return;
+            }
             if(editorMode==2){
                 if(previewBitmap!=null){ColorWatermarkRenderer.Frame frame=ColorWatermarkRenderer.geometry(previewBitmap.getWidth(),previewBitmap.getHeight(),outputSize);float scale=Math.min(Math.max(1,getWidth()-dp(32))/(float)frame.width,Math.max(1,getHeight()-dp(12))/(float)frame.height);int save=c.save();c.translate((getWidth()-frame.width*scale)/2,(getHeight()-frame.height*scale)/2);c.scale(scale,scale);c.clipRect(0,0,frame.width,frame.height);ColorWatermarkRenderer.draw(c,previewBitmap,frame,colorSpec(),resolvedMetadata(previewMetadata),previewPalette==null?new int[]{Color.LTGRAY}:previewPalette,typography);c.restoreToCount(save);}
                 else{paint.setColor(MUTED);paint.setTypeface(typography.chinese(false));paint.setTextAlign(Paint.Align.CENTER);paint.setTextSize(dp(13));c.drawText(message.isEmpty()?"点下方＋添加照片":message,getWidth()/2f,getHeight()/2f+dp(4),paint);}return;
