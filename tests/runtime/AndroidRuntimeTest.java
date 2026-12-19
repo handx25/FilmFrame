@@ -23,7 +23,7 @@ public class AndroidRuntimeTest {
         android.content.res.AssetManager assets=RuntimeEnvironment.getApplication().getAssets();
         try(InputStream existing=assets.open("fonts/FilmFrameSC-Regular.ttf")) {return;} catch(FileNotFoundException standalone) { }
         java.lang.reflect.Method add=android.content.res.AssetManager.class.getMethod("addAssetPath",String.class);
-        assertTrue(((Integer)add.invoke(assets,new File("build/FilmFrame-1.11.1.apk").getAbsolutePath().replace('\\','/')))>0);
+        assertTrue(((Integer)add.invoke(assets,new File("build/FilmFrame-1.11.2.apk").getAbsolutePath().replace('\\','/')))>0);
         try(InputStream stream=assets.open("fonts/FilmFrameSC-Regular.ttf")) {assertTrue(stream.read()>=0);}
     }
     @Test public void bundledChineseAndLatinFontsApplyToDynamicLabels() throws Exception {
@@ -225,7 +225,7 @@ public class AndroidRuntimeTest {
         android.os.Bundle restored=new android.os.Bundle();
         try(org.robolectric.android.controller.ActivityController<MainActivity> controller=Robolectric.buildActivity(MainActivity.class).setup()) {
             MainActivity activity=controller.get();ViewGroup root=activity.findViewById(android.R.id.content);layout(root,360,800);
-            View splash=root.findViewWithTag("intro");assertNotNull(splash);assertTrue(splash.isClickable());assertTrue(splash.getContentDescription().toString().contains("1.11.1"));assertNull(Shadows.shadowOf(activity).getLastRequestedPermission());
+            View splash=root.findViewWithTag("intro");assertNotNull(splash);assertTrue(splash.isClickable());assertTrue(splash.getContentDescription().toString().contains("1.11.2"));assertNull(Shadows.shadowOf(activity).getLastRequestedPermission());
             saveScreenshot(root,"build/FilmFrame-v1113-intro-000.png");
             int previous=0;for(int elapsed:new int[]{120,240,500,800,900,1040}) {
                 Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(elapsed-previous,java.util.concurrent.TimeUnit.MILLISECONDS);previous=elapsed;
@@ -317,7 +317,7 @@ public class AndroidRuntimeTest {
             Bitmap with=BitmapFactory.decodeFile(exportSingleForSettings(activity).getAbsolutePath());FrameGeometry edge=new FrameGeometry(240,360,10.0,4.0,1080,1080);int ring=with.getPixel(edge.left-edge.border/2,540);assertTrue(Color.red(ring)>235&&Color.green(ring)>235&&Color.blue(ring)>235);with.recycle();
             setBorder(root,false);
         }
-        try(org.robolectric.android.controller.ActivityController<MainActivity> controller=launchActivity()) {MainActivity activity=controller.get();openSquare(activity);assertTrue((Boolean)field(activity,"borderEnabled"));assertEquals(View.VISIBLE,activity.findViewById(android.R.id.content).findViewWithTag("borderDetails").getVisibility());assertEquals(6,field(activity,"borderTenths"));assertEquals(0,field(activity,"borderColorMode"));}
+        try(org.robolectric.android.controller.ActivityController<MainActivity> controller=launchActivity()) {MainActivity activity=controller.get();openSquare(activity);assertTrue((Boolean)field(activity,"borderEnabled"));assertEquals(View.VISIBLE,activity.findViewById(android.R.id.content).findViewWithTag("borderDetails").getVisibility());assertEquals(3,field(activity,"borderTenths"));assertEquals(0,field(activity,"borderColorMode"));}
     }
 
     private void switchPage(ViewGroup root,int page){try{MainActivity a=(MainActivity)root.findViewWithTag("editor").getContext();if(!((Boolean)field(a,"panelExpanded"))||!field(a,"currentPage").equals(page))root.findViewWithTag("nav:"+page).performClick();}catch(Exception e){throw new RuntimeException(e);}Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(300,java.util.concurrent.TimeUnit.MILLISECONDS);}
@@ -515,11 +515,15 @@ public class AndroidRuntimeTest {
     private Uri registerImage(MainActivity activity,String key,byte[] bytes){Uri uri=Uri.parse("content://photos/"+key);Shadows.shadowOf(activity.getContentResolver()).registerInputStreamSupplier(uri,()->new ByteArrayInputStream(bytes));return uri;}
     private void receive(MainActivity activity,int request,Uri uri) throws Exception {java.lang.reflect.Method method=MainActivity.class.getDeclaredMethod("onActivityResult",int.class,int.class,Intent.class);method.setAccessible(true);method.invoke(activity,request,android.app.Activity.RESULT_OK,new Intent().setData(uri));}
     private Uri exifFixture(MainActivity activity,String key,int width,int height,String make,String model) throws Exception {
-        File photo=fixture(activity,key+".jpg",width,height,Color.rgb(75,120,102));ExifInterface exif=new ExifInterface(photo.getAbsolutePath());exif.setAttribute(ExifInterface.TAG_MAKE,make);exif.setAttribute(ExifInterface.TAG_MODEL,model);exif.setAttribute(ExifInterface.TAG_FOCAL_LENGTH,"70/1");exif.setAttribute(ExifInterface.TAG_F_NUMBER,"4.0");exif.setAttribute(ExifInterface.TAG_EXPOSURE_TIME,"0.0008");exif.setAttribute(ExifInterface.TAG_ISO_SPEED_RATINGS,"100");exif.setAttribute(ExifInterface.TAG_DATETIME_ORIGINAL,"2026:10:22 10:27:49");exif.saveAttributes();return registerImage(activity,key,java.nio.file.Files.readAllBytes(photo.toPath()));
+        File photo=fixture(activity,key+".jpg",width,height,Color.rgb(75,120,102));ExifInterface exif=new ExifInterface(photo.getAbsolutePath());exif.setAttribute(ExifInterface.TAG_MAKE,make);exif.setAttribute(ExifInterface.TAG_MODEL,model);exif.setAttribute(ExifInterface.TAG_FOCAL_LENGTH,"70/1");exif.setAttribute(ExifInterface.TAG_F_NUMBER,"4.0");exif.setAttribute(ExifInterface.TAG_EXPOSURE_TIME,"0.0008");exif.setAttribute(ExifInterface.TAG_ISO_SPEED_RATINGS,"100");exif.setAttribute(ExifInterface.TAG_DATETIME_ORIGINAL,"color-two".equals(key)?"2025:03:14 16:35:09":"2026:10:22 10:27:49");exif.saveAttributes();return registerImage(activity,key,java.nio.file.Files.readAllBytes(photo.toPath()));
     }
     @Test public void readsOriginalCameraMakeModelExposureAndTimeWithoutInventingMissingValues() throws Exception {
         try(org.robolectric.android.controller.ActivityController<MainActivity> controller=launchActivity()){
-            MainActivity activity=controller.get();Uri uri=exifFixture(activity,"real-metadata",600,400,"SONY","ILCE-7RM4A");CameraMetadata data=CameraMetadata.read(activity.getContentResolver(),uri);assertEquals("SONY",data.make);assertEquals("ILCE-7RM4A",data.model);assertEquals("70mm",data.focal);assertEquals("f/4",data.aperture);assertEquals("1/1250s",data.exposure);assertEquals("ISO100",data.iso);assertEquals("2026.10.22 10:27",data.date);assertTrue(data.camera().contains("SONY"));
+            MainActivity activity=controller.get();Uri uri=exifFixture(activity,"real-metadata",600,400,"SONY","ILCE-7RM4A");CameraMetadata data=CameraMetadata.read(activity.getContentResolver(),uri);assertEquals("SONY",data.make);assertEquals("ILCE-7RM4A",data.model);assertEquals("70mm",data.focal);assertEquals("f/4",data.aperture);assertEquals("1/1250s",data.exposure);assertEquals("ISO100",data.iso);
+            assertEquals("f/4 · 1/1250 s · ISO 100", CameraFrame.params(data,null));
+            assertEquals("f/4 · 1/90 s · ISO 100",CameraFrame.params(data,new String[]{"","","","","1/90",""}));
+            assertEquals("ISO 200",CameraFrame.params(CameraMetadata.EMPTY,new String[]{"","","","","","200"}));
+            assertEquals("",CameraFrame.params(CameraMetadata.EMPTY,null));assertEquals("2026.10.22 10:27",data.date);assertTrue(data.camera().contains("SONY"));
             Uri plain=registerImage(activity,"plain-metadata",java.nio.file.Files.readAllBytes(fixture(activity,"plain-meta.jpg",200,100,Color.BLUE).toPath()));CameraMetadata missing=CameraMetadata.read(activity.getContentResolver(),plain);assertEquals("",missing.camera());assertEquals("",missing.parameters());assertEquals("",missing.date);assertEquals("",CameraMetadata.read(activity.getContentResolver(),registerImage(activity,"bad-meta",new byte[]{1,2,3})).camera());assertEquals("SONY ILCE-7RM4A",new CameraMetadata("SONY","SONY ILCE-7RM4A","","","","","").camera());
         }
     }
@@ -532,26 +536,30 @@ public class AndroidRuntimeTest {
             for(int[] shape:new int[][]{{400,300},{300,400},{300,300}}){Bitmap source=Bitmap.createBitmap(shape[0],shape[1],Bitmap.Config.ARGB_8888);source.eraseColor(Color.BLUE);for(int size:new int[]{1080,2160,4096}){ColorWatermarkRenderer.Frame g=ColorWatermarkRenderer.geometry(shape[0],shape[1],size);Bitmap result=ColorWatermarkRenderer.render(source,size,new ColorWatermarkRenderer.Spec("Nature's poetry",true,true),metadata,fonts);assertEquals(size,Math.max(result.getWidth(),result.getHeight()));assertEquals((double)shape[0]/shape[1],g.photo.width()/g.photo.height(),.0001);assertEquals(Color.BLUE,result.getPixel((int)g.photo.left+4,(int)g.photo.top+4));assertEquals(Color.BLUE,result.getPixel((int)g.photo.right-4,(int)g.photo.bottom-4));assertEquals(Color.WHITE,result.getPixel(0,0));assertTrue(g.photo.bottom<g.height);if(size==1080&&shape[0]==400)try(OutputStream out=new FileOutputStream("build/FilmFrame-v1113-color-render.jpg")){result.compress(Bitmap.CompressFormat.JPEG,95,out);}result.recycle();}source.recycle();}
         }
     }
-    @Test public void nineTextWatermarkPositionsAndOpacityRespectCanvasBounds() throws Exception {
-        try(org.robolectric.android.controller.ActivityController<MainActivity> controller=launchActivity()){
-            AppTypography fonts=(AppTypography)field(controller.get(),"typography");RectF smallText=WatermarkRenderer.bounds(1080,1080,new WatermarkRenderer.Spec(1,"摄影 FilmFrame",4,10,100,Color.BLACK),null,fonts),largeText=WatermarkRenderer.bounds(1080,1080,new WatermarkRenderer.Spec(1,"摄影 FilmFrame",4,70,100,Color.BLACK),null,fonts);assertTrue(largeText.width()>smallText.width()*5);assertTrue(largeText.height()>smallText.height()*5);for(int position=0;position<9;position++){
-                WatermarkRenderer.Spec spec=new WatermarkRenderer.Spec(1,"摄影 FilmFrame",position,35,60,Color.BLACK);RectF box=WatermarkRenderer.bounds(1080,864,spec,null,fonts);assertTrue(box.left>=0&&box.top>=0&&box.right<=1080&&box.bottom<=864);assertEquals(position%3==0?864*.03f:position%3==1?(1080-box.width())/2:1080-864*.03f-box.width(),box.left,.1);
-                Bitmap result=Bitmap.createBitmap(1080,864,Bitmap.Config.ARGB_8888);result.eraseColor(Color.WHITE);WatermarkRenderer.draw(new Canvas(result),1080,864,spec,null,fonts);int ink=0;for(int y=0;y<864;y++)for(int x=0;x<1080;x++)if(result.getPixel(x,y)!=Color.WHITE){assertTrue(x>=box.left-1&&x<=box.right+1&&y>=box.top-1&&y<=box.bottom+1);assertTrue(Color.red(result.getPixel(x,y))>=100);ink++;}assertTrue(ink>100);result.recycle();
-            }
-            Bitmap no=Bitmap.createBitmap(100,100,Bitmap.Config.ARGB_8888);no.eraseColor(Color.WHITE);WatermarkRenderer.draw(new Canvas(no),100,100,new WatermarkRenderer.Spec(0,"FilmFrame",8,28,80,Color.BLACK),null,fonts);assertEquals(Color.WHITE,no.getPixel(50,50));no.recycle();
-        }
+    @Test public void legacyTextModeIsDisabled() {
+        WatermarkRenderer.Spec old=new WatermarkRenderer.Spec(1,"Legacy",4,28,80,Color.BLACK);
+        assertEquals(0,old.mode);
+        assertTrue(WatermarkRenderer.bounds(1080,1080,old,null,null).isEmpty());
     }
+
+
+
+
+
+
+
+
     @Test public void importedImageWatermarkPreservesAlphaRatioAndNineAnchors() throws Exception {
         try(org.robolectric.android.controller.ActivityController<MainActivity> controller=launchActivity()){
             AppTypography fonts=(AppTypography)field(controller.get(),"typography");Bitmap image=Bitmap.createBitmap(200,100,Bitmap.Config.ARGB_8888);Canvas mask=new Canvas(image);Paint paint=new Paint();paint.setColor(Color.RED);mask.drawRect(100,0,200,100,paint);
             for(int position=0;position<9;position++){WatermarkRenderer.Spec spec=new WatermarkRenderer.Spec(2,"",position,40,50,Color.BLACK);RectF box=WatermarkRenderer.bounds(1080,1080,spec,image,fonts);assertEquals(2.0,box.width()/box.height(),.001);Bitmap result=Bitmap.createBitmap(1080,1080,Bitmap.Config.ARGB_8888);result.eraseColor(Color.WHITE);WatermarkRenderer.draw(new Canvas(result),1080,1080,spec,image,fonts);assertEquals(Color.WHITE,result.getPixel((int)(box.left+box.width()*.25),Math.round(box.centerY())));int tinted=result.getPixel((int)(box.left+box.width()*.75),Math.round(box.centerY()));assertEquals(255,Color.red(tinted));assertEquals(127,Color.green(tinted),2);assertEquals(127,Color.blue(tinted),2);result.recycle();}image.recycle();
         }
     }
-    @Test @Config(qualifiers="w360dp-h800dp-mdpi") public void simpleWatermarkTabEditsTextPositionAndMatchesRealJpegSize() throws Exception {
-        try(org.robolectric.android.controller.ActivityController<MainActivity> controller=launchActivity()){
-            MainActivity activity=controller.get();ViewGroup root=activity.findViewById(android.R.id.content);importFixture(activity,"text-watermark",600,400);switchPage(root,2);root.findViewWithTag("watermark:mode:1").performClick();EditText text=root.findViewWithTag("watermark:text");text.setText("旅行 FilmFrame");root.findViewWithTag("watermark:position:7").performClick();((SeekBar)root.findViewWithTag("watermark:size")).setProgress(40);((SeekBar)root.findViewWithTag("watermark:opacity")).setProgress(90);root.findViewWithTag("watermark:color:0").performClick();assertEquals(7,field(activity,"watermarkPosition"));assertEquals(50,field(activity,"watermarkSize"));assertEquals(100,field(activity,"watermarkOpacity"));long bytes=awaitSize(activity);File saved=exportSingleForSettings(activity);assertEquals(bytes,saved.length());java.nio.file.Files.copy(saved.toPath(),new File("build/FilmFrame-v1113-text-watermark.jpg").toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);layout(root,360,800);ScrollView scroll=root.findViewWithTag("watermarkScroll");scroll.scrollTo(0,scroll.getChildAt(0).getHeight());saveScreenshot(root,"build/FilmFrame-v1113-watermark-position.png");scroll.scrollTo(0,0);saveScreenshot(root,"build/FilmFrame-v1113-watermark-text.png");root.findViewWithTag("watermark:mode:0").performClick();File clean=exportSingleForSettings(activity);assertNotEquals(saved.length(),clean.length());
-        }
-    }
+
+
+
+
+
     @Test @Config(qualifiers="w360dp-h800dp-mdpi") public void imagePickerIsSeparatePersistsPngAndFailedReplacementKeepsPreviousWatermark() throws Exception {
         try(org.robolectric.android.controller.ActivityController<MainActivity> controller=launchActivity()){
             MainActivity activity=controller.get();ViewGroup root=activity.findViewById(android.R.id.content);importFixture(activity,"image-watermark",600,400);switchPage(root,2);root.findViewWithTag("watermark:mode:2").performClick();root.findViewWithTag("watermark:image").performClick();Intent intent=Shadows.shadowOf(activity).getNextStartedActivity();assertEquals(Intent.ACTION_OPEN_DOCUMENT,intent.getAction());assertFalse(intent.getBooleanExtra(Intent.EXTRA_ALLOW_MULTIPLE,false));
@@ -568,17 +576,21 @@ public class AndroidRuntimeTest {
                 layout(root,size[0],size[1]);
                 for(int i=0;i<4;i++) {
                     LinearLayout entry=root.findViewWithTag("home:"+i);
-                    assertEquals(LinearLayout.VERTICAL,entry.getOrientation());
+                    assertEquals(LinearLayout.HORIZONTAL,entry.getOrientation());
                     View preview=entry.getChildAt(0),title=entry.getChildAt(1);
                     assertTrue(preview.getHeight()>8);
-                    assertTrue(preview.getBottom()<=title.getTop());
+                    assertEquals(entry.getWidth()/4f,preview.getWidth(),1f);
+                    assertEquals(preview.getWidth(),preview.getHeight());
+                    assertEquals(preview.getRight(),title.getLeft());
+                    assertEquals(entry.getChildAt(2).getLeft(),title.getRight());
+                    assertEquals(android.view.Gravity.CENTER,((TextView)title).getGravity()&android.view.Gravity.CENTER);
                     assertTrue(title.getBottom()<=entry.getHeight());
                     int[] position=new int[2];entry.getLocationOnScreen(position);
                     assertTrue(entry.getHeight()>=48);
                     int[] origin=new int[2];home.getLocationOnScreen(origin);
                     int bottom=position[1]-origin[1]+entry.getHeight();
                     assertTrue(position[1]>=origin[1]&&bottom<=home.getHeight());
-                    if(i==3) assertTrue(home.getHeight()-bottom<=16);
+                    if(i>0)assertTrue(entry.getTop()>=((View)root.findViewWithTag("home:"+(i-1))).getTop());
                 }
             }saveScreenshot(root,"build/FilmFrame-v1110new-home-color.png");root.findViewWithTag("home:2").performClick();
             assertEquals(2,field(activity,"editorMode"));
@@ -594,31 +606,50 @@ public class AndroidRuntimeTest {
             activity.onBackPressed();
             assertEquals(View.GONE,root.findViewWithTag("pages").getVisibility());
             switchPage(root,0);
-            Uri one=exifFixture(activity,"color-one",600,400,"SONY","ILCE-7RM4A"),two=exifFixture(activity,"color-two",400,600,"NIKON","Z 6");receive(activity,101,one);await(activity,()->field(activity,"previewBitmap")!=null);String metadataText=((TextView)root.findViewWithTag("color:metadata")).getText().toString();assertTrue(metadataText.contains("SONY"));assertTrue(metadataText.endsWith("2026.10.22 10:27"));receive(activity,101,two);await(activity,()->field(activity,"previewBitmap")!=null);root.findViewWithTag("thumbnail:1").performClick();await(activity,()->field(activity,"previewBitmap")!=null);assertTrue(((TextView)root.findViewWithTag("color:metadata")).getText().toString().contains("NIKON"));root.findViewWithTag("thumbnail:0").performClick();await(activity,()->field(activity,"previewBitmap")!=null);((EditText)root.findViewWithTag("color:title")).setText("Nature's poetry");layout(root,360,800);saveScreenshot(root,"build/FilmFrame-v1110new-color-editor.png");long bytes=awaitSize(activity);
+            Uri one=exifFixture(activity,"color-one",600,400,"SONY","ILCE-7RM4A"),two=exifFixture(activity,"color-two",400,600,"NIKON","Z 6");receive(activity,101,one);await(activity,()->field(activity,"previewBitmap")!=null);String metadataText=((TextView)root.findViewWithTag("color:metadata")).getText().toString();assertTrue(metadataText.contains("SONY"));assertTrue(metadataText.endsWith("2026.10.22 10:27"));receive(activity,101,two);await(activity,()->field(activity,"previewBitmap")!=null);
+            root.findViewWithTag("color:date").performClick();
+            root.findViewWithTag("color:camera").performClick();
+            ((EditText)root.findViewWithTag("color:title")).setText("A");
+            syncPhotos(root);selectPhoto(activity,root,1);
+            assertFalse((Boolean)field(activity,"colorDate"));assertFalse((Boolean)field(activity,"colorCamera"));
+            assertEquals("A",field(activity,"colorTitle"));
+            assertFalse(root.findViewWithTag("camera:mode:0").isShown());
+            assertFalse(root.findViewWithTag("color:metadata").isShown());
+            ((EditText)root.findViewWithTag("color:title")).setText("");
+            syncPhotos(root);selectPhoto(activity,root,0);
+            assertEquals("",field(activity,"colorTitle"));
+            ((EditText)root.findViewWithTag("color:title")).setText("Nature's poetry");
+            selectPhoto(activity,root,0);root.findViewWithTag("color:date").performClick();root.findViewWithTag("color:camera").performClick();
+            syncPhotos(root);selectPhoto(activity,root,1);
+            assertEquals("Nature's poetry",field(activity,"colorTitle"));
+            assertTrue(root.findViewWithTag("camera:mode:0").isShown());
+            String ownInfo=((TextView)root.findViewWithTag("color:metadata")).getText().toString();
+            assertTrue(ownInfo,ownInfo.contains("NIKON")&&ownInfo.endsWith("2025.03.14 16:35"));
+            root.findViewWithTag("thumbnail:0").performClick();await(activity,()->field(activity,"previewBitmap")!=null);((EditText)root.findViewWithTag("color:title")).setText("Nature's poetry");layout(root,360,800);saveScreenshot(root,"build/FilmFrame-v1110new-color-editor.png");long bytes=awaitSize(activity);
             File folder=new File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_PICTURES),"FilmFrame");java.util.Set<String> before=new java.util.HashSet<>();if(folder.list()!=null)java.util.Collections.addAll(before,folder.list());findButton(root,"导出").performClick();android.app.Dialog popup=org.robolectric.shadows.ShadowDialog.getLatestDialog();savePopup(activity,popup,"build/FilmFrame-v1110new-color-export-popup.png");dialogContent(popup,320).findViewWithTag("export:confirm").performClick();assertFalse(root.findViewWithTag("color:camera").isEnabled());await(activity,()->!((Boolean)field(activity,"busy")));int count=0;AppTypography fonts=(AppTypography)field(activity,"typography");
-            for(File file:folder.listFiles())if(!before.contains(file.getName())){Uri source=file.getName().endsWith("0001.jpg")?one:two;Bitmap photo=FrameRenderer.decode(activity.getContentResolver(),source,1080);Bitmap expected=ColorWatermarkRenderer.render(photo,1080,new ColorWatermarkRenderer.Spec("Nature's poetry",true,true),CameraMetadata.read(activity.getContentResolver(),source),fonts);assertEquals(JpegSizeEstimator.measure(expected,95),file.length());Bitmap jpg=BitmapFactory.decodeFile(file.getAbsolutePath());assertEquals(expected.getWidth(),jpg.getWidth());assertEquals(expected.getHeight(),jpg.getHeight());jpg.recycle();expected.recycle();photo.recycle();if(source.equals(one)){assertEquals(bytes,file.length());java.nio.file.Files.copy(file.toPath(),new File("build/FilmFrame-v1110new-color-example.jpg").toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);}count++;}assertEquals(2,count);org.robolectric.shadows.ShadowDialog.getLatestDialog().dismiss();root.findViewWithTag("color:camera").performClick();root.findViewWithTag("color:date").performClick();assertFalse((Boolean)field(activity,"colorCamera"));assertFalse((Boolean)field(activity,"colorDate"));root.findViewWithTag("remove:1").performClick();long plain=awaitSize(activity);assertNotEquals(bytes,plain);assertEquals(plain,exportSingleForSettings(activity).length());
+            for(File file:folder.listFiles())if(!before.contains(file.getName())){Uri source=file.getName().endsWith("0001.jpg")?one:two;Bitmap photo=FrameRenderer.decode(activity.getContentResolver(),source,2160);Bitmap expected=ColorWatermarkRenderer.render(photo,2160,new ColorWatermarkRenderer.Spec("Nature's poetry",true,true),CameraMetadata.read(activity.getContentResolver(),source),fonts);assertEquals(JpegSizeEstimator.measure(expected,90),file.length());Bitmap jpg=BitmapFactory.decodeFile(file.getAbsolutePath());assertEquals(expected.getWidth(),jpg.getWidth());assertEquals(expected.getHeight(),jpg.getHeight());jpg.recycle();expected.recycle();photo.recycle();if(source.equals(one)){assertEquals(bytes,file.length());java.nio.file.Files.copy(file.toPath(),new File("build/FilmFrame-v1110new-color-example.jpg").toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);}count++;}assertEquals(2,count);org.robolectric.shadows.ShadowDialog.getLatestDialog().dismiss();root.findViewWithTag("color:camera").performClick();root.findViewWithTag("color:date").performClick();assertFalse((Boolean)field(activity,"colorCamera"));assertFalse((Boolean)field(activity,"colorDate"));root.findViewWithTag("remove:1").performClick();long plain=awaitSize(activity);assertNotEquals(bytes,plain);assertEquals(plain,exportSingleForSettings(activity).length());
         }
     }
     @Test @Config(qualifiers="w320dp-h568dp-mdpi") public void smallWatermarkAndColorPanelsScrollAndRestoreSettings() throws Exception {
         android.os.Bundle restored=new android.os.Bundle();
         try(org.robolectric.android.controller.ActivityController<MainActivity> controller=launchActivity()){
-            MainActivity activity=controller.get();ViewGroup root=activity.findViewById(android.R.id.content);importFixture(activity,"small-wm",600,400);switchPage(root,2);root.findViewWithTag("watermark:mode:1").performClick();((EditText)root.findViewWithTag("watermark:text")).setText("FilmFrame Test");root.findViewWithTag("watermark:position:6").performClick();layout(root,320,520);ScrollView scroll=root.findViewWithTag("watermarkScroll");scroll.scrollTo(0,scroll.getChildAt(0).getHeight());assertTrue(scroll.getScrollY()>0);int[] at=new int[2];root.findViewWithTag("watermark:position:8").getLocationOnScreen(at);assertTrue(at[1]+root.findViewWithTag("watermark:position:8").getHeight()<=root.findViewWithTag("nav:0").getTop()+((View)root.findViewWithTag("nav:0").getParent().getParent()).getTop()+8);saveScreenshot(root,"build/FilmFrame-v1113-watermark-small.png");root.findViewWithTag("editor:back").performClick();root.findViewWithTag("home:2").performClick();switchPage(root,0);((EditText)root.findViewWithTag("color:title")).setText("周末摄影");layout(root,320,520);assertTrue(root.findViewWithTag("preview").getHeight()>60);assertTrue(root.findViewWithTag("colorScroll").isShown());saveScreenshot(root,"build/FilmFrame-v1113-color-small.png");controller.saveInstanceState(restored);
+            MainActivity activity=controller.get();ViewGroup root=activity.findViewById(android.R.id.content);importFixture(activity,"small-wm",600,400);switchPage(root,2);assertNull(root.findViewWithTag("watermark:mode:1"));assertNull(root.findViewWithTag("watermark:text"));assertNull(root.findViewWithTag("watermark:bold"));root.findViewWithTag("watermark:mode:2").performClick();importSolidStamp(activity,"mark613",Color.RED);root.findViewWithTag("watermark:position:6").performClick();layout(root,320,520);ScrollView scroll=root.findViewWithTag("watermarkScroll");scroll.scrollTo(0,scroll.getChildAt(0).getHeight());assertTrue(scroll.getScrollY()>0);int[] at=new int[2];root.findViewWithTag("watermark:position:8").getLocationOnScreen(at);assertTrue(at[1]+root.findViewWithTag("watermark:position:8").getHeight()<=root.findViewWithTag("nav:0").getTop()+((View)root.findViewWithTag("nav:0").getParent().getParent()).getTop()+8);saveScreenshot(root,"build/FilmFrame-v1113-watermark-small.png");root.findViewWithTag("editor:back").performClick();root.findViewWithTag("home:2").performClick();switchPage(root,0);((EditText)root.findViewWithTag("color:title")).setText("周末摄影");layout(root,320,520);assertTrue(root.findViewWithTag("preview").getHeight()>60);assertTrue(root.findViewWithTag("colorScroll").isShown());saveScreenshot(root,"build/FilmFrame-v1113-color-small.png");controller.saveInstanceState(restored);
         }
-        try(org.robolectric.android.controller.ActivityController<MainActivity> controller=Robolectric.buildActivity(MainActivity.class).create(restored).start().resume().visible()){MainActivity activity=controller.get();assertEquals(2,field(activity,"editorMode"));assertEquals("周末摄影",field(activity,"colorTitle"));assertEquals(8,field(activity,"watermarkPosition"));assertEquals(0,field(activity,"watermarkMode"));assertEquals("FilmFrame",field(activity,"watermarkText"));}
+        try(org.robolectric.android.controller.ActivityController<MainActivity> controller=Robolectric.buildActivity(MainActivity.class).create(restored).start().resume().visible()){MainActivity activity=controller.get();assertEquals(2,field(activity,"editorMode"));assertEquals("周末摄影",field(activity,"colorTitle"));assertEquals(8,field(activity,"watermarkPosition"));assertEquals(0,field(activity,"watermarkMode"));}
     }
 
     private void saveNamedPreset(MainActivity activity,ViewGroup root,int kind,String name) throws Exception {
         root.findViewWithTag("preset:save:"+kind).performClick();android.app.Dialog dialog=org.robolectric.shadows.ShadowDialog.getLatestDialog();ViewGroup card=dialogContent(dialog,320);((EditText)card.findViewWithTag("preset:name")).setText(name);savePopup(activity,dialog,"build/FilmFrame-v1113-preset-dialog.png");card.findViewWithTag("preset:confirm").performClick();await(activity,()->!((Boolean)field(activity,"presetSaving")));
     }
-    @Test @Config(qualifiers="w360dp-h800dp-mdpi") public void namedTextPresetPersistsAcrossColdStartAndRestoresEveryControl() throws Exception {
-        String presetId;
-        try(org.robolectric.android.controller.ActivityController<MainActivity> controller=launchActivity()){
-            MainActivity activity=controller.get();ViewGroup root=activity.findViewById(android.R.id.content);switchPage(root,2);root.findViewWithTag("watermark:mode:1").performClick();((EditText)root.findViewWithTag("watermark:text")).setText("");assertEquals("",field(activity,"watermarkText"));((EditText)root.findViewWithTag("watermark:text")).setText("摄影 FilmFrame");root.findViewWithTag("watermark:position:6").performClick();((SeekBar)root.findViewWithTag("watermark:size")).setProgress(35);((SeekBar)root.findViewWithTag("watermark:opacity")).setProgress(45);root.findViewWithTag("watermark:color:1").performClick();saveNamedPreset(activity,root,0,"我的签名");PresetStore store=(PresetStore)field(activity,"presets");assertEquals(1,store.list(0).size());presetId=store.list(0).get(0).getString("id");root.findViewWithTag("watermark:mode:0").performClick();((EditText)root.findViewWithTag("watermark:text")).setText("Changed");
-        }
-        try(org.robolectric.android.controller.ActivityController<MainActivity> controller=launchActivity()){
-            MainActivity activity=controller.get();ViewGroup root=activity.findViewById(android.R.id.content);importFixture(activity,"preset-text-preview",600,400);switchPage(root,2);root.findViewWithTag("preset:item:"+presetId).performClick();assertEquals("摄影 FilmFrame",field(activity,"watermarkText"));assertEquals(1,field(activity,"watermarkMode"));assertEquals(6,field(activity,"watermarkPosition"));assertEquals(45,field(activity,"watermarkSize"));assertEquals(55,field(activity,"watermarkOpacity"));assertEquals(1,field(activity,"watermarkColor"));assertEquals(35,((SeekBar)root.findViewWithTag("watermark:size")).getProgress());assertEquals(45,((SeekBar)root.findViewWithTag("watermark:opacity")).getProgress());assertTrue(root.findViewWithTag("watermark:position:6").isSelected());layout(root,360,800);saveScreenshot(root,"build/FilmFrame-v1113-preset-text.png");saveNamedPreset(activity,root,0,"我的签名");PresetStore store=(PresetStore)field(activity,"presets");assertEquals(1,store.list(0).size());String id=store.list(0).get(0).getString("id");root.findViewWithTag("preset:item:"+id).performLongClick();android.app.Dialog confirm=org.robolectric.shadows.ShadowDialog.getLatestDialog();findButton(confirm.getWindow().getDecorView(),"删除").performClick();assertTrue(store.list(0).isEmpty());assertEquals("摄影 FilmFrame",field(activity,"watermarkText"));
-        }
-    }
+
+
+
+
+
+
+
+
+
     private void importSolidStamp(MainActivity activity,String key,int color) throws Exception {Bitmap bitmap=Bitmap.createBitmap(120,60,Bitmap.Config.ARGB_8888);bitmap.eraseColor(color);ByteArrayOutputStream out=new ByteArrayOutputStream();bitmap.compress(Bitmap.CompressFormat.PNG,100,out);bitmap.recycle();receive(activity,104,registerImage(activity,key,out.toByteArray()));await(activity,()->!((Boolean)field(activity,"watermarkLoading")));}
     @Test public void imagePresetOwnsIndependentPngAndRestoresAfterReplacementAndRestart() throws Exception {
         String redId;
@@ -640,26 +671,26 @@ public class AndroidRuntimeTest {
     private void swipePhoto(View view,float dx,float dy){long t=android.os.SystemClock.uptimeMillis();for(int i=0;i<3;i++){MotionEvent e=MotionEvent.obtain(t,t+i*60,i==0?MotionEvent.ACTION_DOWN:i==1?MotionEvent.ACTION_MOVE:MotionEvent.ACTION_UP,view.getWidth()/2f+(i==0?0:dx),view.getHeight()/2f+(i==0?0:dy),0);view.dispatchTouchEvent(e);e.recycle();}}
     @Test @Config(qualifiers="w360dp-h800dp-mdpi") public void collapsedEntryBothEditorsSwipePhotosAndHomeShowsVersion() throws Exception {
         try(org.robolectric.android.controller.ActivityController<MainActivity> controller=Robolectric.buildActivity(MainActivity.class).setup()){
-            MainActivity a=controller.get();ViewGroup root=a.findViewById(android.R.id.content);Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(1100,java.util.concurrent.TimeUnit.MILLISECONDS);layout(root,360,800);assertNotNull(root.findViewWithTag("home:1"));assertNotNull(findText(root,"色卡边框"));assertEquals("v1.11.1",((TextView)root.findViewWithTag("home:version")).getText().toString());saveScreenshot(root,"build/FilmFrame-v1113-home.png");root.findViewWithTag("home:0").performClick();importFixture(a,"swipe-one",600,400);importFixture(a,"swipe-two",400,600);layout(root,360,800);assertEquals(View.GONE,root.findViewWithTag("pages").getVisibility());assertFalse((Boolean)field(a,"panelExpanded"));assertTrue(root.findViewWithTag("photoArea").getHeight()>600);saveScreenshot(root,"build/FilmFrame-v1113-collapsed.png");
+            MainActivity a=controller.get();ViewGroup root=a.findViewById(android.R.id.content);Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(1100,java.util.concurrent.TimeUnit.MILLISECONDS);layout(root,360,800);assertNotNull(root.findViewWithTag("home:1"));assertNotNull(findText(root,"色卡边框"));assertEquals("v1.11.2",((TextView)root.findViewWithTag("home:version")).getText().toString());saveScreenshot(root,"build/FilmFrame-v1113-home.png");root.findViewWithTag("home:0").performClick();importFixture(a,"swipe-one",600,400);importFixture(a,"swipe-two",400,600);layout(root,360,800);assertEquals(View.GONE,root.findViewWithTag("pages").getVisibility());assertFalse((Boolean)field(a,"panelExpanded"));assertTrue(root.findViewWithTag("photoArea").getHeight()>600);saveScreenshot(root,"build/FilmFrame-v1113-collapsed.png");
             for(int mode:new int[]{0,1,2}){if(mode!=0){root.findViewWithTag("editor:back").performClick();root.findViewWithTag("home:"+mode).performClick();layout(root,360,800);}View photo=root.findViewWithTag("preview");swipePhoto(photo,-120,0);await(a,()->field(a,"previewBitmap")!=null);assertEquals(1,field(a,"index"));swipePhoto(photo,-120,0);assertEquals(1,field(a,"index"));swipePhoto(photo,120,0);await(a,()->field(a,"previewBitmap")!=null);assertEquals(0,field(a,"index"));swipePhoto(photo,0,120);assertEquals(0,field(a,"index"));}
-            root.findViewWithTag("editor:back").performClick();root.findViewWithTag("home:0").performClick();root.findViewWithTag("nav:2").performClick();layout(root,360,800);assertTrue((Boolean)field(a,"panelExpanded"));assertEquals(View.VISIBLE,root.findViewWithTag("pages").getVisibility());root.findViewWithTag("watermark:mode:1").performClick();assertNotNull(root.findViewWithTag("watermark:position:0"));assertNotNull(root.findViewWithTag("watermark:position:6"));((SeekBar)root.findViewWithTag("watermark:margin")).setProgress(85);assertEquals(85,field(a,"watermarkMarginTenths"));layout(root,360,800);ScrollView scroll=root.findViewWithTag("watermarkScroll");scroll.scrollTo(0,scroll.getChildAt(0).getHeight());saveScreenshot(root,"build/FilmFrame-v1113-margin.png");long size=awaitSize(a);root.findViewWithTag("remove:1").performClick();size=awaitSize(a);assertEquals(size,exportSingleForSettings(a).length());root.findViewWithTag("nav:2").performClick();assertFalse((Boolean)field(a,"panelExpanded"));
+            root.findViewWithTag("editor:back").performClick();root.findViewWithTag("home:0").performClick();root.findViewWithTag("nav:2").performClick();layout(root,360,800);assertTrue((Boolean)field(a,"panelExpanded"));assertEquals(View.VISIBLE,root.findViewWithTag("pages").getVisibility());assertNull(root.findViewWithTag("watermark:mode:1"));assertNull(root.findViewWithTag("watermark:text"));assertNull(root.findViewWithTag("watermark:bold"));root.findViewWithTag("watermark:mode:2").performClick();assertNotNull(root.findViewWithTag("watermark:position:0"));assertNotNull(root.findViewWithTag("watermark:position:6"));((SeekBar)root.findViewWithTag("watermark:margin")).setProgress(85);assertEquals(85,field(a,"watermarkMarginTenths"));layout(root,360,800);ScrollView scroll=root.findViewWithTag("watermarkScroll");scroll.scrollTo(0,scroll.getChildAt(0).getHeight());saveScreenshot(root,"build/FilmFrame-v1113-margin.png");long size=awaitSize(a);root.findViewWithTag("remove:1").performClick();size=awaitSize(a);assertEquals(size,exportSingleForSettings(a).length());root.findViewWithTag("nav:2").performClick();assertFalse((Boolean)field(a,"panelExpanded"));
         }
     }
     @Test public void watermarkMarginMovesBottomAnchorsAndPersistsWithPreset() throws Exception {
         WatermarkRenderer.Spec zero=new WatermarkRenderer.Spec(2,"",8,28,100,Color.BLACK,0),inset=new WatermarkRenderer.Spec(2,"",8,28,100,Color.BLACK,8.5);Bitmap image=Bitmap.createBitmap(200,100,Bitmap.Config.ARGB_8888);image.eraseColor(Color.RED);
-        try(org.robolectric.android.controller.ActivityController<MainActivity> controller=launchActivity()){MainActivity a=controller.get();AppTypography fonts=(AppTypography)field(a,"typography");RectF b=WatermarkRenderer.bounds(1080,864,inset,image,fonts);assertEquals(864*.085,864-b.bottom,.1);assertEquals(864*.085,1080-b.right,.1);assertEquals(864,WatermarkRenderer.bounds(1080,864,zero,image,fonts).bottom,.1);ViewGroup root=a.findViewById(android.R.id.content);switchPage(root,2);root.findViewWithTag("watermark:mode:1").performClick();((SeekBar)root.findViewWithTag("watermark:margin")).setProgress(85);saveNamedPreset(a,root,0,"边距预设");((SeekBar)root.findViewWithTag("watermark:margin")).setProgress(0);PresetStore store=(PresetStore)field(a,"presets");root.findViewWithTag("preset:item:"+store.list(0).get(0).getString("id")).performClick();assertEquals(85,field(a,"watermarkMarginTenths"));assertEquals(85,((SeekBar)root.findViewWithTag("watermark:margin")).getProgress());}image.recycle();
+        try(org.robolectric.android.controller.ActivityController<MainActivity> controller=launchActivity()){MainActivity a=controller.get();AppTypography fonts=(AppTypography)field(a,"typography");RectF b=WatermarkRenderer.bounds(1080,864,inset,image,fonts);assertEquals(864*.085,864-b.bottom,.1);assertEquals(864*.085,1080-b.right,.1);assertEquals(864,WatermarkRenderer.bounds(1080,864,zero,image,fonts).bottom,.1);ViewGroup root=a.findViewById(android.R.id.content);switchPage(root,2);assertNull(root.findViewWithTag("watermark:mode:1"));assertNull(root.findViewWithTag("watermark:text"));assertNull(root.findViewWithTag("watermark:bold"));root.findViewWithTag("watermark:mode:2").performClick();importSolidStamp(a,"mark658",Color.RED);((SeekBar)root.findViewWithTag("watermark:margin")).setProgress(85);saveNamedPreset(a,root,0,"边距预设");((SeekBar)root.findViewWithTag("watermark:margin")).setProgress(0);PresetStore store=(PresetStore)field(a,"presets");root.findViewWithTag("preset:item:"+store.list(0).get(0).getString("id")).performClick();assertEquals(85,field(a,"watermarkMarginTenths"));assertEquals(85,((SeekBar)root.findViewWithTag("watermark:margin")).getProgress());}image.recycle();
         try(org.robolectric.android.controller.ActivityController<MainActivity> controller=launchActivity()){assertEquals(500,field(controller.get(),"watermarkMarginTenths"));}
     }
 
     @Test public void watermarkAlwaysFitsOutsidePhotoAcrossRatiosSizesAndEdgeRatios() throws Exception {
         try(org.robolectric.android.controller.ActivityController<MainActivity> controller=launchActivity()){AppTypography fonts=(AppTypography)field(controller.get(),"typography");Bitmap image=Bitmap.createBitmap(100,300,Bitmap.Config.ARGB_8888);image.eraseColor(Color.RED);
-            for(int ratio=0;ratio<8;ratio++)for(int[] shape:new int[][]{{400,300},{300,400},{100,100}})for(int mode:new int[]{1,2})for(double edge:new double[]{0,50,100}){int[] d=CanvasSpec.dimensions(ratio,1080);WatermarkRenderer.Spec spec=new WatermarkRenderer.Spec(mode,"摄影 FilmFrame",8,70,100,Color.BLACK,edge);FrameGeometry g=PhotoShadow.geometry(shape[0],shape[1],0,WatermarkRenderer.reserveVertical(0,d[0],d[1],spec),5,d[0],d[1],PhotoShadow.Spec.NONE);RectF box=WatermarkRenderer.outsideBounds(g,spec,image,fonts);assertFalse(box.isEmpty());assertTrue(box.top>=g.top+g.height+g.border);assertTrue(box.bottom<=d[1]+.1);assertTrue(box.left>=0&&box.right<=d[0]);assertFalse(RectF.intersects(box,new RectF(g.left,g.top,g.left+g.width,g.top+g.height)));}
+            for(int ratio=0;ratio<8;ratio++)for(int[] shape:new int[][]{{400,300},{300,400},{100,100}})for(int mode:new int[]{2})for(double edge:new double[]{0,50,100}){int[] d=CanvasSpec.dimensions(ratio,1080);WatermarkRenderer.Spec spec=new WatermarkRenderer.Spec(mode,"摄影 FilmFrame",8,70,100,Color.BLACK,edge);FrameGeometry g=PhotoShadow.geometry(shape[0],shape[1],0,WatermarkRenderer.reserveVertical(0,d[0],d[1],spec),5,d[0],d[1],PhotoShadow.Spec.NONE);RectF box=WatermarkRenderer.outsideBounds(g,spec,image,fonts);assertFalse(box.isEmpty());assertTrue(box.top>=g.top+g.height+g.border);assertTrue(box.bottom<=d[1]+.1);assertTrue(box.left>=0&&box.right<=d[0]);assertFalse(RectF.intersects(box,new RectF(g.left,g.top,g.left+g.width,g.top+g.height)));}
             image.recycle();
         }
     }
     @Test @Config(qualifiers="w360dp-h800dp-mdpi") public void openingHasNoHorizontalSlideAllSlidersHaveSteppersAndPhotoAnimatorRuns() throws Exception {
         try(org.robolectric.android.controller.ActivityController<MainActivity> controller=launchActivity()){
-            MainActivity a=controller.get();ViewGroup root=a.findViewById(android.R.id.content);root.findViewWithTag("nav:0").performClick();root.findViewWithTag("nav:2").performClick();SlidingPages host=root.findViewWithTag("pages");assertFalse(host.isTransitioning());for(int i=0;i<3;i++)assertEquals(0,root.findViewWithTag("page:"+i).getTranslationX(),0);root.findViewWithTag("watermark:mode:1").performClick();
+            MainActivity a=controller.get();ViewGroup root=a.findViewById(android.R.id.content);root.findViewWithTag("nav:0").performClick();root.findViewWithTag("nav:2").performClick();SlidingPages host=root.findViewWithTag("pages");assertFalse(host.isTransitioning());for(int i=0;i<3;i++)assertEquals(0,root.findViewWithTag("page:"+i).getTranslationX(),0);assertNull(root.findViewWithTag("watermark:mode:1"));assertNull(root.findViewWithTag("watermark:text"));assertNull(root.findViewWithTag("watermark:bold"));root.findViewWithTag("watermark:mode:2").performClick();
             for(String tag:new String[]{"margin","verticalMargin","corner","border","shadowSize","shadowAngle","watermark:size","watermark:opacity","watermark:margin"}){SeekBar seek=root.findViewWithTag(tag);assertNotNull(root.findViewWithTag(tag+":minus"));assertNotNull(root.findViewWithTag(tag+":plus"));if(seek.isEnabled()){int original=seek.getProgress();root.findViewWithTag(tag+":plus").performClick();assertEquals(Math.min(seek.getMax(),original+1),seek.getProgress());root.findViewWithTag(tag+":minus").performClick();}}
             View settings=(View)field(a,"exportSettings");SeekBar quality=settings.findViewWithTag("quality");int before=quality.getProgress();settings.findViewWithTag("quality:plus").performClick();assertEquals(before+1,quality.getProgress());assertNotNull(settings.findViewWithTag("quality:minus"));importFixture(a,"motion-test",600,400);layout(root,360,800);
             View preview=root.findViewWithTag("preview");java.lang.reflect.Method capture=preview.getClass().getDeclaredMethod("captureSlide",int.class),start=preview.getClass().getDeclaredMethod("startPhotoSlide");capture.setAccessible(true);start.setAccessible(true);capture.invoke(preview,1);start.invoke(preview);java.lang.reflect.Field animation=preview.getClass().getDeclaredField("photoAnimation");animation.setAccessible(true);android.animation.ValueAnimator animator=(android.animation.ValueAnimator)animation.get(preview);assertNotNull(animator);assertEquals(220,animator.getDuration());animator.setCurrentPlayTime(100);Bitmap both=Bitmap.createBitmap(360,800,Bitmap.Config.ARGB_8888);root.draw(new Canvas(both));int ink=0;for(int px=0;px<360;px+=10)for(int py=0;py<800;py+=10)if(both.getPixel(px,py)!=0xFFF5F5F0)ink++;assertTrue(ink>100);both.recycle();saveScreenshot(root,"build/FilmFrame-v1113-photo-motion.png");animator.end();assertNull(animation.get(preview));layout(root,360,800);ScrollView scroll=root.findViewWithTag("watermarkScroll");scroll.scrollTo(0,scroll.getChildAt(0).getHeight());saveScreenshot(root,"build/FilmFrame-v1113-safe-watermark.png");
@@ -668,7 +699,7 @@ public class AndroidRuntimeTest {
 
     @Test @Config(qualifiers="w360dp-h800dp-mdpi") public void threeDestinationsSquareFrameAndSimpleOverlayHaveSeparateSettings() throws Exception {
         try(org.robolectric.android.controller.ActivityController<MainActivity> controller=launchActivity()){
-            MainActivity a=controller.get();ViewGroup root=a.findViewById(android.R.id.content);assertEquals(View.GONE,root.findViewWithTag("borderRow").getVisibility());assertEquals(View.VISIBLE,root.findViewWithTag("shadowRow").getVisibility());assertEquals(View.VISIBLE,root.findViewWithTag("ratio:0").getVisibility());importFixture(a,"new-modes",400,600);
+            MainActivity a=controller.get();ViewGroup root=a.findViewById(android.R.id.content);assertEquals(View.GONE,root.findViewWithTag("borderRow").getVisibility());assertEquals(View.VISIBLE,root.findViewWithTag("shadowRow").getVisibility());assertEquals(View.VISIBLE,root.findViewWithTag("ratioPicker").getVisibility());importFixture(a,"new-modes",400,600);
             CompoundButton shadow=root.findViewWithTag("shadowSwitch");
             assertFalse(shadow.isChecked());
             assertEquals(View.GONE,root.findViewWithTag("shadowDetails").getVisibility());
@@ -682,7 +713,7 @@ public class AndroidRuntimeTest {
             File shadedFile=exportSingleForSettings(a);
             assertEquals(shadowBytes,shadedFile.length());
             Bitmap shaded=BitmapFactory.decodeFile(shadedFile.getAbsolutePath());
-            FrameGeometry original=SimpleFrameGeometry.geometry(400,600,2,2,-1,1080);
+            FrameGeometry original=SimpleFrameGeometry.geometry(400,600,2,2,-1,2160);
             FrameGeometry framed=PhotoShadow.reserveForSimpleFrame(original,400,600,new PhotoShadow.Spec(true,4,45));
             assertEquals(original.canvasWidth,shaded.getWidth());
             assertEquals(original.canvasHeight,shaded.getHeight());
@@ -690,10 +721,19 @@ public class AndroidRuntimeTest {
             shaded.recycle();
             shadow.performClick();
             assertEquals(View.GONE,root.findViewWithTag("shadowDetails").getVisibility());
-            ((SeekBar)root.findViewWithTag("margin")).setProgress(100);((SeekBar)root.findViewWithTag("verticalMargin")).setProgress(150);((SeekBar)root.findViewWithTag("corner")).setProgress(100);switchPage(root,2);root.findViewWithTag("watermark:mode:1").performClick();root.findViewWithTag("watermark:position:4").performClick();assertEquals(500,field(a,"watermarkX"));assertEquals(500,field(a,"watermarkY"));assertEquals(awaitSize(a),exportSingleForSettings(a).length());layout(root,360,800);saveScreenshot(root,"build/FilmFrame-v1113-simple-overlay.png");
-            root.findViewWithTag("editor:back").performClick();layout(root,360,800);saveScreenshot(root,"build/FilmFrame-v1113-home.png");root.findViewWithTag("home:1").performClick();root.findViewWithTag("nav:0").performClick();layout(root,360,800);assertEquals(View.GONE,root.findViewWithTag("nav:1").getVisibility());assertEquals(View.GONE,((View)root.findViewWithTag("verticalMargin").getParent()).getVisibility());assertNotNull(findText(root,"最小留白  2.6"));assertEquals(View.VISIBLE,root.findViewWithTag("borderRow").getVisibility());((SeekBar)root.findViewWithTag("margin")).setProgress(80);((SeekBar)root.findViewWithTag("corner")).setProgress(55);((CompoundButton)root.findViewWithTag("shadowSwitch")).setChecked(true);layout(root,360,800);saveScreenshot(root,"build/FilmFrame-v1113-square-frame.png");File square=exportSingleForSettings(a);Bitmap jpg=BitmapFactory.decodeFile(square.getAbsolutePath());assertEquals(1080,jpg.getWidth());assertEquals(1080,jpg.getHeight());jpg.recycle();assertEquals(awaitSize(a),square.length());
-            switchPage(root,2);root.findViewWithTag("watermark:mode:1").performClick();assertEquals(View.GONE,root.findViewWithTag("watermark:position:0").getVisibility());assertEquals(View.GONE,((View)root.findViewWithTag("watermark:x").getParent()).getVisibility());assertEquals(View.VISIBLE,((View)root.findViewWithTag("watermark:margin").getParent()).getVisibility());layout(root,360,800);ScrollView scroll=root.findViewWithTag("watermarkScroll");scroll.scrollTo(0,scroll.getChildAt(0).getHeight());saveScreenshot(root,"build/FilmFrame-v1113-square-watermark.png");
-            root.findViewWithTag("editor:back").performClick();root.findViewWithTag("home:0").performClick();assertEquals(20,field(a,"marginTenths"));assertEquals(20,field(a,"verticalMarginTenths"));assertEquals(0,field(a,"cornerTenths"));assertEquals(1000,field(a,"watermarkX"));assertEquals(1000,field(a,"watermarkY"));assertEquals(0,(Double)invokeBorder(a),0);assertEquals(awaitSize(a),exportSingleForSettings(a).length());switchPage(root,2);((SeekBar)root.findViewWithTag("watermark:x")).setProgress(270);((SeekBar)root.findViewWithTag("watermark:y")).setProgress(380);saveNamedPreset(a,root,0,"自由位置");((SeekBar)root.findViewWithTag("watermark:x")).setProgress(0);PresetStore store=(PresetStore)field(a,"presets");root.findViewWithTag("preset:item:"+store.list(0).get(0).getString("id")).performClick();assertEquals(270,field(a,"watermarkX"));assertEquals(380,field(a,"watermarkY"));layout(root,360,800);scroll=root.findViewWithTag("watermarkScroll");scroll.scrollTo(0,scroll.getChildAt(0).getHeight());saveScreenshot(root,"build/FilmFrame-v1113-free-position.png");
+            ((SeekBar)root.findViewWithTag("margin")).setProgress(100);((SeekBar)root.findViewWithTag("verticalMargin")).setProgress(150);((SeekBar)root.findViewWithTag("corner")).setProgress(100);switchPage(root,2);assertNull(root.findViewWithTag("watermark:mode:1"));assertNull(root.findViewWithTag("watermark:text"));assertNull(root.findViewWithTag("watermark:bold"));root.findViewWithTag("watermark:mode:2").performClick();importSolidStamp(a,"mark701",Color.RED);root.findViewWithTag("watermark:position:4").performClick();assertEquals(500,field(a,"watermarkX"));assertEquals(500,field(a,"watermarkY"));assertEquals(awaitSize(a),exportSingleForSettings(a).length());layout(root,360,800);saveScreenshot(root,"build/FilmFrame-v1113-simple-overlay.png");
+            root.findViewWithTag("editor:back").performClick();layout(root,360,800);saveScreenshot(root,"build/FilmFrame-v1113-home.png");root.findViewWithTag("home:1").performClick();root.findViewWithTag("nav:0").performClick();layout(root,360,800);assertEquals(View.GONE,root.findViewWithTag("nav:1").getVisibility());assertEquals(View.GONE,((View)root.findViewWithTag("verticalMargin").getParent()).getVisibility());assertEquals(3,field(a,"borderTenths"));assertNotNull(findText(root,"最小留白  3.0"));assertEquals(View.VISIBLE,root.findViewWithTag("borderRow").getVisibility());((SeekBar)root.findViewWithTag("margin")).setProgress(80);((SeekBar)root.findViewWithTag("corner")).setProgress(55);((CompoundButton)root.findViewWithTag("shadowSwitch")).setChecked(true);layout(root,360,800);saveScreenshot(root,"build/FilmFrame-v1113-square-frame.png");File square=exportSingleForSettings(a);Bitmap jpg=BitmapFactory.decodeFile(square.getAbsolutePath());assertEquals(2160,jpg.getWidth());assertEquals(2160,jpg.getHeight());jpg.recycle();assertEquals(awaitSize(a),square.length());
+            for(int choice:new int[]{1,2,0}){
+                root.findViewWithTag("filmRatio:"+choice).performClick();
+                layout(root,360,800);
+                if(choice==1){assertEquals(0,root.findViewWithTag("frameScroll").getScrollY());saveScreenshot(root,"build/film-ratios.png");}
+                long estimate=awaitSize(a);File film=exportSingleForSettings(a);
+                Bitmap check=BitmapFactory.decodeFile(film.getAbsolutePath());
+                assertEquals(choice==1?1620:choice==2?1215:2160,check.getWidth());assertEquals(2160,check.getHeight());
+                assertEquals(estimate,film.length());check.recycle();
+            }
+            switchPage(root,2);assertNull(root.findViewWithTag("watermark:mode:1"));assertNull(root.findViewWithTag("watermark:text"));assertNull(root.findViewWithTag("watermark:bold"));root.findViewWithTag("watermark:mode:2").performClick();importSolidStamp(a,"mark712",Color.RED);assertEquals(View.GONE,root.findViewWithTag("watermark:position:0").getVisibility());assertEquals(View.GONE,((View)root.findViewWithTag("watermark:x").getParent()).getVisibility());assertEquals(View.VISIBLE,((View)root.findViewWithTag("watermark:margin").getParent()).getVisibility());layout(root,360,800);ScrollView scroll=root.findViewWithTag("watermarkScroll");scroll.scrollTo(0,scroll.getChildAt(0).getHeight());saveScreenshot(root,"build/FilmFrame-v1113-square-watermark.png");
+            root.findViewWithTag("editor:back").performClick();root.findViewWithTag("home:0").performClick();assertEquals(20,field(a,"marginTenths"));assertEquals(20,field(a,"verticalMarginTenths"));assertEquals(0,field(a,"cornerTenths"));assertEquals(1000,field(a,"watermarkX"));assertEquals(1000,field(a,"watermarkY"));assertEquals(0,(Double)invokeBorder(a),0);assertEquals(awaitSize(a),exportSingleForSettings(a).length());switchPage(root,2);((SeekBar)root.findViewWithTag("watermark:x")).setProgress(270);((SeekBar)root.findViewWithTag("watermark:y")).setProgress(380);importSolidStamp(a,"preset-image",Color.RED);saveNamedPreset(a,root,0,"自由位置");((SeekBar)root.findViewWithTag("watermark:x")).setProgress(0);PresetStore store=(PresetStore)field(a,"presets");root.findViewWithTag("preset:item:"+store.list(0).get(0).getString("id")).performClick();await(a,()->!((Boolean)field(a,"watermarkLoading")));assertEquals(270,field(a,"watermarkX"));assertEquals(380,field(a,"watermarkY"));layout(root,360,800);scroll=root.findViewWithTag("watermarkScroll");scroll.scrollTo(0,scroll.getChildAt(0).getHeight());saveScreenshot(root,"build/FilmFrame-v1113-free-position.png");
         }
     }
     @Test public void freeWatermarkCanCoverPhotoAndBothAxesReachWholeCanvas() throws Exception {
@@ -712,18 +752,18 @@ public class AndroidRuntimeTest {
     }
     @Test @Config(qualifiers="w360dp-h800dp-mdpi") public void equalBordersRatiosAndFrostedTransparencyAffectRealJpegs() throws Exception {
         try(org.robolectric.android.controller.ActivityController<MainActivity> controller=launchActivity()){
-            MainActivity a=controller.get();ViewGroup root=a.findViewById(android.R.id.content);importFixture(a,"new-border-axes",600,400);CompoundButton equal=root.findViewWithTag("equalSwitch");equal.setChecked(true);((SeekBar)root.findViewWithTag("margin")).setProgress(150);assertEquals(150,field(a,"verticalMarginTenths"));((SeekBar)root.findViewWithTag("verticalMargin")).setProgress(180);assertEquals(180,field(a,"marginTenths"));assertFalse((Boolean)field(a,"ratioLocked"));layout(root,390,860);saveScreenshot(root,"build/FilmFrame-v1113-equal-borders.png");switchPage(root,1);root.findViewWithTag("ratio:15").performClick();assertFalse(equal.isChecked());assertTrue((Boolean)field(a,"ratioLocked"));assertTrue((Integer)field(a,"verticalMarginTenths")!=(Integer)field(a,"marginTenths"));File ratioFile=exportSingleForSettings(a);Bitmap jpg=BitmapFactory.decodeFile(ratioFile.getAbsolutePath());assertEquals(1080,jpg.getWidth());assertEquals(460,jpg.getHeight());jpg.recycle();assertEquals(awaitSize(a),ratioFile.length());
+            MainActivity a=controller.get();ViewGroup root=a.findViewById(android.R.id.content);importFixture(a,"new-border-axes",600,400);CompoundButton equal=root.findViewWithTag("equalSwitch");equal.setChecked(true);((SeekBar)root.findViewWithTag("margin")).setProgress(150);assertEquals(150,field(a,"verticalMarginTenths"));((SeekBar)root.findViewWithTag("verticalMargin")).setProgress(180);assertEquals(180,field(a,"marginTenths"));assertFalse((Boolean)field(a,"ratioLocked"));layout(root,390,860);saveScreenshot(root,"build/FilmFrame-v1113-equal-borders.png");switchPage(root,1);root.findViewWithTag("ratioPicker").performClick();((PopupWindow)field(a,"ratioMenu")).getContentView().findViewWithTag("ratio:15").performClick();assertFalse(equal.isChecked());assertTrue((Boolean)field(a,"ratioLocked"));assertTrue((Integer)field(a,"verticalMarginTenths")!=(Integer)field(a,"marginTenths"));File ratioFile=exportSingleForSettings(a);Bitmap jpg=BitmapFactory.decodeFile(ratioFile.getAbsolutePath());assertEquals(2160,jpg.getWidth());assertEquals(919,jpg.getHeight());jpg.recycle();assertEquals(awaitSize(a),ratioFile.length());
             root.findViewWithTag("background:2").performClick();SeekBar blur=root.findViewWithTag("frost:blur");blur.setProgress(0);File sharp=exportSingleForSettings(a);long sharpBytes=sharp.length();assertEquals(awaitSize(a),sharpBytes);blur.setProgress(100);root.findViewWithTag("frost:blur:minus").performClick();assertEquals(99,field(a,"frostBlur"));root.findViewWithTag("frost:blur:plus").performClick();assertEquals(100,field(a,"frostBlur"));File blurred=exportSingleForSettings(a);assertEquals(awaitSize(a),blurred.length());assertNotEquals(sharpBytes,blurred.length());layout(root,390,860);saveScreenshot(root,"build/FilmFrame-v1113-frost-opacity.png");java.nio.file.Files.copy(blurred.toPath(),new File("build/FilmFrame-v1113-frost-example.jpg").toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             switchPage(root,0);((SeekBar)root.findViewWithTag("margin")).setProgress(140);assertFalse((Boolean)field(a,"ratioLocked"));assertTrue(((TextView)field(a,"canvasSummary")).getText().toString().contains("自由"));assertEquals(awaitSize(a),exportSingleForSettings(a).length());
         }
     }
-    @Test @Config(qualifiers="w360dp-h800dp-mdpi") public void boldWatermarksPersistInProfilesAndNamedPresets() throws Exception {
-        String id;
-        try(org.robolectric.android.controller.ActivityController<MainActivity> controller=launchActivity()){
-            MainActivity a=controller.get();ViewGroup root=a.findViewById(android.R.id.content);importFixture(a,"bold-watermark",600,400);switchPage(root,2);root.findViewWithTag("watermark:mode:1").performClick();((EditText)root.findViewWithTag("watermark:text")).setText("FilmFrame 摄影");root.findViewWithTag("watermark:position:4").performClick();long regular=awaitSize(a);((CompoundButton)root.findViewWithTag("watermark:bold")).setChecked(true);long bold=awaitSize(a);assertNotEquals(regular,bold);assertEquals(bold,exportSingleForSettings(a).length());saveNamedPreset(a,root,0,"加粗签名");PresetStore store=(PresetStore)field(a,"presets");id=store.list(0).get(0).getString("id");assertTrue(store.list(0).get(0).getBoolean("bold"));((CompoundButton)root.findViewWithTag("watermark:bold")).setChecked(false);root.findViewWithTag("preset:item:"+id).performClick();assertTrue((Boolean)field(a,"watermarkBold"));assertTrue(((CompoundButton)root.findViewWithTag("watermark:bold")).isChecked());layout(root,390,860);((ScrollView)root.findViewWithTag("watermarkScroll")).scrollTo(0,130);saveScreenshot(root,"build/FilmFrame-v1113-bold-watermark.png");root.findViewWithTag("editor:back").performClick();root.findViewWithTag("home:1").performClick();assertFalse((Boolean)field(a,"watermarkBold"));root.findViewWithTag("editor:back").performClick();root.findViewWithTag("home:0").performClick();assertFalse((Boolean)field(a,"watermarkBold"));
-        }
-        try(org.robolectric.android.controller.ActivityController<MainActivity> controller=launchActivity()){assertFalse((Boolean)field(controller.get(),"watermarkBold"));}
-    }
+
+
+
+
+
+
+
     @Test @Config(qualifiers="w360dp-h800dp-mdpi") public void neighboringPhotosPreloadAndSwipesReuseBitmapsInAllModes() throws Exception {
         try(org.robolectric.android.controller.ActivityController<MainActivity> controller=launchActivity()){
             MainActivity a=controller.get();ViewGroup root=a.findViewById(android.R.id.content);java.util.ArrayList<Uri> uris=new java.util.ArrayList<>();for(int i=0;i<6;i++){File file=fixture(a,"cache-photo-"+i+".jpg",i%2==0?600:400,i%2==0?400:600,Color.rgb(30+i*20,100,80));Uri uri=Uri.parse("content://preload/"+i);byte[] bytes=java.nio.file.Files.readAllBytes(file.toPath());Shadows.shadowOf(a.getContentResolver()).registerInputStreamSupplier(uri,()->new ByteArrayInputStream(bytes));uris.add(uri);}ClipData clip=ClipData.newRawUri("batch",uris.get(0));for(int i=1;i<uris.size();i++)clip.addItem(new ClipData.Item(uris.get(i)));Intent data=new Intent();data.setClipData(clip);java.lang.reflect.Method imported=MainActivity.class.getDeclaredMethod("onActivityResult",int.class,int.class,Intent.class);imported.setAccessible(true);imported.invoke(a,101,android.app.Activity.RESULT_OK,data);await(a,()->field(a,"previewBitmap")!=null);android.util.LruCache cache=(android.util.LruCache)field(a,"previewCache");await(a,()->cache.get(uris.get(1).toString())!=null&&cache.get(uris.get(2).toString())!=null);Object entry=cache.get(uris.get(1).toString());java.lang.reflect.Field bitmapField=entry.getClass().getDeclaredField("bitmap");bitmapField.setAccessible(true);Bitmap second=(Bitmap)bitmapField.get(entry);assertEquals(0,field(a,"index"));layout(root,360,800);View preview=root.findViewWithTag("preview");int hits=(Integer)field(a,"previewCacheHits");swipePhoto(preview,-100,0);assertEquals(1,field(a,"index"));assertSame(second,field(a,"previewBitmap"));assertTrue((Integer)field(a,"previewCacheHits")>hits);java.lang.reflect.Field animation=preview.getClass().getDeclaredField("photoAnimation");animation.setAccessible(true);android.animation.ValueAnimator animator=(android.animation.ValueAnimator)animation.get(preview);assertNotNull(animator);animator.setCurrentPlayTime(80);Bitmap visible=Bitmap.createBitmap(preview.getWidth(),preview.getHeight(),Bitmap.Config.ARGB_8888);preview.draw(new Canvas(visible));swipePhoto(preview,100,0);java.lang.reflect.Field outgoing=preview.getClass().getDeclaredField("slideSnapshot");outgoing.setAccessible(true);assertTrue(visible.sameAs((Bitmap)outgoing.get(preview)));visible.recycle();assertEquals(0,field(a,"index"));assertFalse(second.isRecycled());
@@ -738,15 +778,15 @@ public class AndroidRuntimeTest {
     private java.util.List<File> exportBatch(MainActivity a) throws Exception {File directory=new File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_PICTURES),"FilmFrame");java.util.HashSet<String> old=new java.util.HashSet<>();if(directory.list()!=null)java.util.Collections.addAll(old,directory.list());java.lang.reflect.Method export=MainActivity.class.getDeclaredMethod("beginExport");export.setAccessible(true);export.invoke(a);await(a,()->!((Boolean)field(a,"busy")));java.util.List<File> added=new java.util.ArrayList<>();for(File file:directory.listFiles())if(!old.contains(file.getName()))added.add(file);java.util.Collections.sort(added,(x,y)->x.getName().compareTo(y.getName()));org.robolectric.shadows.ShadowDialog.getLatestDialog().dismiss();return added;}
     @Test @Config(qualifiers="w390dp-h860dp-mdpi") public void freshDefaultsExactEightRatiosAndPinnedSyncControl() throws Exception {
         try(org.robolectric.android.controller.ActivityController<MainActivity> controller=Robolectric.buildActivity(MainActivity.class).setup()){
-            MainActivity a=controller.get();ViewGroup root=a.findViewById(android.R.id.content);Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(1100,java.util.concurrent.TimeUnit.MILLISECONDS);root.findViewWithTag("home:0").performClick();assertEquals(20,field(a,"marginTenths"));assertEquals(20,field(a,"verticalMarginTenths"));assertTrue((Boolean)field(a,"equalBorders"));assertFalse((Boolean)field(a,"ratioLocked"));assertEquals(0,field(a,"backgroundMode"));assertEquals(0,field(a,"cornerTenths"));addFreshPhoto(a,"initial-original-frame",600,400);layout(root,390,860);saveScreenshot(root,"build/FilmFrame-v1113-initial-frame.png");File file=exportSingleForSettings(a);Bitmap jpg=BitmapFactory.decodeFile(file.getAbsolutePath());FrameGeometry expected=SimpleFrameGeometry.geometry(600,400,2,2,-1,1080);assertEquals(expected.canvasWidth,jpg.getWidth());assertEquals(expected.canvasHeight,jpg.getHeight());assertTrue(Math.abs(expected.left-expected.top)<=1);assertTrue(Color.red(jpg.getPixel(0,0))>250);jpg.recycle();assertFalse(root.findViewWithTag("sync:all").isEnabled());
-            root.findViewWithTag("nav:1").performClick();layout(root,390,860);HorizontalScrollView ratios=root.findViewWithTag("ratioScroll");ViewGroup choices=(ViewGroup)ratios.getChildAt(0);java.util.List<String> visible=new java.util.ArrayList<>();for(int i=0;i<choices.getChildCount();i++)if(choices.getChildAt(i).getVisibility()==View.VISIBLE)visible.add(((Button)choices.getChildAt(i)).getText().toString());assertArrayEquals(new String[]{"1:1","3:4","4:3","16:9","9:16","2:3","3:2","2.35:1"},visible.toArray(new String[0]));root.findViewWithTag("ratio:0").performClick();assertTrue((Boolean)field(a,"ratioLocked"));assertFalse((Boolean)field(a,"equalBorders"));assertTrue(root.findViewWithTag("ratio:0").isSelected());Bitmap square=BitmapFactory.decodeFile(exportSingleForSettings(a).getAbsolutePath());assertEquals(1080,square.getWidth());assertEquals(1080,square.getHeight());square.recycle();ratios.scrollTo(0,0);saveScreenshot(root,"build/FilmFrame-v1113-ratio-options.png");
+            MainActivity a=controller.get();ViewGroup root=a.findViewById(android.R.id.content);Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(1100,java.util.concurrent.TimeUnit.MILLISECONDS);root.findViewWithTag("home:0").performClick();assertEquals(20,field(a,"marginTenths"));assertEquals(20,field(a,"verticalMarginTenths"));assertTrue((Boolean)field(a,"equalBorders"));assertFalse((Boolean)field(a,"ratioLocked"));assertEquals(0,field(a,"backgroundMode"));assertEquals(0,field(a,"cornerTenths"));addFreshPhoto(a,"initial-original-frame",600,400);layout(root,390,860);saveScreenshot(root,"build/FilmFrame-v1113-initial-frame.png");File file=exportSingleForSettings(a);Bitmap jpg=BitmapFactory.decodeFile(file.getAbsolutePath());FrameGeometry expected=SimpleFrameGeometry.geometry(600,400,2,2,-1,2160);assertEquals(expected.canvasWidth,jpg.getWidth());assertEquals(expected.canvasHeight,jpg.getHeight());assertTrue(Math.abs(expected.left-expected.top)<=1);assertTrue(Color.red(jpg.getPixel(0,0))>250);jpg.recycle();assertFalse(root.findViewWithTag("sync:all").isEnabled());
+            root.findViewWithTag("nav:1").performClick();layout(root,390,860);root.findViewWithTag("ratioPicker").performClick();ScrollView ratios=(ScrollView)((PopupWindow)field(a,"ratioMenu")).getContentView();ViewGroup choices=(ViewGroup)ratios.getChildAt(0);java.util.List<String> visible=new java.util.ArrayList<>();for(int i=0;i<choices.getChildCount();i++)if(choices.getChildAt(i).getVisibility()==View.VISIBLE)visible.add(((Button)choices.getChildAt(i)).getText().toString());assertArrayEquals(new String[]{"1:1","3:4","4:3","16:9","9:16","2:3","3:2","2.35:1"},visible.toArray(new String[0]));choices.findViewWithTag("ratio:0").performClick();assertTrue((Boolean)field(a,"ratioLocked"));assertFalse((Boolean)field(a,"equalBorders"));assertEquals(0,field(a,"canvasRatio"));Bitmap square=BitmapFactory.decodeFile(exportSingleForSettings(a).getAbsolutePath());assertEquals(2160,square.getWidth());assertEquals(2160,square.getHeight());square.recycle();ratios.scrollTo(0,0);saveScreenshot(root,"build/FilmFrame-v1113-ratio-options.png");
             for(int i=0;i<8;i++)addFreshPhoto(a,"pin-"+i,400,600);layout(root,390,860);View sync=root.findViewWithTag("sync:all");assertTrue(sync.isEnabled());int[] before=new int[2],after=new int[2];sync.getLocationOnScreen(before);HorizontalScrollView strip=root.findViewWithTag("thumbnails");strip.scrollTo(10000,0);sync.getLocationOnScreen(after);assertArrayEquals(before,after);assertEquals(root.findViewWithTag("thumbnailBar"),sync.getParent());assertTrue(before[0]+sync.getWidth()<=390);await(a,()->((java.util.HashSet)field(a,"pendingThumbnails")).isEmpty());saveScreenshot(root,"build/FilmFrame-v1113-pinned-sync.png");
         }
     }
     @Test @Config(qualifiers="w390dp-h860dp-mdpi") public void perPhotoEditsRemainIndependentAndExportUsesBatchSpecifications() throws Exception {
         try(org.robolectric.android.controller.ActivityController<MainActivity> controller=launchActivity()){
-            MainActivity a=controller.get();ViewGroup root=a.findViewById(android.R.id.content);addFreshPhoto(a,"individual-one",600,400);addFreshPhoto(a,"individual-two",400,600);((CompoundButton)root.findViewWithTag("equalSwitch")).setChecked(false);((SeekBar)root.findViewWithTag("margin")).setProgress(80);((SeekBar)root.findViewWithTag("verticalMargin")).setProgress(40);((SeekBar)root.findViewWithTag("corner")).setProgress(100);root.findViewWithTag("background:1").performClick();root.findViewWithTag("watermark:mode:1").performClick();((EditText)root.findViewWithTag("watermark:text")).setText("Photo A");
-            selectPhoto(a,root,1);assertEquals(20,field(a,"marginTenths"));assertEquals(20,field(a,"verticalMarginTenths"));assertEquals(0,field(a,"backgroundMode"));assertEquals(0,field(a,"watermarkMode"));assertEquals(1080,field(a,"outputSize"));assertEquals(95,field(a,"quality"));assertEquals(0,field(a,"cornerTenths"));((SeekBar)root.findViewWithTag("margin")).setProgress(120);selectPhoto(a,root,0);assertEquals(80,field(a,"marginTenths"));assertEquals(40,field(a,"verticalMarginTenths"));assertEquals(1080,field(a,"outputSize"));assertEquals(95,field(a,"quality"));assertEquals("Photo A",field(a,"watermarkText"));syncPhotos(root);selectPhoto(a,root,1);assertEquals(80,field(a,"marginTenths"));assertEquals(40,field(a,"verticalMarginTenths"));assertEquals(100,field(a,"cornerTenths"));assertEquals(1080,field(a,"outputSize"));assertEquals(95,field(a,"quality"));assertEquals("Photo A",field(a,"watermarkText"));
+            MainActivity a=controller.get();ViewGroup root=a.findViewById(android.R.id.content);addFreshPhoto(a,"individual-one",600,400);addFreshPhoto(a,"individual-two",400,600);((CompoundButton)root.findViewWithTag("equalSwitch")).setChecked(false);((SeekBar)root.findViewWithTag("margin")).setProgress(80);((SeekBar)root.findViewWithTag("verticalMargin")).setProgress(40);((SeekBar)root.findViewWithTag("corner")).setProgress(100);root.findViewWithTag("background:1").performClick();assertNull(root.findViewWithTag("watermark:mode:1"));assertNull(root.findViewWithTag("watermark:text"));assertNull(root.findViewWithTag("watermark:bold"));root.findViewWithTag("watermark:mode:2").performClick();importSolidStamp(a,"mark765",Color.RED);
+            selectPhoto(a,root,1);assertEquals(20,field(a,"marginTenths"));assertEquals(20,field(a,"verticalMarginTenths"));assertEquals(0,field(a,"backgroundMode"));assertEquals(0,field(a,"watermarkMode"));assertEquals(2160,field(a,"outputSize"));assertEquals(90,field(a,"quality"));assertEquals(0,field(a,"cornerTenths"));((SeekBar)root.findViewWithTag("margin")).setProgress(120);selectPhoto(a,root,0);assertEquals(80,field(a,"marginTenths"));assertEquals(40,field(a,"verticalMarginTenths"));assertEquals(2160,field(a,"outputSize"));assertEquals(90,field(a,"quality"));assertEquals(2,field(a,"watermarkMode"));assertNotNull(field(a,"watermarkImage"));syncPhotos(root);selectPhoto(a,root,1);assertEquals(80,field(a,"marginTenths"));assertEquals(40,field(a,"verticalMarginTenths"));assertEquals(100,field(a,"cornerTenths"));assertEquals(2160,field(a,"outputSize"));assertEquals(90,field(a,"quality"));assertEquals(2,field(a,"watermarkMode"));assertNotNull(field(a,"watermarkImage"));
             ((SeekBar)root.findViewWithTag("margin")).setProgress(150);((SeekBar)root.findViewWithTag("verticalMargin")).setProgress(60);root.findViewWithTag("background:2").performClick();((SeekBar)root.findViewWithTag("frost:blur")).setProgress(90);layout(root,390,860);
             findButton(root,"导出").performClick();
             android.app.Dialog dialog=org.robolectric.shadows.ShadowDialog.getLatestDialog();
@@ -773,7 +813,9 @@ public class AndroidRuntimeTest {
     @Test @Config(qualifiers="w390dp-h860dp-mdpi") public void cameraEditsSyncPerPhotoInputsCenterAndRotationKeepsSession() throws Exception {
         android.os.Bundle rotation=new android.os.Bundle();
         try(org.robolectric.android.controller.ActivityController<MainActivity> controller=launchActivity()){
-            MainActivity a=controller.get();ViewGroup root=a.findViewById(android.R.id.content);root.findViewWithTag("editor:back").performClick();root.findViewWithTag("home:2").performClick();switchPage(root,0);receive(a,101,exifFixture(a,"camera-a",600,400,"SONY","A7"));receive(a,101,exifFixture(a,"camera-b",400,600,"NIKON","Z6"));await(a,()->field(a,"previewBitmap")!=null);root.findViewWithTag("camera:mode:1").performClick();String[] values={"Canon","R5","50mm","f/1.8","1/250s","ISO400"};for(int i=0;i<6;i++)((EditText)root.findViewWithTag("camera:custom:"+i)).setText(values[i]);((EditText)root.findViewWithTag("color:title")).setText("Photo A");selectPhoto(a,root,1);assertFalse((Boolean)field(a,"cameraCustom"));assertEquals("Nature's poetry",field(a,"colorTitle"));assertTrue(((TextView)root.findViewWithTag("color:metadata")).getText().toString().contains("NIKON"));selectPhoto(a,root,0);assertTrue((Boolean)field(a,"cameraCustom"));assertEquals("R5",((String[])field(a,"customCamera"))[1]);syncPhotos(root);selectPhoto(a,root,1);assertTrue((Boolean)field(a,"cameraCustom"));assertEquals("R5",((String[])field(a,"customCamera"))[1]);((EditText)root.findViewWithTag("camera:custom:1")).setText("Z9");layout(root,390,860);((ScrollView)root.findViewWithTag("colorScroll")).scrollTo(0,10000);saveScreenshot(root,"build/FilmFrame-v1113-centered-inputs.png");
+            MainActivity a=controller.get();ViewGroup root=a.findViewById(android.R.id.content);root.findViewWithTag("editor:back").performClick();root.findViewWithTag("home:2").performClick();switchPage(root,0);receive(a,101,exifFixture(a,"camera-a",600,400,"SONY","A7"));receive(a,101,exifFixture(a,"camera-b",400,600,"NIKON","Z6"));await(a,()->field(a,"previewBitmap")!=null);root.findViewWithTag("camera:mode:1").performClick();String[] values={"Canon","R5","50","1.8","1/250","400"};for(int i=0;i<6;i++)((EditText)root.findViewWithTag("camera:custom:"+i)).setText(values[i]);String manual=((TextView)root.findViewWithTag("color:metadata")).getText().toString();
+            assertTrue(manual,manual.contains("50mm   f/1.8   1/250s   ISO400"));
+            ((EditText)root.findViewWithTag("color:title")).setText("Photo A");selectPhoto(a,root,1);assertFalse((Boolean)field(a,"cameraCustom"));assertEquals("Nature's poetry",field(a,"colorTitle"));assertTrue(((TextView)root.findViewWithTag("color:metadata")).getText().toString().contains("NIKON"));selectPhoto(a,root,0);assertTrue((Boolean)field(a,"cameraCustom"));assertEquals("R5",((String[])field(a,"customCamera"))[1]);syncPhotos(root);selectPhoto(a,root,1);assertFalse((Boolean)field(a,"cameraCustom"));assertEquals("",((String[])field(a,"customCamera"))[1]);root.findViewWithTag("camera:mode:1").performClick();for(int i=0;i<6;i++)((EditText)root.findViewWithTag("camera:custom:"+i)).setText(values[i]);((EditText)root.findViewWithTag("camera:custom:1")).setText("Z9");layout(root,390,860);((ScrollView)root.findViewWithTag("colorScroll")).scrollTo(0,10000);saveScreenshot(root,"build/FilmFrame-v1113-centered-inputs.png");
             for(int i=0;i<6;i++){EditText edit=root.findViewWithTag("camera:custom:"+i);assertEquals(Gravity.CENTER_VERTICAL,edit.getGravity()&Gravity.VERTICAL_GRAVITY_MASK);assertEquals(0,edit.getCompoundPaddingTop());assertEquals(0,edit.getCompoundPaddingBottom());assertEquals(0,edit.getScrollY());Bitmap text=Bitmap.createBitmap(edit.getWidth(),edit.getHeight(),Bitmap.Config.ARGB_8888);edit.draw(new Canvas(text));int first=999,last=-1;for(int y=0;y<text.getHeight();y++)for(int x=4;x<text.getWidth()-4;x++){int color=text.getPixel(x,y);if(Color.alpha(color)>0&&Color.red(color)<180&&Color.green(color)<180){first=Math.min(first,y);last=Math.max(last,y);}}assertTrue(last>=first);assertEquals(edit.getHeight()/2f,(first+last)/2f,5);text.recycle();}selectPhoto(a,root,0);assertEquals("R5",((String[])field(a,"customCamera"))[1]);controller.saveInstanceState(rotation);
         }
         try(org.robolectric.android.controller.ActivityController<MainActivity> controller=Robolectric.buildActivity(MainActivity.class).create(rotation).start().resume().visible()){MainActivity a=controller.get();ViewGroup root=a.findViewById(android.R.id.content);await(a,()->field(a,"previewBitmap")!=null);assertEquals("R5",((String[])field(a,"customCamera"))[1]);selectPhoto(a,root,1);assertEquals("Z9",((String[])field(a,"customCamera"))[1]);root.findViewWithTag("editor:back").performClick();root.findViewWithTag("home:2").performClick();switchPage(root,0);assertFalse((Boolean)field(a,"cameraCustom"));assertEquals("",((String[])field(a,"customCamera"))[1]);assertEquals("Nature's poetry",field(a,"colorTitle"));}
@@ -784,7 +826,7 @@ public class AndroidRuntimeTest {
 
     @Test @Config(qualifiers="w390dp-h860dp-mdpi") public void blankCustomFieldsFilmPickerPerPhotoSyncAndExport() throws Exception {
         try(org.robolectric.android.controller.ActivityController<MainActivity> controller=launchActivity()){
-            MainActivity a=controller.get();ViewGroup root=a.findViewById(android.R.id.content);root.findViewWithTag("editor:back").performClick();root.findViewWithTag("home:2").performClick();switchPage(root,0);addFreshPhoto(a,"film-one",600,400);addFreshPhoto(a,"film-two",400,600);root.findViewWithTag("camera:mode:1").performClick();for(int i=0;i<6;i++){EditText field=root.findViewWithTag("camera:custom:"+i);assertEquals("",field.getText().toString());assertTrue(field.getHint()==null||field.getHint().length()==0);}layout(root,390,860);((ScrollView)root.findViewWithTag("colorScroll")).scrollTo(0,10000);saveScreenshot(root,"build/FilmFrame-v1113-empty-inputs.png");String[] camera={"FUJIFILM","X-T5","35mm","f/2.8","1/250s","ISO200"};for(int i=0;i<6;i++)((EditText)root.findViewWithTag("camera:custom:"+i)).setText(camera[i]);root.findViewWithTag("color:film").performClick();android.app.Dialog dialog=org.robolectric.shadows.ShadowDialog.getLatestDialog();ViewGroup popup=dialogContent(dialog,350);assertFalse(dialog instanceof android.app.AlertDialog);java.lang.reflect.Field radii=MainActivity.class.getDeclaredField("CARD_RADIUS");radii.setAccessible(true);assertEquals(34,radii.getInt(null));java.lang.reflect.Field pill=MainActivity.class.getDeclaredField("PILL_RADIUS");pill.setAccessible(true);assertEquals(999,pill.getInt(null));EditText name=popup.findViewWithTag("film:input");assertEquals("",name.getText().toString());assertTrue(name.getHint()==null||name.getHint().length()==0);String[] expectedFilms={"Kodak Gold 200","Kodak ColorPlus 200","Kodak UltraMax 400","Kodak Ektar 100","Fujifilm 200","Fujifilm 400"};for(int i=0;i<6;i++){Button choice=popup.findViewWithTag("film:choice:"+i);assertEquals(expectedFilms[i],choice.getText().toString());if(i%2==1)assertEquals(((View)popup.findViewWithTag("film:choice:"+(i-1)).getParent()).getTop(),((View)choice.getParent()).getTop());}assertNull(popup.findViewWithTag("film:choice:6"));savePopup(a,dialog,"build/FilmFrame-v1113-film-picker.png");assertEquals("确定",((Button)popup.findViewWithTag("film:save")).getText().toString());popup.findViewWithTag("film:choice:0").performClick();assertEquals("Kodak Gold 200",name.getText().toString());popup.findViewWithTag("film:save").performClick();assertEquals("Kodak Gold 200",field(a,"filmName"));long filmSize=awaitSize(a);selectPhoto(a,root,1);assertEquals("",field(a,"filmName"));selectPhoto(a,root,0);assertEquals("Kodak Gold 200",field(a,"filmName"));syncPhotos(root);selectPhoto(a,root,1);assertEquals("Kodak Gold 200",field(a,"filmName"));root.findViewWithTag("color:film").performClick();dialog=org.robolectric.shadows.ShadowDialog.getLatestDialog();popup=dialogContent(dialog,350);((EditText)popup.findViewWithTag("film:input")).setText("My Film 500");popup.findViewWithTag("film:save").performClick();assertEquals("My Film 500",field(a,"filmName"));selectPhoto(a,root,0);assertEquals("Kodak Gold 200",field(a,"filmName"));assertEquals(filmSize,awaitSize(a));java.util.List<File> files=exportBatch(a);assertEquals(2,files.size());assertEquals(filmSize,files.get(0).length());java.nio.file.Files.copy(files.get(0).toPath(),new File("build/FilmFrame-v1113-film-result.jpg").toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);layout(root,390,860);((ScrollView)root.findViewWithTag("colorScroll")).scrollTo(0,10000);saveScreenshot(root,"build/FilmFrame-v1113-film-editor.png");root.findViewWithTag("color:film").performClick();dialog=org.robolectric.shadows.ShadowDialog.getLatestDialog();popup=dialogContent(dialog,350);assertNull(popup.findViewWithTag("film:clear"));((EditText)popup.findViewWithTag("film:input")).setText("");popup.findViewWithTag("film:cancel").performClick();assertEquals("Kodak Gold 200",field(a,"filmName"));root.findViewWithTag("color:film").performClick();dialog=org.robolectric.shadows.ShadowDialog.getLatestDialog();popup=dialogContent(dialog,350);assertNull(popup.findViewWithTag("film:clear"));((EditText)popup.findViewWithTag("film:input")).setText("");popup.findViewWithTag("film:save").performClick();assertEquals("",field(a,"filmName"));assertNotEquals(filmSize,awaitSize(a));root.findViewWithTag("editor:back").performClick();root.findViewWithTag("home:2").performClick();switchPage(root,0);assertEquals("",field(a,"filmName"));
+            MainActivity a=controller.get();ViewGroup root=a.findViewById(android.R.id.content);root.findViewWithTag("editor:back").performClick();root.findViewWithTag("home:2").performClick();switchPage(root,0);addFreshPhoto(a,"film-one",600,400);addFreshPhoto(a,"film-two",400,600);root.findViewWithTag("camera:mode:1").performClick();for(int i=0;i<6;i++){EditText field=root.findViewWithTag("camera:custom:"+i);assertEquals("",field.getText().toString());assertTrue(field.getHint()==null||field.getHint().length()==0);}layout(root,390,860);((ScrollView)root.findViewWithTag("colorScroll")).scrollTo(0,10000);saveScreenshot(root,"build/FilmFrame-v1113-empty-inputs.png");String[] camera={"FUJIFILM","X-T5","35mm","f/2.8","1/250s","ISO200"};for(int i=0;i<6;i++)((EditText)root.findViewWithTag("camera:custom:"+i)).setText(camera[i]);root.findViewWithTag("color:film").performClick();android.app.Dialog dialog=org.robolectric.shadows.ShadowDialog.getLatestDialog();ViewGroup popup=dialogContent(dialog,350);assertFalse(dialog instanceof android.app.AlertDialog);java.lang.reflect.Field radii=MainActivity.class.getDeclaredField("CARD_RADIUS");radii.setAccessible(true);assertEquals(34,radii.getInt(null));java.lang.reflect.Field pill=MainActivity.class.getDeclaredField("PILL_RADIUS");pill.setAccessible(true);assertEquals(999,pill.getInt(null));EditText name=popup.findViewWithTag("film:input");assertEquals("",name.getText().toString());assertTrue(name.getHint()==null||name.getHint().length()==0);String[] expectedFilms={"Kodak Gold 200","Kodak ColorPlus 200","Kodak UltraMax 400","Kodak Ektar 100","Fujifilm 200","Fujifilm 400"};for(int i=0;i<6;i++){Button choice=popup.findViewWithTag("film:choice:"+i);assertEquals(expectedFilms[i],choice.getText().toString());if(i%2==1)assertEquals(((View)popup.findViewWithTag("film:choice:"+(i-1)).getParent()).getTop(),((View)choice.getParent()).getTop());}assertNull(popup.findViewWithTag("film:choice:6"));savePopup(a,dialog,"build/FilmFrame-v1113-film-picker.png");assertEquals("确定",((Button)popup.findViewWithTag("film:save")).getText().toString());popup.findViewWithTag("film:choice:0").performClick();assertEquals("Kodak Gold 200",name.getText().toString());popup.findViewWithTag("film:save").performClick();assertEquals("Kodak Gold 200",field(a,"filmName"));long filmSize=awaitSize(a);selectPhoto(a,root,1);assertEquals("",field(a,"filmName"));selectPhoto(a,root,0);assertEquals("Kodak Gold 200",field(a,"filmName"));syncPhotos(root);selectPhoto(a,root,1);assertEquals("",field(a,"filmName"));root.findViewWithTag("camera:mode:1").performClick();root.findViewWithTag("color:film").performClick();dialog=org.robolectric.shadows.ShadowDialog.getLatestDialog();popup=dialogContent(dialog,350);((EditText)popup.findViewWithTag("film:input")).setText("My Film 500");popup.findViewWithTag("film:save").performClick();assertEquals("My Film 500",field(a,"filmName"));selectPhoto(a,root,0);assertEquals("Kodak Gold 200",field(a,"filmName"));assertEquals(filmSize,awaitSize(a));java.util.List<File> files=exportBatch(a);assertEquals(2,files.size());assertEquals(filmSize,files.get(0).length());java.nio.file.Files.copy(files.get(0).toPath(),new File("build/FilmFrame-v1113-film-result.jpg").toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);layout(root,390,860);((ScrollView)root.findViewWithTag("colorScroll")).scrollTo(0,10000);saveScreenshot(root,"build/FilmFrame-v1113-film-editor.png");root.findViewWithTag("color:film").performClick();dialog=org.robolectric.shadows.ShadowDialog.getLatestDialog();popup=dialogContent(dialog,350);assertNull(popup.findViewWithTag("film:clear"));((EditText)popup.findViewWithTag("film:input")).setText("");popup.findViewWithTag("film:cancel").performClick();assertEquals("Kodak Gold 200",field(a,"filmName"));root.findViewWithTag("color:film").performClick();dialog=org.robolectric.shadows.ShadowDialog.getLatestDialog();popup=dialogContent(dialog,350);assertNull(popup.findViewWithTag("film:clear"));((EditText)popup.findViewWithTag("film:input")).setText("");popup.findViewWithTag("film:save").performClick();assertEquals("",field(a,"filmName"));assertNotEquals(filmSize,awaitSize(a));root.findViewWithTag("editor:back").performClick();root.findViewWithTag("home:2").performClick();switchPage(root,0);assertEquals("",field(a,"filmName"));
         }
     }
     @Test public void filmRendersOnNextLineInsideFooterWithoutChangingOtherPixels() throws Exception {
@@ -805,13 +847,19 @@ public class AndroidRuntimeTest {
         PopupWindow menu=(PopupWindow)field(activity,"modelMenu");
         assertNotNull(menu);
         assertTrue(menu.isShowing());
-        assertTrue(menu.getContentView() instanceof ScrollView);
-        String[] names={"Sony α7R IV A","Sony RX100 VI","Nikon Z6III","Nikon Z 8","Nikon Z 30","LUMIX S5II"};
-        for(int i=0;i<names.length;i++){
-            Button option=menu.getContentView().findViewWithTag("body:model:"+i);
-            assertNotNull(option);
-            assertEquals(names[i],option.getText().toString());
+        int current=((int[])field(activity,"bodyValues"))[0];
+        int active=current<0?0:current==7||current==9?current-1:current;
+        assertNotNull(menu.getContentView().findViewWithTag("body:model:"+active));
+        assertNull(menu.getContentView().findViewWithTag("body:color:9"));
+        if(current<=0&&selected==2){
+            layout(menu.getContentView(),296,404);
+            saveScreenshot(menu.getContentView(),"build/v1112-menu.png");
+            menu.getContentView().findViewWithTag("body:model:8").performClick();
+            assertNotNull(menu.getContentView().findViewWithTag("body:color:9"));
         }
+        int brand=selected==20?4:selected<2?0:selected<5?1:selected==5?2:selected<13?0:selected<15?1:3;
+        menu.getContentView().findViewWithTag("body:brand:"+brand).performClick();
+        assertNotNull(menu.getContentView().findViewWithTag("body:model:"+selected));
         menu.getContentView().findViewWithTag("body:model:"+selected).performClick();
         assertFalse(menu.isShowing());
     }
@@ -821,7 +869,7 @@ public class AndroidRuntimeTest {
         try(org.robolectric.android.controller.ActivityController<MainActivity> ctrl=Robolectric.buildActivity(MainActivity.class).setup()){
             MainActivity a=ctrl.get();ViewGroup root=a.findViewById(android.R.id.content);
             Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(1100,java.util.concurrent.TimeUnit.MILLISECONDS);
-            layout(root,360,800);saveScreenshot(root,"build/v1111-body-home.png");
+            layout(root,360,800);saveScreenshot(root,"build/v1112-body-home.png");
             root.findViewWithTag("home:3").performClick();
             assertEquals(3,field(a,"editorMode"));assertFalse((Boolean)field(a,"panelExpanded"));
             File sample=new File("../camera1110/mountain.png");
@@ -829,20 +877,55 @@ public class AndroidRuntimeTest {
             Uri two=exifFixture(a,"portrait",400,600,"SONY","DSC-RX100M6");
             receive(a,101,one);receive(a,101,two);
             await(a,()->field(a,"bodyPreview")!=null&&field(a,"previewBitmap")!=null);
-            layout(root,360,800);switchPage(root,0);layout(root,360,800);
-            assertEquals("Sony α7R IV A",((Button)root.findViewWithTag("body:model")).getText().toString());
-            chooseCamera(a,root,2);
+            layout(root,360,800);
+            root.findViewWithTag("preview").performClick();layout(root,360,800);
+            Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(300,java.util.concurrent.TimeUnit.MILLISECONDS);
+            android.widget.PopupWindow initial=(android.widget.PopupWindow)field(a,"modelMenu");
+            assertTrue(initial.isShowing());assertTrue(initial.getWidth()>0);initial.dismiss();
+            layout(root,360,800);
+            assertEquals("选择相机",((Button)root.findViewWithTag("body:model")).getText().toString());
+            assertFalse(root.findViewWithTag("body:size").isEnabled());
+            saveScreenshot(root,"build/camera-empty.png");
+            root.findViewWithTag("preview").performClick();Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+            ((android.widget.PopupWindow)field(a,"modelMenu")).dismiss();
+            chooseCamera(a,root,2);assertTrue(root.findViewWithTag("body:size").isEnabled());chooseCamera(a,root,20);await(a,()->field(a,"bodyPreview")!=null);layout(root,360,800);saveScreenshot(root,"build/canon.png");chooseCamera(a,root,2);
             root.findViewWithTag("body:y:plus").performClick();
             assertEquals(51,((int[])field(a,"bodyValues"))[2]);
             root.findViewWithTag("body:y:minus").performClick();
-            awaitSize(a);layout(root,360,800);saveScreenshot(root,"build/v1111-body-model.png");
+            awaitSize(a);layout(root,360,800);saveScreenshot(root,"build/v1112-body-model.png");
             switchPage(root,1);layout(root,360,800);
-            for(int i=0;i<4;i++){
+            for(int i=0;i<5;i++){
                 View tile=root.findViewWithTag("body:desk:"+i);tile.performClick();assertTrue(tile.isSelected());
-                layout(root,360,800);saveScreenshot(root,"build/v1111-body-desk"+i+".png");
+                layout(root,360,800);saveScreenshot(root,"build/v1112-body-desk"+i+".png");
             }
-            assertEquals(View.GONE,root.findViewWithTag("nav:2").getVisibility());
-            assertNull(root.findViewWithTag("bodyPage:2"));
+            assertEquals(View.VISIBLE,root.findViewWithTag("nav:2").getVisibility());
+            assertNotNull(root.findViewWithTag("bodyPage:2"));
+            chooseCamera(a,root,15);
+            root.findViewWithTag("body:desk:1").performClick();
+            switchPage(root,2);            root.findViewWithTag("body:info").performClick();
+            assertEquals(80,((int[])field(a,"bodyValues"))[7]);
+            for(int k=0;k<3;k++)((android.widget.EditText)root.findViewWithTag("body:param:"+k)).setText(new String[]{"4","1/90","100"}[k]);
+            root.findViewWithTag("body:inset:minus").performClick();
+            assertTrue(((SeekBar)root.findViewWithTag("body:inset")).getProgress()<((SeekBar)root.findViewWithTag("body:inset")).getMax());
+            root.findViewWithTag("body:font:plus").performClick();
+            assertEquals(81,((int[])field(a,"bodyValues"))[7]);
+            layout(root,360,800);((android.widget.ScrollView)root.findViewWithTag("bodyScroll:2")).fullScroll(View.FOCUS_DOWN);
+            layout(root,360,800);Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(500,java.util.concurrent.TimeUnit.MILLISECONDS);
+            android.widget.ScrollView sc=root.findViewWithTag("bodyScroll:2");
+            sc.computeScroll();sc.scrollTo(0,0);assertTrue(sc.isShown());
+            View classic=root.findViewWithTag("body:style:0"),card=root.findViewWithTag("body:style:1");
+            assertTrue(classic.isSelected());assertFalse(card.isSelected());
+            assertEquals(32,classic.getHeight());assertEquals(classic.getWidth(),card.getWidth(),1);
+            assertNotNull(((View)classic.getParent()).getBackground());
+            assertEquals(3,((View)classic.getParent()).getPaddingTop());
+            saveScreenshot(root,"build/v1112-params.png");
+            switchPage(root,1);            saveScreenshot(sc.getChildAt(0),"build/v1112-fields.png");
+            chooseCamera(a,root,2);assertTrue(root.findViewWithTag("body:size").isEnabled());chooseCamera(a,root,20);await(a,()->field(a,"bodyPreview")!=null);layout(root,360,800);saveScreenshot(root,"build/canon.png");chooseCamera(a,root,2);root.findViewWithTag("body:desk:3").performClick();
+            switchPage(root,2);root.findViewWithTag("body:style:1").performClick();assertTrue(card.isSelected());assertFalse(classic.isSelected());
+            for(int k=3;k<6;k++)((EditText)root.findViewWithTag("body:param:"+k)).setText(new String[]{"20","20-70 F4 G","福建 · 厦门"}[k-3]);
+            assertEquals(1,((int[])field(a,"bodyValues"))[9]);
+            layout(root,360,800);sc.scrollTo(0,0);saveScreenshot(root,"build/card-style.png");
+            switchPage(root,1);
             long bytes=awaitSize(a);
             android.util.LruCache cache=(android.util.LruCache)field(a,"previewCache");
             await(a,()->cache.get(two.toString())!=null);
@@ -851,16 +934,20 @@ public class AndroidRuntimeTest {
             backdrop.setAccessible(true);
             assertNotNull(backdrop.get(next));
             swipePhoto(root.findViewWithTag("preview"),-120,0);await(a,()->field(a,"previewBitmap")!=null);
-            assertSame(backdrop.get(next),field(a,"cameraBackdrop"));
-            assertEquals(1,field(a,"index"));assertEquals("Sony α7R IV A",((Button)root.findViewWithTag("body:model")).getText().toString());
-            assertTrue(root.findViewWithTag("body:desk:2").isSelected());
+            assertEquals(0,((int[])field(a,"bodyValues"))[9]);assertSame(backdrop.get(next),field(a,"cameraBackdrop"));
+            assertEquals(1,field(a,"index"));assertEquals("Sony RX100 VI",((Button)root.findViewWithTag("body:model")).getText().toString());
+            assertTrue(root.findViewWithTag("body:desk:0").isSelected());
+            ((EditText)root.findViewWithTag("body:param:2")).setText("800");
+            String[] originalParams=((String[])field(a,"customCamera")).clone();
             root.findViewWithTag("thumbnail:0").performClick();await(a,()->field(a,"previewBitmap")!=null);
             assertEquals("Nikon Z6III",((Button)root.findViewWithTag("body:model")).getText().toString());assertTrue(root.findViewWithTag("body:desk:3").isSelected());
             root.findViewWithTag("sync:all").performClick();Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(1500,java.util.concurrent.TimeUnit.MILLISECONDS);
             root.findViewWithTag("thumbnail:1").performClick();await(a,()->field(a,"previewBitmap")!=null);
-            assertEquals("Nikon Z6III",((Button)root.findViewWithTag("body:model")).getText().toString());
-            switchPage(root,0);chooseCamera(a,root,5);
-            layout(root,360,800);saveScreenshot(root,"build/v1111-body-portrait.png");
+            assertEquals("Sony RX100 VI",((Button)root.findViewWithTag("body:model")).getText().toString());
+            assertArrayEquals(originalParams,(String[])field(a,"customCamera"));
+            assertTrue(root.findViewWithTag("body:desk:3").isSelected());
+            assertEquals(1,((int[])field(a,"bodyValues"))[9]);switchPage(root,0);chooseCamera(a,root,5);
+            layout(root,360,800);saveScreenshot(root,"build/v1112-body-portrait.png");
             root.findViewWithTag("thumbnail:0").performClick();await(a,()->field(a,"previewBitmap")!=null);
             assertEquals("Nikon Z6III",((Button)root.findViewWithTag("body:model")).getText().toString());
             File folder=new File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_PICTURES),"FilmFrame");
@@ -868,20 +955,20 @@ public class AndroidRuntimeTest {
             assertEquals(bytes,awaitSize(a));layout(root,360,800);
             findButton(root,"导出").performClick();
             android.app.Dialog popup=org.robolectric.shadows.ShadowDialog.getLatestDialog();
-            savePopup(a,popup,"build/v1111-body-export.png");
+            savePopup(a,popup,"build/v1112-body-export.png");
             dialogContent(popup,320).findViewWithTag("export:confirm").performClick();
             await(a,()->!((Boolean)field(a,"busy")));
             int count=0;
             for(File jpg:folder.listFiles())if(!before.contains(jpg.getName())){
                 boolean first=jpg.getName().endsWith("0001.jpg");count++;
                 Bitmap result=BitmapFactory.decodeFile(jpg.getAbsolutePath());
-                assertEquals(first?1080:810,result.getHeight());assertEquals(first?810:1080,result.getWidth());
+                assertEquals(first?2160:1620,result.getHeight());assertEquals(first?1620:2160,result.getWidth());
                 if(first)assertEquals(bytes,jpg.length());
-                java.nio.file.Files.copy(jpg.toPath(),new File("build/v1111-body-batch"+count+".jpg").toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                java.nio.file.Files.copy(jpg.toPath(),new File("build/v1112-body-batch"+count+".jpg").toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                 result.recycle();
             }
             assertEquals(2,count);
-            savePopup(a,org.robolectric.shadows.ShadowDialog.getLatestDialog(),"build/v1111-body-done.png");
+            savePopup(a,org.robolectric.shadows.ShadowDialog.getLatestDialog(),"build/v1112-body-done.png");
         }
     }
     @Test @Config(qualifiers="w320dp-h540dp-mdpi") public void cameraFrameStateAndSmallScreen() throws Exception {
@@ -893,8 +980,8 @@ public class AndroidRuntimeTest {
             chooseCamera(a,root,5);
             receive(a,101,exifFixture(a,"small",600,400,"SONY","DSC-RX100M6"));
             await(a,()->field(a,"previewBitmap")!=null&&field(a,"bodyPreview")!=null);
-            assertEquals("LUMIX S5II",((Button)root.findViewWithTag("body:model")).getText().toString());
-            for(int i=0;i<2;i++){
+            assertEquals("LUMIX S5M2",((Button)root.findViewWithTag("body:model")).getText().toString());
+            for(int i=0;i<3;i++){
                 switchPage(root,i);layout(root,320,540);assertTrue(root.findViewWithTag("bodyPage:"+i).isShown());
                 assertTrue(root.findViewWithTag("preview").getHeight()>60);
                 if(i==1)root.findViewWithTag("body:desk:1").performClick();
@@ -904,25 +991,26 @@ public class AndroidRuntimeTest {
         try(org.robolectric.android.controller.ActivityController<MainActivity> ctrl=Robolectric.buildActivity(MainActivity.class).create(state).start().resume().visible()){
             MainActivity a=ctrl.get();ViewGroup root=a.findViewById(android.R.id.content);
             await(a,()->field(a,"bodyPreview")!=null);
-            assertEquals(3,field(a,"editorMode"));assertArrayEquals(new int[]{5,72,50,1,70,50},(int[])field(a,"bodyValues"));
+            assertEquals(3,field(a,"editorMode"));assertArrayEquals(new int[]{5,65,50,1,70,50,0,80,500,0},(int[])field(a,"bodyValues"));
             root.findViewWithTag("editor:back").performClick();root.findViewWithTag("home:3").performClick();
-            assertArrayEquals(new int[]{0,72,50,2,70,50},(int[])field(a,"bodyValues"));
+            await(a,()->((int[])field(a,"bodyValues"))[0]==1);
+            assertArrayEquals(new int[]{1,65,50,0,70,50,0,80,500,0},(int[])field(a,"bodyValues"));
             root.findViewWithTag("editor:back").performClick();root.findViewWithTag("home:0").performClick();
             assertNotNull(findText(root.findViewWithTag("nav:0"),"画框"));
         }
     }
-    @Test public void cameraSixBodiesFourMaterialsAndResolutions() throws Exception {
+    @Test public void cameraTwentyBodiesFourMaterialsAndResolutions() throws Exception {
         Context app=RuntimeEnvironment.getApplication();
         CameraFrame.Materials mat=new CameraFrame.Materials(app.getAssets(),false);
         Bitmap source=BitmapFactory.decodeFile("../camera1110/mountain.png");
         if(source==null){source=Bitmap.createBitmap(600,400,Bitmap.Config.ARGB_8888);source.eraseColor(Color.RED);}
-        for(int m=0;m<6;m++){
-            for(int d=0;d<4;d++){
-                int[] values={m,72,50,d,70,50};
-                Bitmap result=CameraFrame.render(mat,source,1080,values);
+        for(int m=0;m<21;m++){
+            for(int d=0;d<5;d++){
+                int[] values={m,72,50,d,70,50,1,80};
+                Bitmap result=CameraFrame.render(mat,source,1080,values,"f/4 · 1/90 s · ISO 100");
                 assertEquals(810,result.getWidth());assertEquals(1080,result.getHeight());
                 assertTrue(Color.alpha(result.getPixel(400,260))==255);
-                try(FileOutputStream out=new FileOutputStream("build/v1111-body-"+m+"-"+d+".jpg")){
+                try(FileOutputStream out=new FileOutputStream("build/v1112-body-"+m+"-"+d+".jpg")){
                     assertTrue(result.compress(Bitmap.CompressFormat.JPEG,95,out));
                 }
                 result.recycle();
@@ -959,7 +1047,7 @@ public class AndroidRuntimeTest {
         Paint paint=new Paint();
         paint.setColor(Color.BLUE);canvas.drawRect(0,0,400,80,paint);
         paint.setColor(Color.RED);canvas.drawRect(0,520,400,600,paint);
-        for(int model=0;model<6;model++){
+        for(int model=0;model<21;model++){
             Bitmap result=CameraFrame.render(materials,portrait,1080,new int[]{model,72,50,1,0,0});
             assertEquals(1080,result.getWidth());
             assertEquals(810,result.getHeight());
@@ -976,3 +1064,6 @@ public class AndroidRuntimeTest {
         portrait.recycle();
     }
 }
+
+
+

@@ -26,9 +26,9 @@ using System.Windows.Shell;
 [assembly: AssemblyDescription("FilmFrame photo framing for Windows")]
 [assembly: AssemblyCompany("FilmFrame")]
 [assembly: AssemblyProduct("FilmFrame")]
-[assembly: AssemblyVersion("1.3.0.0")]
-[assembly: AssemblyFileVersion("1.3.0.0")]
-[assembly: AssemblyInformationalVersion("1.3.0_win")]
+[assembly: AssemblyVersion("1.3.1.0")]
+[assembly: AssemblyFileVersion("1.3.1.0")]
+[assembly: AssemblyInformationalVersion("1.3.1_win")]
 
 namespace FilmFrame {
     public class PillRadius:IValueConverter {
@@ -178,6 +178,16 @@ namespace FilmFrame {
         static TextBlock Text(string value,double size,Brush color,bool bold) {return new TextBlock {Text=value,FontSize=size,Foreground=color,FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal,VerticalAlignment=VerticalAlignment.Center};}
         public Button Pill(string text,Action action,bool primary,string key) {
             var button=new Button {Content=text,Style=(Style)Application.Current.Resources["Pill"]};
+            string icon=null;
+            switch(text){
+                case "返回":icon="back";break;
+                case "选择位置并导出":case "导出":case "继续导出":icon="export";break;
+                case "停止":case "停止导出":icon="stop";break;
+                case "取消":icon="cancel";break;
+                case "选择胶卷":case "导入图片":icon="photo";break;
+                case "保存":case "确定":case "完成":case "清空":case "保留":case "仅保留失败项":icon="ok";break;
+            }
+            if(icon!=null)button.Content=CameraNavContent(icon,text,primary);
             if(primary) {button.Background=Green;button.Foreground=Brushes.White;}
             if(action!=null)button.Click+=delegate {action();};
             if(key!=null)Buttons[key]=button;
@@ -211,10 +221,10 @@ namespace FilmFrame {
         void BuildHeader() {
             var header=new Grid();header.ColumnDefinitions.Add(new ColumnDefinition());header.ColumnDefinitions.Add(new ColumnDefinition {Width=GridLength.Auto});
             var title=new StackPanel {Orientation=Orientation.Horizontal,VerticalAlignment=VerticalAlignment.Center};
-            var back=Pill("‹",ShowHome,false,"editor:back");back.Width=32;back.Height=32;back.MinHeight=32;back.Padding=new Thickness(0);back.FontSize=24;back.Margin=new Thickness(0,0,10,0);title.Children.Add(back);title.Children.Add(Text("FilmFrame",21,Ink,true));modeTitle=Text("简约边框",12,Muted,false);modeTitle.Margin=new Thickness(12,0,0,0);title.Children.Add(modeTitle);header.Children.Add(title);
+            var back=Pill("返回",ShowHome,false,"editor:back");back.Width=76;back.Height=32;back.MinHeight=32;back.Padding=new Thickness(0);back.FontSize=24;back.Margin=new Thickness(0,0,10,0);title.Children.Add(back);modeTitle=Text("简约边框",21,Ink,true);title.Children.Add(modeTitle);header.Children.Add(title);
             var actions=new StackPanel {Orientation=Orientation.Horizontal,VerticalAlignment=VerticalAlignment.Center};Grid.SetColumn(actions,1);
             Summary=Text("—",11,Muted,false);Status=Text("",12,Muted,false);Status.Margin=new Thickness(0,0,16,0);actions.Children.Add(Status);
-            ExportButton=Pill("导出",delegate {if(Busy)StopExport();else ShowExportSettings();},true,"export");ExportButton.Width=88;ExportButton.Height=34;actions.Children.Add(ExportButton);header.Children.Add(actions);editor.Children.Add(header);
+            ExportButton=Pill("导出",delegate {if(Busy)StopExport();else ShowExportSettings();},true,"export");ExportButton.Width=104;ExportButton.Height=34;actions.Children.Add(ExportButton);header.Children.Add(actions);editor.Children.Add(header);
         }
         void BuildBody() {
             workspace=new Grid();Grid.SetRow(workspace,1);editor.Children.Add(workspace);
@@ -244,6 +254,15 @@ namespace FilmFrame {
             };
             previewGrid.LostMouseCapture+=delegate{dragStart=null;};
             PreviewImage=new LivePreview();previewGrid.Children.Add(PreviewImage);
+            cameraChoice=Pill("选择相机",ChooseCamera,false,"preview:choose");
+            cameraChoice.Content=CameraNavContent("body","选择相机",false);
+            cameraChoice.Background=Brush("#F2FFFFFF");
+            cameraChoice.Clip=new RectangleGeometry(new Rect(0,0,124,38),19,19);cameraChoice.Width=124;cameraChoice.Height=38;
+            cameraChoice.HorizontalAlignment=HorizontalAlignment.Center;
+            cameraChoice.VerticalAlignment=VerticalAlignment.Center;
+            cameraChoice.Visibility=Visibility.Collapsed;
+            previewGrid.Children.Add(cameraChoice);
+            PreviewImage.SizeChanged+=delegate{PositionChoice();};
             emptyPreview=new StackPanel {VerticalAlignment=VerticalAlignment.Center,HorizontalAlignment=HorizontalAlignment.Center};
             var plus=Pill("＋",PickPhotos,false,"empty-add");plus.FontSize=30;plus.Width=66;plus.Height=66;emptyPreview.Children.Add(plus);
             var tip=Text("添加照片",17,Ink,true);tip.HorizontalAlignment=HorizontalAlignment.Center;tip.Margin=new Thickness(0,20,0,0);emptyPreview.Children.Add(tip);
@@ -282,9 +301,13 @@ namespace FilmFrame {
             range.ValueChanged+=delegate {if(initializing)return;SetRange(key,range.Value);if(key=="quality"){UpdateControls();ScheduleRender();}else Changed();};
             return panel;
         }
+        static void StyleSegment(Button button){
+            button.Padding=new Thickness(6,5,6,5);
+            button.MinHeight=30;button.FontSize=12;button.Margin=new Thickness(2);
+        }
         Border Segments(string[] labels,List<Button> list,Action<int> action,string prefix) {
             var row=new UniformGrid {Columns=labels.Length};
-            for(int i=0;i<labels.Length;i++) {int selected=i;var button=Pill(labels[i],delegate{action(selected);},false,prefix+":"+i);button.Padding=new Thickness(4,5,4,5);button.MinHeight=30;button.FontSize=12;button.Margin=new Thickness(2);list.Add(button);row.Children.Add(button);}
+            for(int i=0;i<labels.Length;i++) {int selected=i;var button=Pill(labels[i],delegate{action(selected);},false,prefix+":"+i);StyleSegment(button);list.Add(button);row.Children.Add(button);}
             var shell=new Border {Background=Group,CornerRadius=new CornerRadius(10),Padding=new Thickness(3),Child=row};return shell;
         }
         void SelectStyle(List<Button> buttons,int selected) {for(int i=0;i<buttons.Count;i++){buttons[i].Background=i==selected?Green:Group;buttons[i].Foreground=i==selected?Brushes.White:Muted;}}
@@ -377,7 +400,12 @@ namespace FilmFrame {
                 });
                 if(closed){foreach(var seed in seeds)seed.Dispose();return;}
                 await previewGate.WaitAsync();try{foreach(var seed in seeds)PutPreviewSession(seed);}finally{previewGate.Release();}
-                Photos.AddRange(added);if(Selected<0&&Photos.Count>0){Selected=0;RestoreCurrent();BuildSettingsPage(currentSection);}
+                if(Photos.Count==0&&added.Count>0&&editorMode==CameraFrame.Mode){
+                    var first=Values.Copy();
+                    if(first.BodyModel<0)first.BodyModel=CameraFrame.Detect(added[0].Metadata);
+                    added[0].Edits[editorMode]=first;
+                }
+                Photos.AddRange(added);if(Selected<0&&Photos.Count>0){Selected=0;RestoreCurrent();}
             } finally {Importing=false;if(!closed){Status.Text="";UpdateControls();RebuildThumbnails();ScheduleRender();}}
             if(failures.Count>0&&!closed)ShowNotice("部分照片未能添加",added.Count+" 张已添加，"+failures.Count+" 张无法读取。",string.Join("\n",failures.Take(8).ToArray()),null,null);
         }
@@ -399,20 +427,20 @@ namespace FilmFrame {
         Grid DashedTile(string icon,string label,Action action,bool enabled,string key) {
             var grid=new Grid {Width=62,Height=62,Margin=new Thickness(0,4,8,0)};
             var rect=new System.Windows.Shapes.Rectangle {RadiusX=12,RadiusY=12,Stroke=Hair,StrokeThickness=1.5,StrokeDashArray=new DoubleCollection(new[]{3.0,3.0}),Margin=new Thickness(1)};grid.Children.Add(rect);
-            var content=new StackPanel {VerticalAlignment=VerticalAlignment.Center,HorizontalAlignment=HorizontalAlignment.Center};var symbol=Text(icon,23,Green,false);symbol.HorizontalAlignment=HorizontalAlignment.Center;content.Children.Add(symbol);var name=Text(label,10,Muted,false);name.HorizontalAlignment=HorizontalAlignment.Center;content.Children.Add(name);
+            var content=new StackPanel {VerticalAlignment=VerticalAlignment.Center,HorizontalAlignment=HorizontalAlignment.Center};var symbol=new System.Windows.Shapes.Path{Data=ActionGeometry(key),Width=21,Height=21,Stroke=Green,StrokeThickness=1.8,Stretch=Stretch.Uniform,Margin=new Thickness(0,0,0,4)};symbol.HorizontalAlignment=HorizontalAlignment.Center;content.Children.Add(symbol);var name=Text(label,10,Muted,false);name.HorizontalAlignment=HorizontalAlignment.Center;content.Children.Add(name);
             var button=Pill("",action,false,key);button.Background=Brushes.Transparent;button.Content=content;button.Padding=new Thickness(0);button.IsEnabled=enabled;grid.Children.Add(button);return grid;
         }
-        public void SelectPhoto(int index) {if(Busy||Importing||loadingStamp||index<0||index>=Photos.Count||index==Selected)return;StoreCurrent();int previous=Selected;Selected=index;preloadGeneration++;PreviewImage.NavigationDirection(index>=previous?1:-1);RestoreCurrent();BuildSettingsPage(currentSection);revision++;UpdateControls();RebuildThumbnails();ScheduleRender();}
+        public void SelectPhoto(int index) {if(Busy||Importing||loadingStamp||index<0||index>=Photos.Count||index==Selected)return;StoreCurrent();int previous=Selected;Selected=index;preloadGeneration++;PreviewImage.NavigationDirection(index>=previous?1:-1);RestoreCurrent();revision++;UpdateControls();RebuildThumbnails();ScheduleRender();}
         public void RemovePhoto(int index) {
             if(Busy||Importing||loadingStamp||index<0||index>=Photos.Count)return;
             StoreCurrent();Photos.RemoveAt(index);if(index<Selected)Selected--;else if(index==Selected)Selected=Math.Min(index,Photos.Count-1);
-            RestoreCurrent();BuildSettingsPage(currentSection);revision++;UpdateControls();RebuildThumbnails();ScheduleRender();
+            RestoreCurrent();revision++;UpdateControls();RebuildThumbnails();ScheduleRender();
         }
         public void ShowClear() {
             if(Photos.Count==0||Busy||Importing)return;
             ShowConfirm("清空已选照片？","只移除当前列表中的照片，原图和已导出的照片会保留。","保留","清空",ClearPhotos);
         }
-        public void ClearPhotos() {Photos.Clear();Selected=-1;Values=Settings.Defaults(editorMode);BuildSettingsPage(currentSection);revision++;CancelEstimate();debounce.Stop();UpdateControls();RebuildThumbnails();ReleasePreview();}
+        public void ClearPhotos() {Photos.Clear();Selected=-1;Values=Settings.Defaults(editorMode);revision++;CancelEstimate();debounce.Stop();UpdateControls();RebuildThumbnails();ReleasePreview();}
         string ChooseFolder() {
             using(var dialog=new System.Windows.Forms.FolderBrowserDialog {Description="选择 FilmFrame 导出文件夹",SelectedPath=OutputFolder,ShowNewFolderButton=true}) {
                 if(dialog.ShowDialog(new WindowOwner(new System.Windows.Interop.WindowInteropHelper(this).Handle))==System.Windows.Forms.DialogResult.OK)return dialog.SelectedPath;
@@ -442,7 +470,7 @@ namespace FilmFrame {
             debounce.Stop();
             UpdateControls();
             RebuildThumbnails();
-            ExportButton.Content="停止";
+            ExportButton.Content=CameraNavContent("stop","停止",true);
             if(body==null)body=Modal("正在导出","");
             else {
                 var dismiss=modalDismiss;
@@ -490,7 +518,7 @@ namespace FilmFrame {
                 renderGate.Release();
                 Busy=false;
                 Status.Text="";
-                ExportButton.Content="导出";
+                ExportButton.Content=CameraNavContent("export","导出",true);
                 exportBody=null;
                 exportActions=null;
                 exportStatus=null;
@@ -526,7 +554,7 @@ namespace FilmFrame {
             RestoreCurrent();
             preloadGeneration++;
             revision++;
-            BuildSettingsPage(currentSection);
+            UpdateControls();
             RebuildThumbnails();
             ScheduleRender();
         }
@@ -637,7 +665,7 @@ namespace FilmFrame {
         }
         public void ShowSplash() {
             splash=new Grid {Background=Cream,IsHitTestVisible=true};Grid.SetRowSpan(splash,2);Root.Children.Add(splash);editor.IsEnabled=false;
-            var canvas=new Canvas();splash.Children.Add(canvas);var title=Text("FilmFrame",38,Green,true);var version=Text("v1.3.0_win",13,Muted,false);canvas.Children.Add(title);canvas.Children.Add(version);
+            var canvas=new Canvas();splash.Children.Add(canvas);var title=Text("FilmFrame",38,Green,true);var version=Text("v1.3.1_win",13,Muted,false);canvas.Children.Add(title);canvas.Children.Add(version);
             Action place=delegate {title.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));version.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));Canvas.SetLeft(title,(Root.ActualWidth-title.DesiredSize.Width)/2);Canvas.SetTop(title,Root.ActualHeight*.4-title.DesiredSize.Height/2);Canvas.SetLeft(version,(Root.ActualWidth-version.DesiredSize.Width)/2);Canvas.SetTop(version,Root.ActualHeight*.75-version.DesiredSize.Height/2);};
             splash.SizeChanged+=delegate{place();};place();
             var animation=new DoubleAnimationUsingKeyFrames {Duration=TimeSpan.FromSeconds(1)};
@@ -646,5 +674,6 @@ namespace FilmFrame {
         }
     }
 }
+
 
 

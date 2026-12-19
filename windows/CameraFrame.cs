@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Reflection;
 using System.Windows;
@@ -9,32 +9,90 @@ using Size = System.Drawing.Size;
 
 namespace FilmFrame {
     internal static class CameraFrame {
-        public const int Mode = 3, MatteBlack = 2, Frosted = 0, White = 1, Walnut = 3;
-        public static readonly string[] Backgrounds = {"毛玻璃", "纯白", "哑光黑", "胡桃木"};
+        public const int Mode = 3, MatteBlack = 2, Frosted = 0, White = 1, Walnut = 3, Cream = 4;
+        public static readonly string[] Backgrounds = {"毛玻璃", "纯白", "哑光黑", "胡桃木", "米白色"};
 
+        internal static int Detect(CameraData data){
+            if(data==null)return -1;
+            string make=(data.Make??"").ToUpperInvariant();
+            string model=System.Text.RegularExpressions.Regex.Replace((data.Model??"").ToUpperInvariant().Replace('Α','A').Replace("Ⅲ","III").Replace("Ⅱ","II").Replace("Ⅳ","IV").Replace("Ⅴ","V").Replace("Ⅵ","VI"),"[^A-Z0-9]","");
+            if(make.Length==0||make.Contains("SONY")){
+                switch(System.Text.RegularExpressions.Regex.Replace(model,"^(SONY)","")){
+                    case "ILCE7RM4A": case "ILCE7RM4": case "A7RIV": case "A7RIVA": case "A7R4": case "A7R4A": return 0;
+                    case "DSCRX100M6": case "RX100VI": case "RX100M6": return 1;
+                    case "ILCE7CM2": case "A7CII": case "A7C2": case "A7CM2": return 6;
+                    case "ILCE7C": case "A7C": return 8;
+                    case "ILCE7RM3A": case "ILCE7RM3": case "A7RIII": case "A7RIIIA": case "A7R3": return 10;
+                    case "ILCE7RM5": case "A7RV": case "A7R5": return 11;
+                    case "ILCE7RM6": case "A7RVI": case "A7R6": return 12;
+                    case "ILCE7M4": case "A7M4": case "A7IV": return 17;
+                    case "ILCE7M5": case "A7M5": case "A7V": return 18;
+                }
+            }
+            if(make.Length==0||make.Contains("NIKON")){
+                switch(System.Text.RegularExpressions.Regex.Replace(model,"^(NIKON)","")){
+                    case "Z6III": case "Z63": return 2;
+                    case "Z8": return 3;
+                    case "Z30": return 4;
+                    case "Z7II": case "Z72": return 13;
+                    case "Z5II": case "Z52": return 14;
+                    case "Z50II": case "Z502": return 19;
+                }
+            }
+            if(make.Length==0||make.Contains("PANASONIC")||make.Contains("LUMIX")){
+                switch(System.Text.RegularExpressions.Regex.Replace(model,"^(PANASONIC|LUMIX)","")){
+                    case "DCS5M2": case "S5M2": case "S5II": return 5;
+                }
+            }
+            if(make.Length==0||make.Contains("RICOH")){
+                switch(System.Text.RegularExpressions.Regex.Replace(model,"^(RICOH)","")){
+                    case "GRIII": case "GR3": return 15;
+                    case "GRIV": case "GR4": return 16;
+                }
+            }
+            if(make.Length==0||make.Contains("CANON")){
+                switch(System.Text.RegularExpressions.Regex.Replace(model,"^(CANON)","")){
+                    case "EOS90D": case "90D": return 20;
+                }
+            }
+            return -1;
+        }
         internal sealed class Model {
             public readonly string Name, File;
             public readonly Int32Rect Crop;
             public readonly Rect Screen;
-            public readonly int[] StrapHoles;
 
-            public Model(string name, string file, Int32Rect crop, Rect screen, params int[] strapHoles) {
+            public Model(string name, string file, Int32Rect crop, Rect screen) {
                 Name = name;
                 File = file;
                 Crop = crop;
                 Screen = new Rect(screen.X - crop.X, screen.Y - crop.Y, screen.Width, screen.Height);
-                StrapHoles = strapHoles;
             }
         }
 
-        // Coordinates are in the original manufacturer photographs used by Android 1.11.1.
+        // Coordinates are in the original manufacturer photographs used by Android 1.11.2.
         public static readonly Model[] Models = {
-            new Model("Sony α7R IV A", "a7.jpg", new Int32Rect(292,658,2416,1684), new Rect(697,1383,1051,789), 345,1125,26,2654,1107,26),
-            new Model("Sony RX100 VI", "rx.jpg", new Int32Rect(326,384,2334,1344), new Rect(632,571,1380,1040)),
-            new Model("Nikon Z6III", "nikon-z6iii.jpg", new Int32Rect(348,156,1370,960), new Rect(546,592,636,428), 377,423,12,1687,416,12),
-            new Model("Nikon Z 8", "nikon-z8.jpg", new Int32Rect(340,62,1386,1074), new Rect(541,590,599,399), 370,369,13,1695,365,13),
-            new Model("Nikon Z 30", "nikon-z30.jpg", new Int32Rect(384,354,1358,774), new Rect(563,620,642,429)),
-            new Model("LUMIX S5II", "lumix-s5ii.jpg", new Int32Rect(0,316,2450,1846), new Rect(401,1294,1142,765))
+            new Model("Sony α7R IV", "a7.png", new Int32Rect(292,658,2416,1684), new Rect(697,1383,1051,789)),
+            new Model("Sony RX100 VI", "rx.png", new Int32Rect(326,384,2334,1344), new Rect(632,571,1380,1040)),
+            new Model("Nikon Z6III", "nikon-z6iii.png", new Int32Rect(348,156,1370,960), new Rect(546,592,636,428)),
+            new Model("Nikon Z8", "nikon-z8.png", new Int32Rect(340,62,1386,1074), new Rect(541,590,599,399)),
+            new Model("Nikon Z30", "nikon-z30.png", new Int32Rect(384,354,1358,774), new Rect(563,620,642,429)),
+            new Model("LUMIX S5M2", "lumix-s5ii.png", new Int32Rect(0,316,2450,1846), new Rect(401,1294,1142,765)),
+            new Model("Sony α7C II 黑色", "a7cii-b.png", new Int32Rect(60,216,680,368), new Rect(176,342,318,214)),
+            new Model("Sony α7C II 银色", "a7cii-s.png", new Int32Rect(60,216,680,368), new Rect(176,342,318,214)),
+            new Model("Sony α7C 黑色", "a7c-b.png", new Int32Rect(64,102,498,264), new Rect(151,179,224,168)),
+            new Model("Sony α7C 银色", "a7c.png", new Int32Rect(64,102,498,264), new Rect(151,179,224,168)),
+            new Model("Sony α7R III", "a7riii.png", new Int32Rect(56,56,512,358), new Rect(140,213,226,170)),
+            new Model("Sony α7R V", "a7rv.png", new Int32Rect(50,54,526,362), new Rect(120,207,252,169)),
+            new Model("Sony α7R VI", "a7rvi.png", new Int32Rect(48,54,530,362), new Rect(119,207,252,169)),
+            new Model("Nikon Z7II", "nikon-z7ii.png", new Int32Rect(348,126,1376,990), new Rect(534,588,651,434)),
+            new Model("Nikon Z5II", "nikon-z5ii.png", new Int32Rect(340,126,1384,994), new Rect(543,588,667,447)),
+            new Model("RICOH GR III", "gr-iii.png", new Int32Rect(13,9,568,332), new Rect(47,84,339,226)),
+            new Model("RICOH GR IV", "gr-iv.png", new Int32Rect(72,64,334,188), new Rect(88,101,197,132)),
+            new Model("Sony α7M4","a7m4.png",new Int32Rect(42,54,534,366),new Rect(131,220,237,159)),
+            new Model("Sony α7M5","a7m5.png",new Int32Rect(45,50,538,370),new Rect(121,205,256,171)),
+            new Model("Nikon Z50II","nikon-z50ii.png",new Int32Rect(314,116,1426,1006),new Rect(539,570,694,469)),
+            new Model("Canon EOS 90D","canon-90d.png",new Int32Rect(287,300,2486,1854),new Rect(670,1185,1120,758))
         };
 
         internal sealed class Body {
@@ -84,8 +142,9 @@ namespace FilmFrame {
             lock (materialGate) {
                 int index = settings.BodyModel;
                 Body body;
-                if (preview || edge <= 1080) {
-                    body = previewBodies[index] ?? (previewBodies[index] = new Body(Models[index],2));
+                if(index<0)body=null;
+                else if (preview || edge <= 1080) {
+                    body = previewBodies[index] ?? (previewBodies[index] = new Body(Models[index],Models[index].Crop.Width<900?1:2));
                 } else {
                     if (fullBody == null || fullBody.Model != Models[index]) fullBody = new Body(Models[index],1);
                     body = fullBody;
@@ -111,55 +170,9 @@ namespace FilmFrame {
             }
         }
 
-        static int Gray(byte[] pixels, int at) {
-            return (pixels[at] + pixels[at+1] + pixels[at+2]) / 3;
-        }
-
-        static void ClearEdge(byte[] pixels, int at, int step, int width) {
-            for (int x = 0; x < width; x++, at += step) {
-                if (pixels[at+3] == 0) continue;
-                if (Gray(pixels,at) < 212) break;
-                pixels[at+3] = 0;
-            }
-        }
-
-        static BitmapSource Cutout(Model model, int sample) {
-            var cropped = new CroppedBitmap(Asset(model.File,0),model.Crop);
-            BitmapSource source = sample == 1 ? (BitmapSource)cropped :
-                new TransformedBitmap(cropped,new ScaleTransform(1.0/sample,1.0/sample));
-            var converted = new FormatConvertedBitmap(source,PixelFormats.Bgra32,null,0);
-            int w = source.PixelWidth, h = source.PixelHeight, stride = w*4;
-            var pixels = new byte[stride*h];
-            converted.CopyPixels(pixels,stride,0);
-            var first = new int[w];
-            var last = new int[w];
-            for (int x = 0; x < w; x++) first[x] = h;
-            for (int y = 0; y < h; y++) {
-                for (int x = 0; x < w; x++) {
-                    if (Gray(pixels,y*stride+4*x) >= 213) continue;
-                    first[x] = Math.Min(first[x],y);
-                    last[x] = y;
-                }
-            }
-            for (int y = 0; y < h; y++) {
-                for (int x = 0; x < w; x++) {
-                    int at = y*stride+4*x;
-                    if (y < first[x] || y > last[x]) pixels[at+3] = 0;
-                    else {
-                        double px = model.Crop.X+(x+.5)*sample, py = model.Crop.Y+(y+.5)*sample;
-                        for (int hole = 0; hole < model.StrapHoles.Length; hole += 3) {
-                            double dx = px-model.StrapHoles[hole], dy = py-model.StrapHoles[hole+1];
-                            int radius = model.StrapHoles[hole+2];
-                            if (dx*dx+dy*dy < radius*radius) pixels[at+3] = 0;
-                        }
-                    }
-                }
-                ClearEdge(pixels,y*stride,4,w);
-                ClearEdge(pixels,y*stride+4*(w-1),-4,w);
-            }
-            var result = BitmapSource.Create(w,h,96,96,PixelFormats.Bgra32,null,pixels,stride);
-            result.Freeze();
-            return result;
+        // Use the same pre-masked body for preview and export.
+        static BitmapSource Cutout(Model model,int sample) {
+            return Asset(model.File,sample==1?0:model.Crop.Width/sample);
         }
 
         static int Rounded(double value) { return Math.Max(1,(int)Math.Floor(value+.5)); }
@@ -185,12 +198,12 @@ namespace FilmFrame {
 
         static void DrawBackground(DrawingContext dc, Rect area, Settings settings, BitmapSource frost, BitmapSource wood) {
             int finish = settings.BodyBackground;
-            var fill = finish == White ? Brushes.White :
+            var fill = finish == Cream ? new SolidColorBrush(Color.FromRgb(245,240,229)) : finish == White ? Brushes.White :
                 new SolidColorBrush(finish == Frosted ? Color.FromRgb(52,59,56) : Color.FromRgb(16,16,18));
             dc.DrawRectangle(fill,null,area);
             var texture = finish == Walnut ? wood : finish == Frosted ? frost : null;
             if (texture != null) dc.DrawImage(texture,area);
-            if (finish == White || settings.BodyLight == 0) return;
+            if (finish == White || finish == Cream || settings.BodyLight == 0) return;
             byte light = (byte)(settings.BodyLight * 11 / 10);
             var tint = finish == Walnut ? Color.FromArgb(light,255,211,166) : Color.FromArgb(light,246,245,241);
             var glow = new RadialGradientBrush(tint,Color.FromArgb(0,tint.R,tint.G,tint.B)) {
@@ -201,14 +214,32 @@ namespace FilmFrame {
             dc.DrawRectangle(new LinearGradientBrush(Color.FromArgb(0,0,0,0),Color.FromArgb((byte)settings.BodyLight,0,0,0),new Point(0,0),new Point(1,1)),null,area);
         }
 
+        internal static int[] Limits(Settings s,bool portrait){
+            if(s.BodyModel<0||s.ShowParams&&s.InfoCard)return new[]{150,100};
+            var crop=Models[s.BodyModel].Crop;
+            double ratio=(double)crop.Height/crop.Width;
+            double width=Math.Min(s.BodySize/100,(2.0/3)*.92/ratio);
+            double free=(portrait?1:2.0/3)-(portrait?width:width*ratio);
+            int maxFont=Math.Min(150,(int)Math.Floor((free/2-.008)/.000558));
+            double gap=Math.Max(.007+maxFont*.000558,free*Math.Min(s.BodyY,100-s.BodyY)/100);
+            return new[]{maxFont,Math.Max(0,(int)Math.Floor(1000*(gap-.006-.000558*Math.Min(s.ParamSize,maxFont))))};
+        }
         internal static Matrix Placement(Model model, Rect area, bool portrait, Settings settings, out double bodyWidth) {
             double edge = portrait ? area.Height : area.Width;
             double divider = portrait ? area.Width : area.Height;
-            double scale = Math.Min(edge*settings.BodySize/100/model.Crop.Width,divider*.92/model.Crop.Height);
+            bool card=settings.ShowParams&&settings.InfoCard;
+            double scale = Math.Min(edge*(card?Math.Min(65,settings.BodySize):settings.BodySize)/100/model.Crop.Width,divider*.92/model.Crop.Height);
             bodyWidth = model.Crop.Width*scale;
             double bodyHeight = model.Crop.Height*scale;
             double x = (area.Width-(portrait?bodyHeight:bodyWidth))/2;
-            double y = (area.Height-(portrait?bodyWidth:bodyHeight))*settings.BodyY/100;
+            double free=area.Height-(portrait?bodyWidth:bodyHeight);
+            double safe=settings.ShowParams?edge*(.007+Limits(settings,portrait)[0]*.000558):0;
+            double y=Math.Max(safe,Math.Min(free-safe,free*settings.BodyY/100));
+            if(card){
+                double gap=CardGap(settings);
+                if(portrait)y=Math.Max(0,free-edge*(.26+gap))*settings.BodyY/100;
+                else{x=edge*.025;y=free*settings.BodyY/100;}
+            }
             var matrix = Matrix.Identity;
             matrix.Scale(scale,scale);
             if (portrait) matrix.Rotate(-90);
@@ -216,17 +247,28 @@ namespace FilmFrame {
             return matrix;
         }
 
-        public static void Draw(DrawingContext dc, BitmapSource photo, Settings settings, EditLayout layout, BitmapSource frost, Materials materials) {
+        public static void Draw(DrawingContext dc, BitmapSource photo, Settings settings, EditLayout layout, BitmapSource frost, Materials materials, CameraData metadata) {
             var frame = layout.Frame;
             bool portrait = frame.X > 0;
             var area = new Rect(0,0,portrait?frame.X:layout.Canvas.Width,portrait?layout.Canvas.Height:frame.Y);
             dc.PushClip(new RectangleGeometry(area));
             DrawBackground(dc,area,settings,frost,materials == null ? null : materials.Wood);
-            if (materials != null && materials.Body.Model == Models[settings.BodyModel]) {
+            if (settings.BodyModel>=0 && materials != null && materials.Body!=null && materials.Body.Model == Models[settings.BodyModel]) {
                 var body = materials.Body;
                 var model = body.Model;
                 double bodyWidth;
-                var placement = Placement(model,area,portrait,settings,out bodyWidth);
+                var placement=Placement(model,area,portrait,settings,out bodyWidth);
+                if(settings.ShowParams&&settings.InfoCard){
+                    DrawCard(dc,settings,metadata??new CameraData(),model,area,portrait,placement,bodyWidth);
+                }else if(settings.ShowParams){
+                    var limits=Limits(settings,portrait);
+                    double edge=portrait?area.Height:area.Width;
+                    double font=edge*.036*Math.Min(settings.ParamSize,limits[0])/100;
+                    double pad=edge*Math.Min(settings.ParamInset,limits[1])/1000;
+                    string parameters=Parameters(settings,metadata);
+                    DrawLabel(dc,model.Name.Replace(" 黑色","").Replace(" 银色",""),area.Width,pad+font*.78,font,settings.BodyBackground);
+                    if(parameters.Length>0)DrawLabel(dc,parameters,area.Width,area.Height-pad-font*.60,font*.77,settings.BodyBackground);
+                }
                 if (settings.BodyShade > 0) {
                     var shifted = placement;
                     shifted.Translate(bodyWidth*.018,bodyWidth*.035);
@@ -249,6 +291,61 @@ namespace FilmFrame {
             dc.DrawImage(photo,original);
         }
 
+        static double CardGap(Settings s){return .025+.00045*Math.Min(100,s.ParamInset);}
+        static void DrawCard(DrawingContext dc,Settings s,CameraData meta,Model model,Rect area,bool portrait,Matrix placement,double width){
+            double edge=portrait?area.Height:area.Width,gap=CardGap(s);
+            double w=portrait?edge*.49:edge*(.94-gap)-width;
+            double cx=portrait?area.Width/2:placement.OffsetX+width+gap*edge+w*.55;
+            double cy=portrait?placement.OffsetY+edge*(gap+.126):area.Height/2;
+            string name=model.Name.Replace(" 黑色","").Replace(" 银色","");
+            int split=name.IndexOf(' ');
+            string exposure=Parameters(s,meta).Replace(" · ","   ").Replace("ISO ","ISO").Replace("f/","F").Replace(" s","");
+            string focal=System.Text.RegularExpressions.Regex.Replace((string.IsNullOrWhiteSpace(s.Focal)?meta.Focal:s.Focal).Trim(),@"(?i) *mm$","").Trim();
+            if(focal.Length>0)exposure=(focal+"mm   "+exposure).Trim();
+            string[] lines={name.Substring(0,split).ToUpperInvariant(),name.Substring(split+1),string.IsNullOrWhiteSpace(s.Lens)?meta.Lens:s.Lens.Trim(),exposure,s.Place.Trim()};
+            double[] sizes={.72,1.24,.75,.84,.71};
+            double total=0;
+            for(int i=0;i<5;i++)if(lines[i].Length>0)total+=sizes[i]+.46;
+            double font=Math.Min(edge*.00031*s.ParamSize,edge*(portrait?.205:.41)/total);
+            Brush ink=s.BodyBackground==White||s.BodyBackground==Cream?new SolidColorBrush(Color.FromRgb(53,58,54)):Brushes.White;
+            dc.PushOpacity(.43);var pen=new Pen(ink,Math.Max(1,edge*.001));
+            if(portrait)dc.DrawLine(pen,new Point(cx-w*.32,cy-edge*.126),new Point(cx+w*.32,cy-edge*.126));
+            else dc.DrawLine(pen,new Point(cx-w*.55,cy-edge*.18),new Point(cx-w*.55,cy+edge*.18));
+            dc.Pop();
+            double y=cy-total*font/2;
+            for(int i=0;i<5;i++){
+                if(lines[i].Length==0)continue;
+                bool strong=i==1||i==3;
+                var line=new FormattedText(lines[i],System.Globalization.CultureInfo.InvariantCulture,FlowDirection.LeftToRight,
+                    new Typeface(Program.Font,FontStyles.Normal,strong?FontWeights.Bold:FontWeights.Normal,FontStretches.Normal),font*sizes[i],ink,1.0);
+                double scale=Math.Min(1,w*.94/Math.Max(1,line.Width)),h=font*(sizes[i]+.46);
+                dc.PushTransform(new TranslateTransform(cx,y+h/2));dc.PushTransform(new ScaleTransform(scale,scale));dc.PushOpacity(strong?1:.87);
+                var pos=new Point(-line.Width/2,-line.Height/2);
+                if(s.BodyBackground==Frosted)dc.DrawGeometry(null,new Pen(new SolidColorBrush(Color.FromArgb(144,0,0,0)),font*.06),line.BuildGeometry(pos));
+                dc.DrawText(line,pos);dc.Pop();dc.Pop();dc.Pop();y+=h;
+            }
+        }
+        internal static string Parameters(Settings s,CameraData m){
+            m=m??new CameraData();
+            var parts=new System.Collections.Generic.List<string>();
+            string[] manual={s.Aperture,s.Exposure,s.Iso},original={m.Aperture,m.Exposure,m.Iso};
+            for(int i=0;i<3;i++){
+                string raw=string.IsNullOrWhiteSpace(manual[i])?original[i]:manual[i];
+                string value=System.Text.RegularExpressions.Regex.Replace((raw??"").Trim(),i==0?"(?i)^f/? *":i==1?"(?i) *s$":"(?i)^iso *","").Trim();
+                if(value.Length>0)parts.Add(i==0?"f/"+value:i==1?value+" s":"ISO "+value);
+            }
+            return string.Join(" · ",parts);
+        }
+        static void DrawLabel(DrawingContext dc,string value,double width,double y,double size,int background){
+            var ink=background==White||background==Cream?new SolidColorBrush(Color.FromRgb(66,69,66)):Brushes.White;
+            var line=new FormattedText(value,System.Globalization.CultureInfo.InvariantCulture,FlowDirection.LeftToRight,
+                new Typeface(Program.Font,FontStyles.Normal,FontWeights.SemiBold,FontStretches.Normal),size,ink,1.0);
+            double s=Math.Min(1,width*.92/Math.Max(1,line.Width));
+            dc.PushTransform(new TranslateTransform(width/2,y));dc.PushTransform(new ScaleTransform(s,s));
+            var pos=new Point(-line.Width/2,-line.Height/2);
+            if(background==Frosted)dc.DrawGeometry(null,new Pen(new SolidColorBrush(Color.FromArgb(144,0,0,0)),size*.09),line.BuildGeometry(pos));
+            dc.DrawText(line,pos);dc.Pop();dc.Pop();
+        }
         static void DrawScreen(DrawingContext dc, BitmapSource photo, Rect screen) {
             double scale = Math.Max(screen.Width/photo.PixelWidth,screen.Height/photo.PixelHeight);
             double width = photo.PixelWidth*scale, height = photo.PixelHeight*scale;

@@ -10,10 +10,13 @@ using System.Windows.Media.Imaging;
 namespace FilmFrame {
     public class Settings {
         public int Mode=0,SourceWidth,SourceHeight;
-        public int BodyModel=0, BodyBackground=CameraFrame.MatteBlack;
-        public double BodySize=72, BodyY=50, BodyLight=70, BodyShade=50;
+        public bool ShowParams,InfoCard;
+        public string Lens="",Place="";
+        public int ParamSize=80,ParamInset=500;
+        public int BodyModel=-1, BodyBackground=CameraFrame.Frosted;
+        public double BodySize=65, BodyY=50, BodyLight=70, BodyShade=50;
         public double Margin=2, VerticalMargin=2, Corner=0, Border=.6, ShadowSize=4;
-        public int Angle=45, Ratio=0, Background=0, BorderColor=0, LongEdge=1080, Quality=95, FrostBlur=50;
+        public int Angle=45, Ratio=0, Background=0, BorderColor=0, LongEdge=2160, Quality=90, FrostBlur=50;
         public bool BorderEnabled=false, ShadowEnabled=false, EqualBorders=true, RatioLocked=false;
         public int WatermarkMode=0, WatermarkPosition=8, WatermarkSize=28, WatermarkOpacity=80, WatermarkColor=0;
         public double WatermarkX=100,WatermarkY=100,WatermarkMargin=50;
@@ -21,11 +24,24 @@ namespace FilmFrame {
         public string WatermarkText="FilmFrame",StampPath="",ColorTitle="Nature's poetry";
         public string Make="",Model="",Focal="",Aperture="",Exposure="",Iso="",FilmName="";
         public string OutputFolder="",SourcePath="";
-        public static Settings Defaults(int mode) {return new Settings {Mode=mode,Margin=mode==1?2.6:2,VerticalMargin=mode==1?2.6:2,EqualBorders=mode==0,BorderEnabled=mode==1};}
+        public void CopyCameraAppearance(Settings source) {
+            BodySize=source.BodySize;
+            BodyY=source.BodyY;
+            BodyBackground=source.BodyBackground;
+            BodyLight=source.BodyLight;
+            BodyShade=source.BodyShade;
+            ShowParams=source.ShowParams;
+            InfoCard=source.InfoCard;
+            ParamSize=source.ParamSize;
+            ParamInset=source.ParamInset;
+        }
+        public static Settings Defaults(int mode) {return new Settings {Mode=mode,Margin=mode==1?3:2,VerticalMargin=mode==1?3:2,EqualBorders=mode==0,Border=mode==1?.3:.6,BorderEnabled=mode==1};}
         public Settings Copy() { return (Settings)MemberwiseClone(); }
         public void Validate() {
             Mode=Math.Max(0,Math.Min(CameraFrame.Mode,Mode));
-            BodyModel=Math.Max(0,Math.Min(CameraFrame.Models.Length-1,BodyModel));
+            ParamInset=Math.Max(0,Math.Min(500,ParamInset));
+            ParamSize=Math.Max(30,Math.Min(150,ParamSize));
+            BodyModel=Math.Max(-1,Math.Min(CameraFrame.Models.Length-1,BodyModel));
             BodyBackground=Math.Max(0,Math.Min(CameraFrame.Backgrounds.Length-1,BodyBackground));
             BodySize=Clamp(BodySize,35,88);BodyY=Clamp(BodyY,0,100);
             BodyLight=Clamp(BodyLight,0,100);BodyShade=Clamp(BodyShade,0,100);
@@ -33,7 +49,7 @@ namespace FilmFrame {
             Border=Clamp(Border,0,5);ShadowSize=Clamp(ShadowSize,0,10);WatermarkX=Clamp(WatermarkX,0,100);WatermarkY=Clamp(WatermarkY,0,100);WatermarkMargin=Clamp(WatermarkMargin,0,100);
             Angle=Math.Max(0,Math.Min(360,Angle));Ratio=Math.Max(0,Math.Min(7,Ratio));FrostBlur=Math.Max(0,Math.Min(100,FrostBlur));
             Background=Math.Max(0,Math.Min(2,Background));BorderColor=Math.Max(0,Math.Min(1,BorderColor));
-            WatermarkMode=Math.Max(0,Math.Min(2,WatermarkMode));WatermarkPosition=Math.Max(0,Math.Min(8,WatermarkPosition));WatermarkSize=Math.Max(10,Math.Min(70,WatermarkSize));WatermarkOpacity=Math.Max(10,Math.Min(100,WatermarkOpacity));WatermarkColor=Math.Max(0,Math.Min(1,WatermarkColor));
+            WatermarkMode=WatermarkMode==2?2:0;WatermarkPosition=Math.Max(0,Math.Min(8,WatermarkPosition));WatermarkSize=Math.Max(10,Math.Min(70,WatermarkSize));WatermarkOpacity=Math.Max(10,Math.Min(100,WatermarkOpacity));WatermarkColor=Math.Max(0,Math.Min(1,WatermarkColor));
             Quality=Math.Max(1,Math.Min(100,Quality));if(LongEdge!=1080&&LongEdge!=2160&&LongEdge!=4096)LongEdge=1080;
         }
         static double Clamp(double n,double a,double b) {return double.IsNaN(n)||double.IsInfinity(n)?a:Math.Max(a,Math.Min(b,n));}

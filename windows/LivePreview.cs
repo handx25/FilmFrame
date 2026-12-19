@@ -60,7 +60,7 @@ namespace FilmFrame {
                 return cameraFrost;
             }
             if(s.Mode!=0||s.Background!=2)return null;var size=EditorRenderer.Layout(s.SourceWidth>0&&s.SourceHeight>0?new System.Drawing.Size(s.SourceWidth,s.SourceHeight):Photo.Size,s,1080).Canvas;string key=size.Width+":"+size.Height+":"+s.FrostBlur;if(key==frostKey)return frost;using(var b=Renderer.Frost(Photo,size,s.FrostBlur))frost=Renderer.ToSource(b);frostKey=key;return frost;}
-        public BitmapSource Stamp(Settings s){if(s.Mode>=2||s.WatermarkMode!=2)return null;if(stampPath==s.StampPath)return stamp;if(!System.IO.File.Exists(s.StampPath))throw new System.IO.IOException("图片水印无法读取，请重新导入");using(var b=Renderer.Load(s.StampPath,2048))stamp=Renderer.ToSource(b);stampPath=s.StampPath;return stamp;}
+        public BitmapSource Stamp(Settings s){if(s.Mode>=2||s.WatermarkMode!=2||string.IsNullOrEmpty(s.StampPath))return null;if(stampPath==s.StampPath)return stamp;if(!System.IO.File.Exists(s.StampPath))throw new System.IO.IOException("图片水印无法读取，请重新导入");using(var b=Renderer.Load(s.StampPath,2048))stamp=Renderer.ToSource(b);stampPath=s.StampPath;return stamp;}
         public void Dispose(){Photo.Dispose();frost=stamp=cameraFrost=null;}
     }
 }

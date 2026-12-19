@@ -10,8 +10,9 @@ import java.util.*;
 /** Reads only the supplied original's EXIF; absent values remain empty. */
 public final class CameraMetadata {
     public static final CameraMetadata EMPTY=new CameraMetadata("","","","","","","");
-    public final String make,model,focal,aperture,exposure,iso,date;
-    public CameraMetadata(String make,String model,String focal,String aperture,String exposure,String iso,String date){this.make=clean(make);this.model=clean(model);this.focal=clean(focal);this.aperture=clean(aperture);this.exposure=clean(exposure);this.iso=clean(iso);this.date=clean(date);}
+    public final String make,model,focal,aperture,exposure,iso,date,lens;
+    public CameraMetadata(String make,String model,String focal,String aperture,String exposure,String iso,String date){this(make,model,focal,aperture,exposure,iso,date,"");}
+    private CameraMetadata(String make,String model,String focal,String aperture,String exposure,String iso,String date,String lens){this.lens=clean(lens);this.make=clean(make);this.model=clean(model);this.focal=clean(focal);this.aperture=clean(aperture);this.exposure=clean(exposure);this.iso=clean(iso);this.date=clean(date);}
     public static CameraMetadata read(ContentResolver resolver,Uri uri){
         try(InputStream in=resolver.openInputStream(uri)){
             if(in==null)return EMPTY;ExifInterface exif=new ExifInterface(in);
@@ -19,8 +20,17 @@ public final class CameraMetadata {
             String iso=clean(exif.getAttribute("PhotographicSensitivity"));if(iso.isEmpty())iso=clean(exif.getAttribute(ExifInterface.TAG_ISO_SPEED_RATINGS));
             try{if(Integer.parseInt(iso)<=0)iso="";}catch(NumberFormatException ignored){iso="";}
             String time=clean(exif.getAttribute(ExifInterface.TAG_DATETIME_ORIGINAL));if(time.isEmpty())time=clean(exif.getAttribute(ExifInterface.TAG_DATETIME));
-            return new CameraMetadata(exif.getAttribute(ExifInterface.TAG_MAKE),exif.getAttribute(ExifInterface.TAG_MODEL),positive(focal)?number(focal)+"mm":"",positive(aperture)?"f/"+number(aperture):"",shutter(exposure),iso.isEmpty()?"":"ISO"+iso,date(time));
+            return new CameraMetadata(exif.getAttribute(ExifInterface.TAG_MAKE),exif.getAttribute(ExifInterface.TAG_MODEL),positive(focal)?number(focal)+"mm":"",positive(aperture)?"f/"+number(aperture):"",shutter(exposure),iso.isEmpty()?"":"ISO"+iso,date(time),exif.getAttribute("LensModel"));
         }catch(Exception ignored){return EMPTY;}
+    }
+    static CameraMetadata custom(String[] values,String date){
+        return new CameraMetadata(values[0],values[1],unit(values[2],"mm",false),unit(values[3],"f/",true),
+                unit(values[4],"s",false),unit(values[5],"ISO",true),date);
+    }
+    private static String unit(String value,String unit,boolean prefix){
+        String x=clean(value);
+        if(x.isEmpty()||x.toLowerCase(Locale.ROOT).contains(unit.toLowerCase(Locale.ROOT)))return x;
+        return prefix?unit+x:x+unit;
     }
     public String camera(){if(make.isEmpty())return model;if(model.isEmpty()||model.equalsIgnoreCase(make))return make;return model.toLowerCase(Locale.ROOT).startsWith(make.toLowerCase(Locale.ROOT))?model:make+"  "+model;}
     public String parameters(){return join(focal,aperture,exposure,iso);}

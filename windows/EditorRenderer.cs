@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -19,7 +19,7 @@ using Point=System.Windows.Point;
 
 namespace FilmFrame {
     public sealed class CameraData {
-        public string Make="",Model="",Focal="",Aperture="",Exposure="",Iso="",Date="";
+        public string Lens="",Make="",Model="",Focal="",Aperture="",Exposure="",Iso="",Date="";
         static string Clean(string text){return System.Text.RegularExpressions.Regex.Replace(text??"",@"[\x00-\x20]+"," ").Trim();}
         public string Camera {get {if(Make.Length==0)return Model;if(Model.Length==0||Model.Equals(Make,StringComparison.OrdinalIgnoreCase))return Make;return Model.StartsWith(Make,StringComparison.OrdinalIgnoreCase)?Model:Make+"  "+Model;}}
         public string Parameters {get{return string.Join("   ",new[]{Focal,Aperture,Exposure,Iso}.Where(x=>!string.IsNullOrWhiteSpace(x)).ToArray());}}
@@ -31,7 +31,7 @@ namespace FilmFrame {
                 Func<int,string> text=id=>Clean(Encoding.UTF8.GetString(raw(id)));
                 Func<int,double> number=id=>{var b=raw(id);if(b.Length>=8){uint denominator=BitConverter.ToUInt32(b,4);return denominator==0?0:BitConverter.ToUInt32(b,0)/(double)denominator;}if(b.Length>=2)return BitConverter.ToUInt16(b,0);return 0;};
                 Func<double,string> n=x=>x.ToString("0.#",CultureInfo.InvariantCulture);
-                result.Make=text(0x10f);result.Model=text(0x110);double f=number(0x920a),a=number(0x829d),e=number(0x829a),iso=number(0x8827);
+                result.Lens=text(0xa434);result.Make=text(0x10f);result.Model=text(0x110);double f=number(0x920a),a=number(0x829d),e=number(0x829a),iso=number(0x8827);
                 result.Focal=f>0?n(f)+"mm":"";result.Aperture=a>0?"f/"+n(a):"";result.Iso=iso>0?"ISO"+n(iso):"";
                 if(e>0){long denominator=(long)Math.Round(1/e);result.Exposure=e<1&&denominator>0&&Math.Abs(1.0/denominator-e)<e*.03?"1/"+denominator+"s":n(e)+"s";}
                 string time=text(0x9003);if(time.Length==0)time=text(0x132);DateTime date;if(DateTime.TryParseExact(time,"yyyy:MM:dd HH:mm:ss",CultureInfo.InvariantCulture,DateTimeStyles.None,out date))result.Date=date.ToString("yyyy.MM.dd HH:mm",CultureInfo.InvariantCulture);
@@ -73,7 +73,7 @@ namespace FilmFrame {
                 int pw=Math.Min(size.Width,Round(sw*scale)), ph=Math.Min(size.Height,Round(sh*scale));
                 frame=new FrameRect{X=(size.Width-pw)/2,Y=(size.Height-ph)/2,Width=pw,Height=ph};
             }
-            else if(s.Mode==1){size=new Size(edge,edge);double mx=s.Margin,my=Math.Max(mx,s.WatermarkMode==0?0:10);if(s.ShadowEnabled&&s.ShadowSize>0){mx=Math.Max(mx,s.ShadowSize*1.75+.2);my=Math.Max(my,s.ShadowSize*1.75+.2);}int border=s.BorderEnabled?(int)Math.Floor(edge*s.Border/100+.5):0,aw=Math.Max(1,edge-2*((int)Math.Floor(edge*mx/100+.5)+border)),ah=Math.Max(1,edge-2*((int)Math.Floor(edge*my/100+.5)+border));scale=Math.Min(aw/(double)sw,ah/(double)sh);int pw=Math.Min(aw,Round(sw*scale)),ph=Math.Min(ah,Round(sh*scale));frame=new FrameRect{X=(edge-pw)/2,Y=(edge-ph)/2,Width=pw,Height=ph,Border=border};}
+            else if(s.Mode==1){size=Renderer.Dimensions(s.Ratio==1||s.Ratio==4?s.Ratio:0,edge);double mx=s.Margin,my=Math.Max(mx,s.WatermarkMode!=2?0:10);if(s.ShadowEnabled&&s.ShadowSize>0){mx=Math.Max(mx,s.ShadowSize*1.75+.2);my=Math.Max(my,s.ShadowSize*1.75+.2);}int border=s.BorderEnabled?(int)Math.Floor(size.Width*s.Border/100+.5):0,aw=Math.Max(1,size.Width-2*((int)Math.Floor(size.Width*mx/100+.5)+border)),ah=Math.Max(1,size.Height-2*((int)Math.Floor(size.Width*my/100+.5)+border));scale=Math.Min(aw/(double)sw,ah/(double)sh);int pw=Math.Min(aw,Round(sw*scale)),ph=Math.Min(ah,Round(sh*scale));frame=new FrameRect{X=(size.Width-pw)/2,Y=(size.Height-ph)/2,Width=pw,Height=ph,Border=border};}
             else {double w=sw+.08*unit,h=sh+.51*unit;scale=edge/Math.Max(w,h);size=new Size(Round(w*scale),Round(h*scale));int pw=Round(sw*scale),ph=Round(sh*scale);frame=new FrameRect{X=(size.Width-pw)/2,Y=Round(unit*scale*.25),Width=pw,Height=ph};}
             return new EditLayout{Canvas=size,Frame=frame,Unit=unit*scale};
         }
@@ -109,20 +109,20 @@ namespace FilmFrame {
         }
         public static Rect WatermarkBounds(EditLayout layout,Settings s,BitmapSource stamp,out FormattedText text){
             text=null;var size=layout.Canvas;double shorter=Math.Min(size.Width,size.Height),w,h,target=shorter*s.WatermarkSize/100.0;
-            if(s.WatermarkMode==0)return Rect.Empty;
-            if(s.WatermarkMode==2){if(stamp==null)return Rect.Empty;double scale=Math.Min(target/stamp.PixelWidth,shorter*.35/stamp.PixelHeight);w=stamp.PixelWidth*scale;h=stamp.PixelHeight*scale;}
-            else {string content=Clean(s.WatermarkText);if(content.Length==0)return Rect.Empty;var color=s.WatermarkColor==1?Brushes.White:Brushes.Black;var measure=Text(content,shorter*.045,color,s.WatermarkBold);text=Text(content,Math.Min(shorter*.28,shorter*.045*Math.Max(1,target-2)/Math.Max(1,measure.Width)),color,s.WatermarkBold);w=text.Width;h=text.Height;}
+            if(s.WatermarkMode!=2||stamp==null)return Rect.Empty;
+            double fit=Math.Min(target/stamp.PixelWidth,shorter*.35/stamp.PixelHeight);w=stamp.PixelWidth*fit;h=stamp.PixelHeight*fit;
+
             double x=(size.Width-w)*s.WatermarkX/100,y=(size.Height-h)*s.WatermarkY/100;
             if(s.Mode==1){var f=layout.Frame;double top=f.Y+f.Height+f.Border+1,band=size.Height-top;if(band<=1)return Rect.Empty;double scale=Math.Min(1,Math.Min(f.Width/w,band*.8/h));w*=scale;h*=scale;int col=s.WatermarkPosition%3;x=col==0?f.X:col==1?(size.Width-w)/2:f.X+f.Width-w;y=size.Height-h-(band-h)*s.WatermarkMargin/100;}
             return new Rect(x,y,w,h);
         }
         internal static void Draw(DrawingContext dc,BitmapSource source,Settings s,EditLayout layout,BitmapSource frost,BitmapSource stamp,CameraData metadata,WColor[] palette,BitmapSource shadow,Rect shadowBounds,CameraFrame.Materials camera=null){
-            if(s.Mode==CameraFrame.Mode){CameraFrame.Draw(dc,source,s,layout,frost,camera);return;}
+            if(s.Mode==CameraFrame.Mode){CameraFrame.Draw(dc,source,s,layout,frost,camera,metadata);return;}
             var size=layout.Canvas;var f=layout.Frame;var photo=new Rect(f.X,f.Y,f.Width,f.Height);double radius=Math.Min(f.Width,f.Height)*s.Corner/100;
             var canvas=new Rect(0,0,size.Width,size.Height);dc.PushClip(new RectangleGeometry(canvas));dc.DrawRectangle(s.Mode==0&&s.Background==1?Brushes.Black:Brushes.White,null,canvas);
             if(s.Mode==0&&s.Background==2&&frost!=null)dc.DrawImage(frost,canvas);
             if(s.Mode!=2&&s.ShadowEnabled&&s.ShadowSize>0&&shadow!=null)dc.DrawImage(shadow,shadowBounds);
-            if(s.Mode==1&&f.Border>0)dc.DrawRoundedRectangle(s.BorderColor==0?Brushes.Black:Brushes.White,null,new Rect(f.X-f.Border,f.Y-f.Border,f.Width+2*f.Border,f.Height+2*f.Border),radius>0?radius+f.Border:0,radius>0?radius+f.Border:0);
+            if(s.Mode==1&&f.Border>0)dc.DrawRoundedRectangle(Brushes.Black,null,new Rect(f.X-f.Border,f.Y-f.Border,f.Width+2*f.Border,f.Height+2*f.Border),radius>0?radius+f.Border:0,radius>0?radius+f.Border:0);
             dc.PushClip(new RectangleGeometry(photo,radius,radius));dc.DrawRectangle(Brushes.White,null,photo);dc.DrawImage(source,photo);dc.Pop();
             if(s.Mode==2){double u=layout.Unit,x=f.X,y=f.Y+f.Height+u*.06;var ink=new SolidColorBrush(WColor.FromRgb(29,40,33));var muted=new SolidColorBrush(WColor.FromRgb(140,145,140));var data=(metadata??new CameraData()).Resolve(s);
                 bool hasTitle=Clean(s.ColorTitle).Length>0;
@@ -132,7 +132,7 @@ namespace FilmFrame {
                 foreach(var line in ColorLines(layout,s,metadata))Label(dc,line.Value,f.X+f.Width,line.Top,line.Size,line.MaxWidth,line.Primary?ink:muted,true);
             }else {
                 FormattedText text;var box=WatermarkBounds(layout,s,stamp,out text);if(!box.IsEmpty){dc.PushOpacity(s.WatermarkOpacity/100.0);if(s.Mode==1)dc.PushClip(new RectangleGeometry(new Rect(0,f.Y+f.Height+f.Border+1,size.Width,Math.Max(0,size.Height-f.Y-f.Height-f.Border-1))));
-                    if(s.WatermarkMode==2)dc.DrawImage(stamp,box);else {dc.PushTransform(new TranslateTransform(box.X,box.Y));dc.PushTransform(new ScaleTransform(box.Width/text.Width,box.Height/text.Height));dc.DrawText(text,new Point());dc.Pop();dc.Pop();}
+                    dc.DrawImage(stamp,box);
                     if(s.Mode==1)dc.Pop();dc.Pop();}
             }
             dc.Pop();
@@ -157,8 +157,8 @@ namespace FilmFrame {
                 camera=CameraFrame.Load(s,false,edge);
                 if(s.BodyBackground==CameraFrame.Frosted)frost=CameraFrame.Backdrop(photo,layout.Frame.X>0);
             }
-            if(s.WatermarkMode==2&&s.Mode<2){if(!File.Exists(s.StampPath))throw new IOException("图片水印无法读取，请重新导入");using(var b=Renderer.Load(s.StampPath,2048))stamp=Renderer.ToSource(b);}
-            Rect bounds;var shadow=Shadow(layout,s,out bounds);var visual=new DrawingVisual();using(var dc=visual.RenderOpen())Draw(dc,source,s,layout,frost,stamp,s.Mode==2?CameraData.Read(s.SourcePath):null,s.Mode==2?Palette(photo):new[]{Colors.Gray},shadow,bounds,camera);
+            if(s.WatermarkMode==2&&s.Mode<2&&!string.IsNullOrEmpty(s.StampPath)){if(!File.Exists(s.StampPath))throw new IOException("图片水印无法读取，请重新导入");using(var b=Renderer.Load(s.StampPath,2048))stamp=Renderer.ToSource(b);}
+            Rect bounds;var shadow=Shadow(layout,s,out bounds);var visual=new DrawingVisual();using(var dc=visual.RenderOpen())Draw(dc,source,s,layout,frost,stamp,(s.Mode==2||s.Mode==CameraFrame.Mode&&s.ShowParams)?CameraData.Read(s.SourcePath):null,s.Mode==2?Palette(photo):new[]{Colors.Gray},shadow,bounds,camera);
             var image=new RenderTargetBitmap(layout.Canvas.Width,layout.Canvas.Height,96,96,PixelFormats.Pbgra32);image.Render(visual);var converted=new FormatConvertedBitmap(image,PixelFormats.Bgra32,null,0);var result=new Bitmap(image.PixelWidth,image.PixelHeight,System.Drawing.Imaging.PixelFormat.Format32bppArgb);var data=result.LockBits(new Rectangle(0,0,result.Width,result.Height),ImageLockMode.WriteOnly,result.PixelFormat);try{converted.CopyPixels(Int32Rect.Empty,data.Scan0,data.Stride*data.Height,data.Stride);}finally{result.UnlockBits(data);}return result;
         }
     }

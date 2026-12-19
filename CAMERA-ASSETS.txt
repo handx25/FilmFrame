@@ -1,0 +1,71 @@
+FilmFrame 相机边框素材
+
+胡桃木底纹由 ImageGen 生成。厂商机身照片权利归各原权利人，尚未核实公开再分发授权。
+
+Sony α7R IV
+https://store.sony.com.tw/resource/file/product_files/ILCE-7RM4A/ilce-7rm401_607512136.jpg
+
+Sony RX100 VI
+https://store.sony.com.tw/resource/file/product_files/DSC-RX100M6/CX64200_Rear-Large_d023d.jpg
+
+Nikon Z6III
+https://imaging.nikon.com/imaging/lineup/mirrorless/z6_3/img/product_01_02.jpg
+
+Nikon Z8
+https://imaging.nikon.com/imaging/lineup/mirrorless/z_8/img/product_01_02.jpg
+
+Nikon Z30
+https://imaging.nikon.com/imaging/lineup/mirrorless/z_30/img/product_01_02.jpg
+
+LUMIX S5M2
+https://latam.connect.panasonic.com/sites/default/files/media/image/2026-09/1765190341img1906830.jpg
+
+Sony α7C II 黑色  a7cii-b.png
+https://www.sonystyle.com.cn/content/dam/sonystyle/products/ilc/e-body/ilce_7cm2/product/ilce_7cm2_b_02.jpg
+
+Sony α7C II 银色  a7cii-s.png
+https://www.sonystyle.com.cn/content/dam/sonystyle/products/ilc/e-body/ilce_7cm2/product/ilce_7cm2_s_02.jpg
+
+Sony α7C 黑色  a7c-b.png
+https://www.sony.jp/products/picture/ILCE-7C_rear.jpg
+
+Sony α7C 银色  a7c.png
+https://www.sony.jp/products/picture/ILCE-7C_rear.jpg
+
+Sony α7R III  a7riii.png
+https://www.sony.jp/products/picture/ILCE-7RM3_rear2.jpg
+
+Sony α7R V  a7rv.png
+https://www.sony.jp/products/picture/ILCE-7RM5_rear.jpg
+
+Sony α7R VI  a7rvi.png
+https://www.sony.jp/products/picture/ILCE-7RM6_rear.jpg
+
+Nikon Z7II  nikon-z7ii.png
+https://imaging.nikon.com/imaging/lineup/mirrorless/z_7_2/img/product_01_02.jpg
+
+Nikon Z5II  nikon-z5ii.png
+https://imaging.nikon.com/imaging/lineup/mirrorless/z5_2/img/product_01_02.jpg
+
+RICOH GR III  gr-iii.png
+https://www.ricoh-imaging.co.jp/english/products/gr-3/feature/img/fea04_art2_03.jpg
+
+RICOH GR IV  gr-iv.png
+https://us.ricoh-imaging.com/cdn/shop/files/ricoh-exterior-gr-iv-03.png?v=1791018885
+
+α7C 黑色使用同款银色官网背面照，在素材预处理时对顶盖做黑色模拟。α7R IV 沿用原 IV A 图。GR III、IV 使用官网功能图或外观图，预处理裁切轮廓。
+
+双端共用预裁切透明 PNG，按机身列表顺序如下
+a7.png、rx.png、nikon-z6iii.png、nikon-z8.png、nikon-z30.png、lumix-s5ii.png、a7cii-b.png、a7cii-s.png、a7c-b.png、a7c.png、a7riii.png、a7rv.png、a7rvi.png、nikon-z7ii.png、nikon-z5ii.png、gr-iii.png、gr-iv.png、a7m4.png、a7m5.png、nikon-z50ii.png
+
+Sony α7M4  a7m4.png
+https://www.sony.jp/products/picture/ILCE-7M4_rear.jpg
+
+Sony α7M5  a7m5.png
+https://www.sony.jp/products/picture/ILCE-7M5_rear.jpg
+
+Nikon Z50II  nikon-z50ii.png
+https://imaging.nikon.com/imaging/lineup/mirrorless/z50_2/img/product_01_02.jpg
+
+Canon EOS 90D  canon-90d.png  (rear, LCD stowed)
+https://canon.jp/-/media/Project/Canon/CanonJP/Website/corporate/newsrelease/2019/2019-08/photo-library/eos-90d-back.jpg?hash=A84C5B1A614F4B7D8D6BCFB1A3DE47C5&la=ja-JP

@@ -25,21 +25,61 @@ public class MainActivity extends Activity {
     private int watermarkX=1000,watermarkY=1000;
     private SeekBar watermarkXSeek,watermarkYSeek;
     private TextView watermarkXLabel,watermarkYLabel;
-    private boolean equalBorders,ratioLocked=true,watermarkBold,cameraCustom;
+    private boolean equalBorders,ratioLocked=true,cameraCustom;
     private int frostBlur=70;
-    private MinimalSwitch equalSwitch,boldSwitch;
-    private SeekBar frostSeek;private TextView frostLabel;private LinearLayout frostControls,boldRow;
-    private LinearLayout cameraCustomFields;private final EditText[] cameraInputs=new EditText[6];
+    private MinimalSwitch equalSwitch;
+    private SeekBar frostSeek;private TextView frostLabel;private LinearLayout frostControls;
+    private LinearLayout colorDetails,cameraCustomFields;private final EditText[] cameraInputs=new EditText[6];
     private final String[] customCamera={"","","","","",""};private final ArrayList<Button> cameraModes=new ArrayList<>();
     private final Map<String,Bundle> photoEdits=new HashMap<>();private String editingKey="",activeStampPath="";private View syncButton;private Dialog syncNotice;
-    private Bundle defaultsFor(int mode){Bundle b=new Bundle();b.putInt("marginTenths",mode==0?20:26);b.putInt("verticalMarginTenths",mode==0?20:26);b.putInt("cornerTenths",0);b.putInt("borderTenths",6);b.putInt("shadowSizeTenths",40);b.putInt("shadowAngle",45);b.putInt("canvasRatio",0);b.putInt("backgroundMode",0);b.putInt("borderColorMode",0);b.putInt("filmStock",0);b.putInt("watermarkMode",0);b.putInt("watermarkPosition",8);b.putInt("watermarkSize",28);b.putInt("watermarkOpacity",80);b.putInt("watermarkMarginTenths",500);b.putInt("watermarkColor",0);b.putInt("watermarkX",1000);b.putInt("watermarkY",1000);b.putInt("frostBlur",50);b.putBoolean("equalBorders",mode==0);b.putBoolean("ratioLocked",false);b.putBoolean("watermarkBold",false);b.putBoolean("cameraCustom",false);b.putBoolean("borderEnabled",mode==1);b.putBoolean("shadowEnabled",false);b.putBoolean("colorCamera",true);b.putBoolean("colorDate",true);b.putString("watermarkText","FilmFrame");b.putString("colorTitle","Nature's poetry");b.putString("activeStampPath","");b.putStringArray("camera",new String[]{"","","","","",""});return b;}
-    private Bundle captureEditState(){Bundle b=new Bundle();if(editorMode==CAMERA_MODE)b.putIntArray("bodySettings",bodyValues.clone());b.putInt("marginTenths",marginTenths);b.putInt("verticalMarginTenths",verticalMarginTenths);b.putInt("cornerTenths",cornerTenths);b.putInt("borderTenths",borderTenths);b.putInt("shadowSizeTenths",shadowSizeTenths);b.putInt("shadowAngle",shadowAngle);b.putInt("canvasRatio",canvasRatio);b.putInt("backgroundMode",backgroundMode);b.putInt("borderColorMode",borderColorMode);b.putInt("filmStock",filmStock);b.putInt("watermarkMode",watermarkMode);b.putInt("watermarkPosition",watermarkPosition);b.putInt("watermarkSize",watermarkSize);b.putInt("watermarkOpacity",watermarkOpacity);b.putInt("watermarkMarginTenths",watermarkMarginTenths);b.putInt("watermarkColor",watermarkColor);b.putInt("watermarkX",watermarkX);b.putInt("watermarkY",watermarkY);b.putInt("frostBlur",frostBlur);b.putBoolean("equalBorders",equalBorders);b.putBoolean("ratioLocked",ratioLocked);b.putBoolean("watermarkBold",watermarkBold);b.putBoolean("cameraCustom",cameraCustom);b.putBoolean("borderEnabled",borderEnabled);b.putBoolean("shadowEnabled",shadowEnabled);b.putBoolean("colorCamera",colorCamera);b.putBoolean("colorDate",colorDate);b.putString("watermarkText",watermarkText);b.putString("colorTitle",colorTitle);b.putString("activeStampPath",activeStampPath);b.putString("filmName",filmName);b.putStringArray("camera",customCamera.clone());return b;}
-    private void applyEditState(Bundle b){bodyValues=CameraFrame.read(b);marginTenths=b.getInt("marginTenths");verticalMarginTenths=b.getInt("verticalMarginTenths");cornerTenths=b.getInt("cornerTenths");borderTenths=b.getInt("borderTenths");shadowSizeTenths=b.getInt("shadowSizeTenths");shadowAngle=b.getInt("shadowAngle");canvasRatio=b.getInt("canvasRatio");backgroundMode=b.getInt("backgroundMode");borderColorMode=b.getInt("borderColorMode");filmStock=b.getInt("filmStock");watermarkMode=b.getInt("watermarkMode");watermarkPosition=b.getInt("watermarkPosition");watermarkSize=b.getInt("watermarkSize");watermarkOpacity=b.getInt("watermarkOpacity");watermarkMarginTenths=b.getInt("watermarkMarginTenths");watermarkColor=b.getInt("watermarkColor");watermarkX=b.getInt("watermarkX");watermarkY=b.getInt("watermarkY");frostBlur=b.getInt("frostBlur");equalBorders=b.getBoolean("equalBorders");ratioLocked=b.getBoolean("ratioLocked");watermarkBold=b.getBoolean("watermarkBold");cameraCustom=b.getBoolean("cameraCustom");borderEnabled=b.getBoolean("borderEnabled");shadowEnabled=b.getBoolean("shadowEnabled");colorCamera=b.getBoolean("colorCamera");colorDate=b.getBoolean("colorDate");filmName=b.getString("filmName","");watermarkText=b.getString("watermarkText","");colorTitle=b.getString("colorTitle","");String[] values=b.getStringArray("camera");for(int i=0;i<6;i++)customCamera[i]=values==null?"":values[i];if(editorMode!=CAMERA_MODE)loadStamp(b.getString("activeStampPath",""));}
+    private Bundle defaultsFor(int mode){Bundle b=new Bundle();b.putInt("marginTenths",mode==1?30:mode==0?20:26);b.putInt("verticalMarginTenths",mode==1?30:mode==0?20:26);b.putInt("cornerTenths",0);b.putInt("borderTenths",mode==1?3:6);b.putInt("shadowSizeTenths",40);b.putInt("shadowAngle",45);b.putInt("canvasRatio",0);b.putInt("backgroundMode",0);b.putInt("borderColorMode",0);b.putInt("filmStock",0);b.putInt("watermarkMode",0);b.putInt("watermarkPosition",8);b.putInt("watermarkSize",28);b.putInt("watermarkOpacity",80);b.putInt("watermarkMarginTenths",500);b.putInt("watermarkX",1000);b.putInt("watermarkY",1000);b.putInt("frostBlur",50);b.putBoolean("equalBorders",mode==0);b.putBoolean("ratioLocked",false);b.putBoolean("cameraCustom",false);b.putBoolean("borderEnabled",mode==1);b.putBoolean("shadowEnabled",false);b.putBoolean("colorCamera",true);b.putBoolean("colorDate",true);b.putString("colorTitle","Nature's poetry");b.putString("activeStampPath","");b.putStringArray("camera",new String[]{"","","","","",""});return b;}
+    private Bundle captureEditState(){Bundle b=new Bundle();if(editorMode==CAMERA_MODE)b.putIntArray("bodySettings",bodyValues.clone());b.putInt("marginTenths",marginTenths);b.putInt("verticalMarginTenths",verticalMarginTenths);b.putInt("cornerTenths",cornerTenths);b.putInt("borderTenths",borderTenths);b.putInt("shadowSizeTenths",shadowSizeTenths);b.putInt("shadowAngle",shadowAngle);b.putInt("canvasRatio",canvasRatio);b.putInt("backgroundMode",backgroundMode);b.putInt("borderColorMode",borderColorMode);b.putInt("filmStock",filmStock);b.putInt("watermarkMode",watermarkMode);b.putInt("watermarkPosition",watermarkPosition);b.putInt("watermarkSize",watermarkSize);b.putInt("watermarkOpacity",watermarkOpacity);b.putInt("watermarkMarginTenths",watermarkMarginTenths);b.putInt("watermarkX",watermarkX);b.putInt("watermarkY",watermarkY);b.putInt("frostBlur",frostBlur);b.putBoolean("equalBorders",equalBorders);b.putBoolean("ratioLocked",ratioLocked);b.putBoolean("cameraCustom",cameraCustom);b.putBoolean("borderEnabled",borderEnabled);b.putBoolean("shadowEnabled",shadowEnabled);b.putBoolean("colorCamera",colorCamera);b.putBoolean("colorDate",colorDate);b.putString("colorTitle",colorTitle);b.putString("activeStampPath",activeStampPath);b.putString("filmName",filmName);b.putStringArray("camera",customCamera.clone());return b;}
+    private void applyEditState(Bundle b){bodyValues=CameraFrame.read(b);marginTenths=b.getInt("marginTenths");verticalMarginTenths=b.getInt("verticalMarginTenths");cornerTenths=b.getInt("cornerTenths");borderTenths=b.getInt("borderTenths");shadowSizeTenths=b.getInt("shadowSizeTenths");shadowAngle=b.getInt("shadowAngle");canvasRatio=b.getInt("canvasRatio");backgroundMode=b.getInt("backgroundMode");borderColorMode=b.getInt("borderColorMode");filmStock=b.getInt("filmStock");watermarkMode=b.getInt("watermarkMode")==2?2:0;watermarkPosition=b.getInt("watermarkPosition");watermarkSize=b.getInt("watermarkSize");watermarkOpacity=b.getInt("watermarkOpacity");watermarkMarginTenths=b.getInt("watermarkMarginTenths");watermarkX=b.getInt("watermarkX");watermarkY=b.getInt("watermarkY");frostBlur=b.getInt("frostBlur");equalBorders=b.getBoolean("equalBorders");ratioLocked=b.getBoolean("ratioLocked");cameraCustom=b.getBoolean("cameraCustom");borderEnabled=b.getBoolean("borderEnabled");shadowEnabled=b.getBoolean("shadowEnabled");colorCamera=b.getBoolean("colorCamera");colorDate=b.getBoolean("colorDate");filmName=b.getString("filmName","");colorTitle=b.getString("colorTitle","");String[] values=b.getStringArray("camera");for(int i=0;i<6;i++)customCamera[i]=values==null?"":values[i];if(editorMode!=CAMERA_MODE)loadStamp(b.getString("activeStampPath",""));}
     private String editKey(String uri){return editorMode+"|"+uri;}
     private void storeCurrentState(){if(syncingInputs||busy||editingKey.isEmpty()||!photos.contains(editingKey))return;photoEdits.put(editKey(editingKey),captureEditState());}
-    private Bundle stateFor(String uri){Bundle state=photoEdits.get(editKey(uri));return state==null?defaultsFor(editorMode):new Bundle(state);}
+    private final Map<String,Integer> cameraIds=new HashMap<>();
+    private final Set<String> detecting=new HashSet<>();
+    private Bundle stateFor(String uri){
+        Bundle saved=photoEdits.get(editKey(uri));
+        Bundle state=saved==null?defaultsFor(editorMode):new Bundle(saved);
+        if(editorMode==CAMERA_MODE&&cameraIds.containsKey(uri)){
+            int[] v=CameraFrame.read(state);
+            if(v[0]<0){v[0]=cameraIds.get(uri);state.putIntArray("bodySettings",v);}
+        }
+        return state;
+    }
+    private void detected(String uri,CameraMetadata data){
+        if(destroyed||!photos.contains(uri))return;
+        int id=CameraFrame.detect(data);
+        cameraIds.put(uri,id);
+        if(id>=0&&editorMode==CAMERA_MODE&&uri.equals(editingKey)&&bodyValues[0]<0){
+            bodyValues[0]=id;storeCurrentState();updateSettings();preview.invalidate();
+        }
+    }
+    private void scanCameras(){
+        for(String uri:photos)if(!cameraIds.containsKey(uri)&&detecting.add(uri)){
+            previewWorker.execute(()->{
+                CameraMetadata data=CameraMetadata.read(getContentResolver(),Uri.parse(uri));
+                runOnUiThread(()->{detecting.remove(uri);detected(uri,data);});
+            });
+        }
+    }
     private void switchPhotoState(){String uri=photos.isEmpty()?"":photos.get(index);if(uri.equals(editingKey))return;storeCurrentState();editingKey=uri;applyEditState(uri.isEmpty()?defaultsFor(editorMode):stateFor(uri));if(editorMode!=CAMERA_MODE){syncModeControls();updateSettings();}}
-    private void syncAllPhotos(){if(busy||watermarkLoading||photos.isEmpty())return;storeCurrentState();Bundle state=captureEditState();for(String uri:photos)photoEdits.put(editKey(uri),new Bundle(state));syncButton.announceForAccessibility("已同步到全部 "+photos.size()+" 张照片");LinearLayout card=vertical();card.addView(label("已同步 "+photos.size()+" 张照片",19,INK,true));if(syncNotice!=null)syncNotice.dismiss();Dialog done=styledDialog(card);syncNotice=done;done.setOnDismissListener(d->{if(syncNotice==done)syncNotice=null;});mainHandler.postDelayed(()->{if(done.isShowing())done.dismiss();},1100);}
+    private void syncAllPhotos(){if(busy||watermarkLoading||photos.isEmpty())return;storeCurrentState();Bundle state=captureEditState();
+        for(String uri:photos){
+            Bundle target;
+            if(editorMode==CAMERA_MODE){
+                target=stateFor(uri);
+                CameraFrame.copyAppearance(bodyValues,target);
+            }else if(editorMode==2){
+                target=stateFor(uri);
+                target.putString("colorTitle",colorTitle);
+                target.putBoolean("colorCamera",colorCamera);
+                target.putBoolean("colorDate",colorDate);
+            }else target=new Bundle(state);
+            photoEdits.put(editKey(uri),target);
+        }
+        syncButton.announceForAccessibility("已同步到全部 "+photos.size()+" 张照片");LinearLayout card=vertical();card.addView(label((editorMode==CAMERA_MODE||editorMode==2?"已同步样式 · ":"已同步 ")+photos.size()+" 张照片",19,INK,true));if(syncNotice!=null)syncNotice.dismiss();Dialog done=styledDialog(card);syncNotice=done;done.setOnDismissListener(d->{if(syncNotice==done)syncNotice=null;});mainHandler.postDelayed(()->{if(done.isShowing())done.dismiss();},1100);}
     private java.io.File newStampFile(){java.io.File directory=new java.io.File(getFilesDir(),"editing-watermarks");directory.mkdirs();return new java.io.File(directory,UUID.randomUUID().toString()+".png");}
     private void loadStamp(String path){if(path.equals(activeStampPath)&&((path.isEmpty()&&watermarkImage==null)||(!path.isEmpty()&&watermarkImage!=null)))return;Bitmap loaded=path.isEmpty()?null:BitmapFactory.decodeFile(path);if(watermarkImage!=null)watermarkImage.recycle();watermarkImage=loaded;activeStampPath=path;watermarkRevision++;}
     private String filmName="";private Button filmChoice;
@@ -52,25 +92,25 @@ public class MainActivity extends Activity {
     private final LinearLayout[] presetStrips=new LinearLayout[2];
     private final ArrayList<Button> presetSaveButtons=new ArrayList<>();
     private EditorLayout editor;
-    private LinearLayout filmOptions,colorOptions,watermarkDetails,watermarkColorRow;
-    private int watermarkMode,watermarkPosition=8,watermarkSize=28,watermarkOpacity=80,watermarkMarginTenths=30,watermarkColor,watermarkRevision;
-    private String watermarkText="FilmFrame",colorTitle="Nature's poetry";
+    private LinearLayout filmOptions,colorOptions,watermarkDetails;
+    private int watermarkMode,watermarkPosition=8,watermarkSize=28,watermarkOpacity=80,watermarkMarginTenths=30,watermarkRevision;
+    private String colorTitle="Nature's poetry";
     private boolean colorCamera=true,colorDate=true,watermarkLoading;
     private Bitmap watermarkImage;
     private CameraMetadata previewMetadata=CameraMetadata.EMPTY;
     private int[] previewPalette;
-    private EditText watermarkTextInput,colorTitleInput;
+    private EditText colorTitleInput;
     private Button watermarkImport;
     private TextView watermarkSizeLabel,watermarkOpacityLabel,watermarkMarginLabel,cameraInfo;
     private SeekBar watermarkSizeSeek,watermarkOpacitySeek,watermarkMarginSeek;
     private MinimalSwitch colorCameraSwitch,colorDateSwitch;
-    private final ArrayList<Button> watermarkModeButtons=new ArrayList<>(),watermarkPositionButtons=new ArrayList<>(),watermarkColorButtons=new ArrayList<>();
+    private final ArrayList<Button> watermarkModeButtons=new ArrayList<>(),watermarkPositionButtons=new ArrayList<>();
     private TextView editorTitle;
     private int editorMode,filmStock;
     private boolean homeVisible=true,panelExpanded;
     private final ArrayList<Button> filmButtons=new ArrayList<>();
     private SlidingPages pageHost;
-    private RatioArrow ratioLeft,ratioRight;
+    private Button ratioPicker; private PopupWindow ratioMenu;
     private final Handler mainHandler=new Handler(Looper.getMainLooper());
     private final Runnable finishIntro=this::finishIntro;
     private final Runnable estimateTask=this::estimateCurrentSize;
@@ -95,8 +135,8 @@ public class MainActivity extends Activity {
     private final ThreadPoolExecutor previewWorker=new ThreadPoolExecutor(1,1,0L,TimeUnit.MILLISECONDS,new LinkedBlockingDeque<Runnable>());private final Map<String,Runnable> previewJobs=new HashMap<>();private volatile Set<String> wantedPreviews=Collections.emptySet();
     private final HashSet<String> pendingPreviews=new HashSet<>();private String previewKey="";
     private int previewCacheHits;
-    private final LruCache<String,PreviewEntry> previewCache=new LruCache<String,PreviewEntry>(24*1024*1024){@Override protected int sizeOf(String key,PreviewEntry entry){return entry.bitmap.getAllocationByteCount()+(entry.backdrop==null?0:entry.backdrop.getAllocationByteCount());}@Override protected void entryRemoved(boolean evicted,String key,PreviewEntry old,PreviewEntry replacement){if(old!=replacement&&old.bitmap!=previewBitmap&&!old.bitmap.isRecycled())old.bitmap.recycle();}};
-    private int index,previewToken,outputSize=1080,canvasRatio,quality=95,backgroundMode,borderColorMode,marginTenths=26,borderTenths=6,currentPage;
+    private final LruCache<String,PreviewEntry> previewCache=new LruCache<String,PreviewEntry>((int)Math.max(24L<<20,Math.min(54L<<20,Runtime.getRuntime().maxMemory()/6))){@Override protected int sizeOf(String key,PreviewEntry entry){return entry.bitmap.getAllocationByteCount()+(entry.backdrop==null?0:entry.backdrop.getAllocationByteCount());}@Override protected void entryRemoved(boolean evicted,String key,PreviewEntry old,PreviewEntry replacement){if(old!=replacement&&old.bitmap!=previewBitmap&&!old.bitmap.isRecycled())old.bitmap.recycle();}};
+    private int index,previewToken,outputSize=2160,canvasRatio,quality=90,backgroundMode,borderColorMode,marginTenths=26,borderTenths=6,currentPage;
     private int shadowSizeTenths=40,shadowAngle=45,verticalMarginTenths=26,cornerTenths;
     private Dialog exportDialog;
     private LinearLayout exportCard;
@@ -105,7 +145,7 @@ public class MainActivity extends Activity {
     private volatile boolean cancel;
     private Bitmap previewBitmap;
     private Preview preview;
-    private TextView count,position,marginLabel,borderLabel,qualityLabel,outputSummary,canvasSummary;
+    private TextView count,position,marginLabel,borderLabel,qualityLabel,outputSummary;
     private TextView shadowSizeLabel,shadowAngleLabel,verticalMarginLabel,cornerLabel;
     private Button export;
     private Button marginMinus,marginPlus,borderMinus,borderPlus,verticalMarginMinus,verticalMarginPlus,cornerMinus,cornerPlus;
@@ -116,24 +156,27 @@ public class MainActivity extends Activity {
     private SeekBar shadowSizeSeek,shadowAngleSeek;
     private ProgressBar progress;
     private LinearLayout strip,borderDetails,shadowDetails;
-    private HorizontalScrollView horizontal,ratioScroller;
-    private final ArrayList<Button> resolutionButtons=new ArrayList<>(),ratioButtons=new ArrayList<>(),colorButtons=new ArrayList<>(),borderColorButtons=new ArrayList<>();
+    private HorizontalScrollView horizontal;
+    private static final int[] FILM_RATIOS={0,2,7};
+    private final Button[] filmRatioButtons=new Button[FILM_RATIOS.length];
+    private final ArrayList<Button> resolutionButtons=new ArrayList<>();
+    private final ArrayList<MaterialTile> colorButtons=new ArrayList<>();
     private final ArrayList<NavItem> navButtons=new ArrayList<>();
     private final LinearLayout[] pages=new LinearLayout[3];
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        typography=new AppTypography(this);bodyExport=new CameraFrame.Materials(getAssets(),false);presets=new PresetStore(this);
+        typography=new AppTypography(this);bodyExport=new CameraFrame.Materials(getAssets(),false,typography);presets=new PresetStore(this);
         if(state!=null){editorMode=Math.max(0,Math.min(CAMERA_MODE,state.getInt("editorMode",0)));homeVisible=state.getBoolean("home",false);}
         if(state!=null) { ArrayList<String> saved=state.getStringArrayList("photos"); if(saved!=null) photos.addAll(saved); index=Math.max(0,Math.min(state.getInt("index"),photos.size()-1)); currentPage=Math.max(0,Math.min(2,state.getInt("page"))); }
         if(state!=null){Bundle saved=state.getBundle("photoEdits");if(saved!=null)for(String key:saved.keySet()){Bundle item=saved.getBundle(key);if(item!=null)photoEdits.put(key,item);}}
         if(state!=null) {
-            int restoredSize=state.getInt("batchOutputSize",1080);
+            int restoredSize=state.getInt("batchOutputSize",2160);
             if(restoredSize==1080||restoredSize==2160||restoredSize==4096) outputSize=restoredSize;
-            quality=Math.max(1,Math.min(100,state.getInt("batchQuality",95)));
+            quality=Math.max(1,Math.min(100,state.getInt("batchQuality",90)));
         }
         applyEditState(photos.isEmpty()?defaultsFor(editorMode):stateFor(photos.get(index)));editingKey=photos.isEmpty()?"":photos.get(index);buildUi();updateSelection();updateSettings();showPage(currentPage);applyEditorMode();if(homeVisible)showHome();else{panelExpanded=false;applyEditorMode();}loadPreview();
-        if(state==null){String version="1.11.1";try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(PackageManager.NameNotFoundException ignored){}if(version==null||version.isEmpty())version="1.11.1";intro=new IntroView(this,typography,version);stage.addView(intro,new FrameLayout.LayoutParams(-1,-1));mainHandler.postDelayed(finishIntro,IntroView.DURATION_MS);}else requestInitialAlbumPermission();
+        if(state==null){String version="1.11.2";try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(PackageManager.NameNotFoundException ignored){}if(version==null||version.isEmpty())version="1.11.2";intro=new IntroView(this,typography,version);stage.addView(intro,new FrameLayout.LayoutParams(-1,-1));mainHandler.postDelayed(finishIntro,IntroView.DURATION_MS);}else requestInitialAlbumPermission();
     }
     private int dp(float value) { return Math.round(value*getResources().getDisplayMetrics().density); }
     private void finishIntro() {if(destroyed)return;if(intro!=null){stage.removeView(intro);intro=null;}requestInitialAlbumPermission();}
@@ -166,6 +209,7 @@ public class MainActivity extends Activity {
         @Override public int getOpacity(){return PixelFormat.TRANSLUCENT;}@Override public boolean isStateful(){return true;}
         @Override protected boolean onStateChange(int[] states){enabled=false;for(int state:states)if(state==android.R.attr.state_enabled)enabled=true;invalidateSelf();return true;}
     }
+    private LinearLayout.LayoutParams segmentItem(){return new LinearLayout.LayoutParams(0,dp(32),1);}
     private LinearLayout segmented() {LinearLayout group=row();group.setBackground(background(GROUP,PILL_RADIUS,0));group.setPadding(dp(3),dp(3),dp(3),dp(3));return group;}
     private SeekBar slider(LinearLayout parent,int max,int value,String tag){return frameSlider(parent,max,value,tag);}
     private SeekBar frameSlider(LinearLayout parent,int max,int value,String tag) {
@@ -177,18 +221,24 @@ public class MainActivity extends Activity {
         if(tag.equals("margin")){marginMinus=minus;marginPlus=plus;}else if(tag.equals("verticalMargin")){verticalMarginMinus=minus;verticalMarginPlus=plus;}else if(tag.equals("corner")){cornerMinus=minus;cornerPlus=plus;}else if(tag.equals("border")){borderMinus=minus;borderPlus=plus;}else if(tag.equals("shadowSize")){shadowSizeMinus=minus;shadowSizePlus=plus;}else if(tag.equals("shadowAngle")){shadowAngleMinus=minus;shadowAnglePlus=plus;}allSteppers.put(seek,new Button[]{minus,plus}); return seek;
     }
     private void updateStepperButtons() {
-        verticalMarginMinus.setEnabled(!busy&&verticalMarginTenths>0);verticalMarginPlus.setEnabled(!busy&&verticalMarginTenths<250);cornerMinus.setEnabled(!busy&&cornerTenths>0);cornerPlus.setEnabled(!busy&&cornerTenths<500);
-        marginMinus.setEnabled(!busy&&marginTenths>0); marginPlus.setEnabled(!busy&&marginTenths<250); borderMinus.setEnabled(!busy&&borderEnabled&&borderTenths>0); borderPlus.setEnabled(!busy&&borderEnabled&&borderTenths<50);
+        verticalMarginMinus.setEnabled(!busy&&verticalMarginTenths>0);cornerMinus.setEnabled(!busy&&cornerTenths>0);cornerPlus.setEnabled(!busy&&cornerTenths<500);
+        marginMinus.setEnabled(!busy&&marginTenths>0);  borderMinus.setEnabled(!busy&&borderEnabled&&borderTenths>0); borderPlus.setEnabled(!busy&&borderEnabled&&borderTenths<50);
         shadowSizeMinus.setEnabled(!busy&&shadowEnabled&&shadowSizeTenths>0);shadowSizePlus.setEnabled(!busy&&shadowEnabled&&shadowSizeTenths<100);shadowAngleMinus.setEnabled(!busy&&shadowEnabled&&shadowAngle>0);shadowAnglePlus.setEnabled(!busy&&shadowEnabled&&shadowAngle<360);
         for(Map.Entry<SeekBar,Button[]> entry:allSteppers.entrySet()){SeekBar seek=entry.getKey();Button[] buttons=entry.getValue();buttons[0].setEnabled(!busy&&seek.isEnabled()&&seek.getProgress()>0);buttons[1].setEnabled(!busy&&seek.isEnabled()&&seek.getProgress()<seek.getMax());for(Button button:buttons)button.setAlpha(button.isEnabled()?1f:.3f);}
         for(Button b:new Button[]{marginMinus,marginPlus,verticalMarginMinus,verticalMarginPlus,cornerMinus,cornerPlus,borderMinus,borderPlus,shadowSizeMinus,shadowSizePlus,shadowAngleMinus,shadowAnglePlus}) b.setAlpha(b.isEnabled()?1f:.3f);
     }
     private static final int CAMERA_MODE=3;
-    private static final String[] NORMAL_TABS={"画框","画布","水印"}, BODY_TABS={"机身","背景","水印"};
+    private static final String[] NORMAL_TABS={"画框","画布","水印"}, BODY_TABS={"机身","背景","参数"};
+    private MinimalSwitch showParams;
+    private LinearLayout paramPanel;
+    private final EditText[] params=new EditText[6];
+    private final Button[] paramStyles=new Button[2];
+    private LinearLayout extraParams;
+    private static final int[] FIELD_INDEX={3,4,5,2,0,1};
     private int[] bodyValues=CameraFrame.DEFAULT.clone();
     private Button modelPicker;
     private PopupWindow modelMenu;
-    private final MaterialTile[] deskChoices=new MaterialTile[4];
+    private final MaterialTile[] deskChoices=new MaterialTile[CameraFrame.FINISH.length];
     private final SeekBar[] bodySliders=new SeekBar[CameraFrame.DEFAULT.length];
     private final TextView[] bodyLabels=new TextView[CameraFrame.DEFAULT.length];
     private final String[] sliderTitles=new String[CameraFrame.DEFAULT.length];
@@ -197,7 +247,7 @@ public class MainActivity extends Activity {
     private void loadBodies(){
         if(bodyPreview!=null||loadingBodies||destroyed)return;
         loadingBodies=true;bodyFailed=false;
-        CameraFrame.Materials mat=new CameraFrame.Materials(getAssets(),true);
+        CameraFrame.Materials mat=new CameraFrame.Materials(getAssets(),true,typography);
         previewWorker.execute(()->{
             boolean ok=false;
             try{
@@ -268,53 +318,105 @@ public class MainActivity extends Activity {
         bodySlider(body,CameraFrame.Y,"垂直位置",0,100);
         LinearLayout desk=bodyPanel(1);desk.addView(label("背景材质",13,INK,true));space(desk,5);
         LinearLayout tiles=row();desk.addView(tiles,new LinearLayout.LayoutParams(-1,dp(67)));
-        for(int i=0;i<4;i++){
+        for(int i=0;i<deskChoices.length;i++){
             final int id=i;MaterialTile tile=new MaterialTile(i);deskChoices[i]=tile;
             tile.setOnClickListener(v->bodyChange(CameraFrame.DESK,id));
             tiles.addView(tile,new LinearLayout.LayoutParams(0,-1,1));
         }
         space(desk,6);bodySlider(desk,CameraFrame.LIGHT,"光影强度",0,100);
         bodySlider(desk,CameraFrame.SHADE,"阴影",0,100);
+        final LinearLayout parameterPage=bodyPanel(2);
+        LinearLayout toggle=row();parameterPage.addView(toggle);
+        toggle.addView(label("显示参数",13,INK,true),new LinearLayout.LayoutParams(0,-2,1));
+        showParams=new MinimalSwitch(this);showParams.setTag("body:info");showParams.setContentDescription("显示参数");
+        toggle.addView(showParams,new LinearLayout.LayoutParams(dp(52),dp(32)));
+        showParams.setOnCheckedChangeListener((b,on)->{
+            if(syncingInputs||busy)return;
+            bodyChange(CameraFrame.INFO,on?1:0);
+            if(on)parameterPage.post(()->{
+                if(showParams.isChecked()&&parameterPage.getParent() instanceof ScrollView)
+                    ((ScrollView)parameterPage.getParent()).smoothScrollTo(0,Math.max(0,toggle.getTop()-dp(8)));
+            });
+        });
+        paramPanel=vertical();parameterPage.addView(paramPanel);space(paramPanel,8);
+        LinearLayout styles=segmented();paramPanel.addView(styles);
+        for(int i=0;i<2;i++){
+            final int style=i;
+            Button choice=paramStyles[i]=button(i==0?"经典":"信息卡",false);
+            choice.setTag("body:style:"+i);choice.setOnClickListener(v->bodyChange(CameraFrame.STYLE,style));
+            styles.addView(choice,segmentItem());
+        }
+        space(paramPanel,10);
+        bodySlider(paramPanel,CameraFrame.FONT,"文字大小",30,150);
+        bodySlider(paramPanel,CameraFrame.INSET,"上下边距",0,100);
+        LinearLayout line=row();paramPanel.addView(line);
+        extraParams=vertical();paramPanel.addView(extraParams);
+        String[] titles={"光圈","快门","ISO","焦距","镜头","地点"};
+        for(int i=0;i<6;i++){
+            if(i>=3){space(extraParams,8);line=row();extraParams.addView(line);}
+            final int k=i;LinearLayout col=vertical();col.setPadding(dp(2),0,dp(2),0);
+            line.addView(col,new LinearLayout.LayoutParams(0,-2,1));
+            col.addView(label(titles[i],12,INK,true));space(col,4);
+            EditText e=params[i]=input("","body:param:"+i,i>=4?48:14);e.setTextSize(13);
+            e.setPadding(dp(6),0,dp(6),0);e.setGravity(Gravity.CENTER);e.setContentDescription(titles[i]);
+            col.addView(e,new LinearLayout.LayoutParams(-1,dp(40)));
+            watch(e,()->{customCamera[FIELD_INDEX[k]]=e.getText().toString();saveSettings();requestSizeEstimate();preview.invalidate();});
+        }
+    }
+    private void chooseFromPreview(){
+        if(busy||editorMode!=CAMERA_MODE||bodyValues[0]>=0)return;
+        boolean opening=!panelExpanded||currentPage!=0;
+        if(opening)showPage(0);
+        ((ScrollView)editor.findViewWithTag("bodyScroll:0")).scrollTo(0,0);
+        Runnable open=()->{
+            if(!homeVisible&&modelPicker.isShown()&&panelExpanded&&currentPage==0&&bodyValues[0]<0&&modelMenu==null)showModelMenu();
+        };
+        if(opening)modelPicker.postDelayed(open,235);
+        else modelPicker.post(open);
     }
     private void showModelMenu(){
         if(busy||editorMode!=CAMERA_MODE)return;
         closeModelMenu();
-        LinearLayout menu=vertical();
-        menu.setTag("body:modelMenu");
-        menu.setBackground(background(Color.WHITE,INSET_RADIUS,HAIRLINE));
-        menu.setPadding(dp(5),dp(5),dp(5),dp(5));
-        for(int i=0;i<CameraFrame.MODELS.length;i++){
-            int choice=i;
-            Button row=button(CameraFrame.MODELS[i],false);
-            boolean selected=bodyValues[CameraFrame.MODEL]==i;
-            row.setTag("body:model:"+i);
-            row.setSelected(selected);
-            row.setTextColor(selected?GREEN:INK);
-            row.setBackground(surface(selected?0xffe1ecdf:Color.WHITE,INSET_RADIUS,0));
-            row.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
-            row.setPadding(dp(10),0,dp(9),0);
-            if(selected)row.setCompoundDrawables(null,null,new ModelMark(true),null);
-            row.setOnClickListener(v->{closeModelMenu();bodyChange(CameraFrame.MODEL,choice);});
-            menu.addView(row,new LinearLayout.LayoutParams(-1,dp(44)));
-        }
-        ScrollView scroll=new ScrollView(this);
-        scroll.setFillViewport(true);
-        scroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
-        scroll.addView(menu,new ScrollView.LayoutParams(-1,-2));
-        int offset=dp(4),fullHeight=dp(44*CameraFrame.MODELS.length+10);
-        PopupWindow popup=new PopupWindow(scroll,modelPicker.getWidth(),fullHeight,true);
+        LinearLayout menu=new LinearLayout(this);menu.setOrientation(LinearLayout.HORIZONTAL);menu.setTag("body:modelMenu");menu.setGravity(Gravity.TOP);
+        PopupWindow popup=new PopupWindow(menu,modelPicker.getWidth(),dp(184),true);
         popup.setBackgroundDrawable(background(Color.WHITE,INSET_RADIUS,HAIRLINE));
-        int height=Math.min(fullHeight,popup.getMaxAvailableHeight(modelPicker,offset));
-        if(height<=0)return;
-        popup.setHeight(height);
-        popup.setElevation(dp(5));
-        popup.setOutsideTouchable(true);
+        popup.setElevation(dp(5));popup.setOutsideTouchable(true);
         popup.setOnDismissListener(()->{if(modelMenu==popup)modelMenu=null;});
         modelMenu=popup;
-        popup.showAsDropDown(modelPicker,0,offset);
-        if(height<fullHeight){
-            scroll.post(()->scroll.scrollTo(0,dp(44*bodyValues[CameraFrame.MODEL])));
+        int current=bodyValues[CameraFrame.MODEL];
+        int family=current==7||current==9?current-1:current;
+        int brand=0;
+        for(int k=0;k<CameraFrame.GROUPS.length;k++){
+            for(int id:CameraFrame.GROUPS[k])if(id==family)brand=k;
         }
+        fillPicker(menu,popup,brand,-1);
+        popup.showAsDropDown(modelPicker,0,dp(4));
+    }
+    private void fillPicker(LinearLayout menu,PopupWindow popup,int brand,int family){
+        menu.removeAllViews();
+        int count=Math.max(CameraFrame.BRANDS.length,CameraFrame.GROUPS[brand].length);
+        int height=Math.min(dp(44*count+8),popup.getMaxAvailableHeight(modelPicker,dp(4)));
+        for(int col=0;col<(family<0?2:3);col++){
+            boolean left=col==0,color=col==2;ScrollView pane=new ScrollView(this);
+            LinearLayout list=vertical();list.setPadding(dp(4),dp(4),dp(4),dp(4));pane.addView(list);
+            menu.addView(pane,new LinearLayout.LayoutParams(0,-1,family<0?(left?.43f:.57f):(left?.33f:color?.26f:.41f)));
+            for(int i=0;i<(left?CameraFrame.BRANDS.length:color?2:CameraFrame.GROUPS[brand].length);i++){
+                final int id=left?i:color?family+i:CameraFrame.GROUPS[brand][i];
+                boolean finishes=!left&&!color&&(id==6||id==8);
+                boolean active=left?id==brand:color?id==bodyValues[0]:family>=0?id==family:id==bodyValues[0]||finishes&&bodyValues[0]==id+1;
+                String title=color?(i==0?"黑色":"银色"):left?CameraFrame.BRANDS[id]+"  ›":CameraFrame.MODELS[id].replaceFirst("^(Sony|Nikon|RICOH|LUMIX|Canon) ","").replace(" 黑色","  ›");
+                Button b=button(title,false);b.setTag((left?"body:brand:":color?"body:color:":"body:model:")+id);
+                b.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);b.setPadding(dp(7),0,dp(4),0);
+                b.setTextSize(13);b.setSingleLine(true);b.setAutoSizeTextTypeUniformWithConfiguration(9,14,1,2);
+                b.setTextColor(active?GREEN:INK);b.setBackground(surface(active?0xffe1ecdf:Color.WHITE,INSET_RADIUS,0));
+                if(!left&&!finishes&&active)b.setCompoundDrawables(null,null,new ModelMark(true),null);
+                b.setOnClickListener(v->{if(left)fillPicker(menu,popup,id,-1);else if(finishes)fillPicker(menu,popup,brand,id);else{closeModelMenu();bodyChange(0,id);}});
+                list.addView(b,new LinearLayout.LayoutParams(-1,dp(44)));
+                if(active&&!left&&!color)b.post(()->b.requestRectangleOnScreen(new Rect(0,0,b.getWidth(),b.getHeight()),true));
+            }
+        }
+        if(popup.isShowing())popup.update(modelPicker,0,dp(4),modelPicker.getWidth(),height);
+        else popup.setHeight(height);
     }
     private void closeModelMenu(){
         if(modelMenu!=null)modelMenu.dismiss();
@@ -340,25 +442,44 @@ public class MainActivity extends Activity {
         boolean previous=syncingInputs;
         syncingInputs=true;
         try{
-            String model=CameraFrame.MODELS[bodyValues[CameraFrame.MODEL]];
+            String model=bodyValues[0]<0?"选择相机":CameraFrame.MODELS[bodyValues[CameraFrame.MODEL]];
             if(!model.contentEquals(modelPicker.getText())){
                 modelPicker.setText(model);
                 modelPicker.setContentDescription("相机型号，"+model+"，展开选择");
             }
             modelPicker.setEnabled(!busy);
+            showParams.setEnabled(!busy);showParams.setChecked(bodyValues[CameraFrame.INFO]!=0);
+            paramPanel.setVisibility(showParams.isChecked()?View.VISIBLE:View.GONE);
+            boolean card=CameraFrame.grouped(bodyValues);
+            extraParams.setVisibility(card?View.VISIBLE:View.GONE);
+            for(int i=0;i<2;i++){styleChoice(paramStyles[i],bodyValues[CameraFrame.STYLE]==i,true);paramStyles[i].setEnabled(!busy);}
+            sliderTitles[CameraFrame.INSET]=card?"信息间距":"上下边距";
+            bodySliders[CameraFrame.INSET].setContentDescription(sliderTitles[CameraFrame.INSET]);
+            String[] hints={previewMetadata.aperture,previewMetadata.exposure,previewMetadata.iso,previewMetadata.focal,previewMetadata.lens,""};
+            for(int k=0;k<6;k++){
+                params[k].setEnabled(!busy);params[k].setHint(hints[k]);
+                if(!customCamera[FIELD_INDEX[k]].equals(params[k].getText().toString()))params[k].setText(customCamera[FIELD_INDEX[k]]);
+            }
             for(int i=0;i<deskChoices.length;i++){
                 MaterialTile tile=deskChoices[i];
                 tile.setEnabled(!busy);
                 boolean selected=bodyValues[CameraFrame.DESK]==i;
                 if(tile.isSelected()!=selected){tile.setSelected(selected);tile.invalidate();}
             }
+            int[] limits=CameraFrame.limits(bodyValues,previewBitmap!=null&&CameraFrame.portrait(previewBitmap));
+            bodySliders[CameraFrame.SIZE].setMax(card?30:53);
+            bodySliders[CameraFrame.FONT].setMax(limits[0]-30);
+            bodySliders[CameraFrame.INSET].setMax(limits[1]);
             for(int i=0;i<bodySliders.length;i++)if(bodySliders[i]!=null){
-                boolean applies=i!=CameraFrame.LIGHT||bodyValues[CameraFrame.DESK]!=1;
+                boolean applies=i!=CameraFrame.LIGHT||bodyValues[CameraFrame.DESK]!=1&&bodyValues[CameraFrame.DESK]!=4;
                 bodyLabels[i].setVisibility(applies?View.VISIBLE:View.GONE);
                 ((View)bodySliders[i].getParent()).setVisibility(applies?View.VISIBLE:View.GONE);
-                bodySliders[i].setEnabled(!busy&&applies);
-                bodySliders[i].setProgress(bodyValues[i]-(i==CameraFrame.SIZE?35:0));
-                String title=sliderTitles[i]+"  "+bodyValues[i];
+                boolean waiting=bodyValues[0]<0&&(i==CameraFrame.SIZE||i==CameraFrame.Y);
+                bodySliders[i].setEnabled(!busy&&applies&&!waiting);
+                bodySliders[i].setAlpha(waiting?.32f:1f);
+                bodyLabels[i].setAlpha(waiting?.5f:1f);
+                bodySliders[i].setProgress(bodyValues[i]-(i==CameraFrame.SIZE?35:i==CameraFrame.FONT?30:0));
+                String title=sliderTitles[i]+"  "+(i==CameraFrame.FONT?bodySliders[i].getProgress()+30:bodySliders[i].getProgress()+(i==CameraFrame.SIZE?35:0));
                 if(!title.contentEquals(bodyLabels[i].getText()))bodyLabels[i].setText(title);
             }
         }finally{syncingInputs=previous;}
@@ -374,7 +495,7 @@ public class MainActivity extends Activity {
             p.setStyle(Paint.Style.FILL);p.setColor(Color.WHITE);
             if(desk==3&&bodyPreview!=null)c.drawBitmap(bodyPreview.wood(),null,box,p);
             else{
-                int[][] colors={{0xfff9f2da,0xffa4bcba,0xff43534d},{-1,-1},{0xff59595b,0xff101012},{0xff915535,0xff35180f}};
+                int[][] colors={{0xfff9f2da,0xffa4bcba,0xff43534d},{-1,-1},{0xff59595b,0xff101012},{0xff915535,0xff35180f},{0xfff5f0e5,0xfff5f0e5}};
                 p.setShader(new LinearGradient(box.left,0,box.right,box.bottom,colors[desk],null,Shader.TileMode.CLAMP));
                 c.drawRect(box,p);p.setShader(null);
             }
@@ -411,6 +532,16 @@ public class MainActivity extends Activity {
         horizontal.getViewTreeObserver().addOnScrollChangedListener(()->loadVisibleThumbnails()); horizontal.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->loadVisibleThumbnails());
         SlidingPages host=new SlidingPages(this);pageHost=host; host.setTag("pages"); LinearLayout.LayoutParams hostLp=new LinearLayout.LayoutParams(-1,0,1); hostLp.setMargins(dp(16),dp(6),dp(16),dp(6)); root.addView(host,hostLp);
         pages[0]=panel(null);pages[0].setPadding(0,0,0,0);ScrollView frameScroll=new ScrollView(this);frameScroll.setTag("frameScroll");frameScroll.setFillViewport(true);frameScroll.setOverScrollMode(View.OVER_SCROLL_NEVER);frameScroll.setScrollBarSize(dp(2));frameScroll.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);if(Build.VERSION.SDK_INT>=29)frameScroll.setVerticalScrollbarThumbDrawable(background(0x66246950,2,0));LinearLayout frameControls=vertical();frameControls.setTag("frameControls");frameControls.setPadding(dp(18),dp(12),dp(18),dp(16));frameScroll.addView(frameControls,new ScrollView.LayoutParams(-1,-2));pages[0].addView(frameScroll,new LinearLayout.LayoutParams(-1,-1));
+        LinearLayout filmRatioPanel=vertical();filmRatioPanel.setTag("filmRatioPanel");
+        filmRatioPanel.addView(label("画布比例",13,INK,true));space(filmRatioPanel,6);
+        LinearLayout filmRatios=segmented();filmRatioPanel.addView(filmRatios);space(filmRatioPanel,12);
+        for(int i=0;i<FILM_RATIOS.length;i++){
+            final int ratio=FILM_RATIOS[i];
+            Button b=button(CanvasSpec.LABELS[ratio],false);filmRatioButtons[i]=b;b.setTag("filmRatio:"+i);b.setTextSize(13);
+            filmRatios.addView(b,segmentItem());
+            b.setOnClickListener(v->{if(!busy&&editorMode==1){canvasRatio=ratio;saveSettings();updateSettings();}});
+        }
+        frameControls.addView(filmRatioPanel);
         LinearLayout equalRow=row();equalRow.setTag("equalRow");equalRow.addView(label("横竖边框等宽",13,INK,true),new LinearLayout.LayoutParams(0,-2,1));equalSwitch=new MinimalSwitch(this);equalSwitch.setTag("equalSwitch");equalSwitch.setContentDescription("横竖边框等宽");equalSwitch.setChecked(equalBorders);equalRow.addView(equalSwitch,new LinearLayout.LayoutParams(dp(52),dp(32)));frameControls.addView(equalRow);space(frameControls,12);equalSwitch.setOnCheckedChangeListener((b,checked)->{if(syncingInputs)return;if(busy){syncingInputs=true;equalSwitch.setChecked(equalBorders);syncingInputs=false;return;}equalBorders=checked;ratioLocked=false;if(checked)verticalMarginTenths=marginTenths;syncModeControls();saveSettings();updateSettings();});
         marginLabel=label("",13,INK,true); frameControls.addView(marginLabel); marginSeek=frameSlider(frameControls,editorMode==1?250:Math.max(500,marginTenths),marginTenths,"margin");space(frameControls,8);
         verticalMarginLabel=label("",13,INK,true);frameControls.addView(verticalMarginLabel);verticalMarginSeek=frameSlider(frameControls,Math.max(500,verticalMarginTenths),verticalMarginTenths,"verticalMargin");space(frameControls,8);
@@ -419,23 +550,26 @@ public class MainActivity extends Activity {
         borderSwitch.setOnCheckedChangeListener((button,checked)->{if(syncingInputs||checked==borderEnabled)return;if(busy){borderSwitch.setChecked(borderEnabled);return;}borderEnabled=checked;saveSettings();updateSettings();});
         borderDetails=vertical();borderDetails.setTag("borderDetails");frameControls.addView(borderDetails);
         borderLabel=label("",13,INK,true); borderDetails.addView(borderLabel); borderSeek=frameSlider(borderDetails,50,borderTenths,"border");
-        space(borderDetails,6);LinearLayout borderColors=row();borderColors.addView(label("边框颜色",13,INK,true),new LinearLayout.LayoutParams(0,-2,1));LinearLayout borderChoices=segmented();
-        for(int i=0;i<2;i++){final int mode=i;Button b=button(i==0?"黑色":"白色",false);b.setTextSize(12);b.setTag("borderColor:"+i);b.setContentDescription(i==0?"黑色边框":"白色边框");borderColorButtons.add(b);borderChoices.addView(b,new LinearLayout.LayoutParams(0,dp(26),1));b.setOnClickListener(v->{if(!busy){borderColorMode=mode;saveSettings();updateSettings();}});}
-        borderColors.addView(borderChoices,new LinearLayout.LayoutParams(dp(138),-2));borderDetails.addView(borderColors);
         space(frameControls,12);LinearLayout shadowRow=row();shadowRow.setTag("shadowRow");shadowRow.addView(label("添加阴影",13,INK,true),new LinearLayout.LayoutParams(0,-2,1));shadowSwitch=new MinimalSwitch(this);shadowSwitch.setTag("shadowSwitch");shadowSwitch.setContentDescription("添加阴影");shadowSwitch.setChecked(shadowEnabled);shadowRow.addView(shadowSwitch,new LinearLayout.LayoutParams(dp(52),dp(32)));frameControls.addView(shadowRow);space(frameControls,6);
         shadowDetails=vertical();shadowDetails.setTag("shadowDetails");frameControls.addView(shadowDetails);shadowSizeLabel=label("",13,INK,true);shadowDetails.addView(shadowSizeLabel);shadowSizeSeek=frameSlider(shadowDetails,100,shadowSizeTenths,"shadowSize");space(shadowDetails,8);shadowAngleLabel=label("",13,INK,true);shadowDetails.addView(shadowAngleLabel);shadowAngleSeek=frameSlider(shadowDetails,360,shadowAngle,"shadowAngle");
         shadowSwitch.setOnCheckedChangeListener((button,checked)->{if(syncingInputs||checked==shadowEnabled)return;if(busy){shadowSwitch.setChecked(shadowEnabled);return;}shadowEnabled=checked;saveSettings();updateSettings();});
-        pages[1]=panel("画布比例");ratioScroller=new HorizontalScrollView(this);ratioScroller.setTag("ratioScroll");ratioScroller.setHorizontalScrollBarEnabled(false);ratioScroller.setOverScrollMode(View.OVER_SCROLL_NEVER);ratioScroller.setBackground(background(GROUP,PILL_RADIUS,0));ratioScroller.setClipToOutline(true);
-        LinearLayout ratios=segmented();
-        for(int i=0;i<CanvasSpec.LABELS.length;i++){final int ratio=i;Button b=button(CanvasSpec.LABELS[i],false);b.setTag("ratio:"+i);ratioButtons.add(b);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(64),dp(32));if(i>0)lp.leftMargin=dp(3);ratios.addView(b,lp);b.setOnClickListener(v->{if(!busy){canvasRatio=ratio;ratioLocked=true;equalBorders=false;updateRatioThickness();syncModeControls();saveSettings();updateSettings();revealRatio();}});}
-        ratios.removeAllViews();for(int id=0;id<ratioButtons.size();id++){boolean visible=false;for(int value:CanvasSpec.DISPLAY_ORDER)if(value==id)visible=true;if(!visible){Button hidden=ratioButtons.get(id);hidden.setVisibility(View.GONE);ratios.addView(hidden,new LinearLayout.LayoutParams(0,0));}}for(int ratio:CanvasSpec.DISPLAY_ORDER){Button choice=ratioButtons.get(ratio);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(64),dp(32));lp.leftMargin=dp(3);ratios.addView(choice,lp);}
-        ratioScroller.addView(ratios,new HorizontalScrollView.LayoutParams(-2,-2));LinearLayout ratioRow=row();ratioRow.setTag("ratioRow");ratioLeft=new RatioArrow(-1);ratioRight=new RatioArrow(1);ratioRow.addView(ratioLeft,new LinearLayout.LayoutParams(dp(24),dp(38)));ratioRow.addView(ratioScroller,new LinearLayout.LayoutParams(0,dp(38),1));ratioRow.addView(ratioRight,new LinearLayout.LayoutParams(dp(24),dp(38)));pages[1].addView(ratioRow);ratioScroller.getViewTreeObserver().addOnScrollChangedListener(this::updateRatioArrows);ratioScroller.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->updateRatioArrows());space(pages[1],12);pages[1].addView(label("画布颜色",17,INK,true));space(pages[1],8);
-        LinearLayout colors=segmented();colors.setTag("canvasColors"); String[] colorNames={"白色","黑色","毛玻璃"};
-        for(int i=0;i<colorNames.length;i++) {final int mode=i; Button b=button(colorNames[i],false); b.setTextSize(12);b.setTag("background:"+i); colorButtons.add(b); LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(26),1); if(i>0) lp.leftMargin=dp(3); colors.addView(b,lp); b.setOnClickListener(v->{if(!busy){backgroundMode=mode;saveSettings();updateSettings();}});}
-        LinearLayout.LayoutParams colorsLp=new LinearLayout.LayoutParams(-1,-2);colorsLp.leftMargin=dp(24);colorsLp.rightMargin=dp(24);pages[1].addView(colors,colorsLp); space(pages[1],4); canvasSummary=label("",12,GREEN,true); pages[1].addView(canvasSummary);
+        pages[1]=panel("画布比例");
+        ratioPicker=button("自由比例",false);ratioPicker.setTag("ratioPicker");
+        ratioPicker.setCompoundDrawables(null,null,new ModelMark(false),null);
+        ratioPicker.setOnClickListener(v->openRatios());
+        pages[1].addView(ratioPicker,new LinearLayout.LayoutParams(-1,dp(40)));
+        space(pages[1],10);pages[1].addView(label("画布颜色",15,INK,true));space(pages[1],4);
+        LinearLayout colors=row();colors.setTag("canvasColors");
+        for(int i=0;i<3;i++){
+            final int mode=i;MaterialTile tile=new MaterialTile(new int[]{1,2,0}[i]);
+            tile.setTag("background:"+i);colorButtons.add(tile);
+            tile.setOnClickListener(v->{if(!busy){backgroundMode=mode;saveSettings();updateSettings();}});
+            colors.addView(tile,new LinearLayout.LayoutParams(0,-1,1));
+        }
+        pages[1].addView(colors,new LinearLayout.LayoutParams(-1,dp(67)));
         frostControls=vertical();frostControls.setTag("frostControls");frostControls.setPadding(dp(24),dp(10),dp(24),0);frostLabel=label("",13,INK,true);frostControls.addView(frostLabel);frostSeek=slider(frostControls,100,frostBlur,"frost:blur");pages[1].addView(frostControls);frostSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar seek,int value,boolean user){if(syncingInputs)return;frostBlur=value;preview.clearFrost();updateSettings();}public void onStartTrackingTouch(SeekBar seek){}public void onStopTrackingTouch(SeekBar seek){saveSettings();}});
         exportSettings=vertical();exportSettings.setTag("exportSettings");exportSettings.addView(label("清晰度",13,INK,true));space(exportSettings,8); LinearLayout resolutions=segmented();
-        for(int size:new int[]{1080,2160,4096}) {String name=size==1080?"低":size==2160?"中":"高"; Button b=button(name,false); b.setTag(size); b.setContentDescription("清晰度"+name+"，输出长边 "+size+" 像素"); resolutionButtons.add(b); LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(32),1); if(size!=1080) lp.leftMargin=dp(3); resolutions.addView(b,lp); b.setOnClickListener(v->{ if(!busy) { outputSize=size; updateSettings(); } }); }
+        for(int size:new int[]{1080,2160,4096}) {String name=size==1080?"低":size==2160?"中":"高"; Button b=button(name,false); b.setTag(size); b.setContentDescription("清晰度"+name+"，输出长边 "+size+" 像素"); resolutionButtons.add(b); resolutions.addView(b,segmentItem()); b.setOnClickListener(v->{ if(!busy) { outputSize=size; updateSettings(); } }); }
         exportSettings.addView(resolutions); space(exportSettings,8); qualityLabel=label("",13,INK,true); exportSettings.addView(qualityLabel); qualitySeek=slider(exportSettings,99,quality-1,"quality");
         outputSummary=label("",12,GREEN,true);outputSummary.setTag("outputSummary");outputSummary.setLineSpacing(dp(2),1); exportSettings.addView(outputSummary);
         SeekBar.OnSeekBarChangeListener change=new SeekBar.OnSeekBarChangeListener() { public void onProgressChanged(SeekBar s,int value,boolean fromUser) {if(syncingInputs)return; marginTenths=marginSeek.getProgress();verticalMarginTenths=verticalMarginSeek.getProgress();if(editorMode==0&&(s==marginSeek||s==verticalMarginSeek)){ratioLocked=false;if(equalBorders){if(s==marginSeek)verticalMarginTenths=marginTenths;else marginTenths=verticalMarginTenths;syncingInputs=true;marginSeek.setProgress(marginTenths);verticalMarginSeek.setProgress(verticalMarginTenths);syncingInputs=false;}}cornerTenths=cornerSeek.getProgress(); borderTenths=borderSeek.getProgress(); shadowSizeTenths=shadowSizeSeek.getProgress();shadowAngle=shadowAngleSeek.getProgress(); updateSettings(); } public void onStartTrackingTouch(SeekBar s) {} public void onStopTrackingTouch(SeekBar s) {saveSettings();} };
@@ -477,24 +611,24 @@ public class MainActivity extends Activity {
     private void watch(EditText edit,Runnable changed){edit.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int start,int count,int after){}public void onTextChanged(CharSequence s,int start,int before,int count){if(!syncingInputs)changed.run();}public void afterTextChanged(android.text.Editable text){for(AppTypography.FontSpan span:text.getSpans(0,text.length(),AppTypography.FontSpan.class))text.removeSpan(span);if(text.length()==0)return;android.text.Spanned styled=(android.text.Spanned)typography.format(text.toString(),false);for(AppTypography.FontSpan span:styled.getSpans(0,styled.length(),AppTypography.FontSpan.class))text.setSpan(span,styled.getSpanStart(span),styled.getSpanEnd(span),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);}});}
     private void buildWatermarkPage(){
         pages[2]=panel(null);pages[2].setPadding(0,0,0,0);ScrollView scroll=settingsScroll("watermarkScroll");LinearLayout controls=vertical();controls.setPadding(dp(18),dp(14),dp(18),dp(18));scroll.addView(controls,new ScrollView.LayoutParams(-1,-2));pages[2].addView(scroll,new LinearLayout.LayoutParams(-1,-1));
-        controls.addView(presetControls(0));LinearLayout modes=segmented();String[] labels={"关闭","文字","图片"};for(int i=0;i<3;i++){final int mode=i;Button b=button(labels[i],false);b.setTag("watermark:mode:"+i);watermarkModeButtons.add(b);modes.addView(b,new LinearLayout.LayoutParams(0,dp(32),1));b.setOnClickListener(v->{if(!busy){watermarkMode=mode;saveSettings();updateSettings();}});}controls.addView(modes);space(controls,12);
-        watermarkDetails=vertical();controls.addView(watermarkDetails);watermarkTextInput=input(watermarkText,"watermark:text",80);watermarkTextInput.setContentDescription("文字水印内容");watermarkDetails.addView(watermarkTextInput,new LinearLayout.LayoutParams(-1,dp(46)));watch(watermarkTextInput,()->{watermarkText=watermarkTextInput.getText().toString();saveSettings();requestSizeEstimate();preview.invalidate();});
+        controls.addView(presetControls(0));LinearLayout modes=segmented();String[] labels={"关闭","图片"};for(int i=0;i<labels.length;i++){final int mode=i*2;Button b=button(labels[i],false);b.setTag("watermark:mode:"+mode);watermarkModeButtons.add(b);modes.addView(b,segmentItem());b.setOnClickListener(v->{if(!busy){watermarkMode=mode;saveSettings();updateSettings();}});}controls.addView(modes);space(controls,12);
+        watermarkDetails=vertical();controls.addView(watermarkDetails);
         watermarkImport=button("导入图片",false);watermarkImport.setTag("watermark:image");watermarkImport.setOnClickListener(v->chooseWatermark());watermarkDetails.addView(watermarkImport,new LinearLayout.LayoutParams(-1,dp(44)));
-        space(watermarkDetails,10);watermarkColorRow=row();watermarkColorRow.addView(label("文字颜色",13,INK,true),new LinearLayout.LayoutParams(0,-2,1));LinearLayout colors=segmented();for(int i=0;i<2;i++){final int color=i;Button b=button(i==0?"黑色":"白色",false);b.setTag("watermark:color:"+i);watermarkColorButtons.add(b);colors.addView(b,new LinearLayout.LayoutParams(0,dp(28),1));b.setOnClickListener(v->{if(!busy){watermarkColor=color;saveSettings();updateSettings();}});}watermarkColorRow.addView(colors,new LinearLayout.LayoutParams(dp(138),-2));watermarkDetails.addView(watermarkColorRow);
-        boldRow=row();boldRow.setTag("watermark:boldRow");boldRow.addView(label("文字加粗",13,INK,true),new LinearLayout.LayoutParams(0,-2,1));boldSwitch=new MinimalSwitch(this);boldSwitch.setTag("watermark:bold");boldSwitch.setContentDescription("文字加粗");boldRow.addView(boldSwitch,new LinearLayout.LayoutParams(dp(52),dp(32)));watermarkDetails.addView(boldRow);boldSwitch.setOnCheckedChangeListener((b,checked)->{if(syncingInputs)return;if(busy){syncingInputs=true;boldSwitch.setChecked(watermarkBold);syncingInputs=false;return;}watermarkBold=checked;saveSettings();updateSettings();});
+
+
         space(watermarkDetails,12);watermarkSizeLabel=label("",13,INK,true);watermarkDetails.addView(watermarkSizeLabel);watermarkSizeSeek=slider(watermarkDetails,60,watermarkSize-10,"watermark:size");watermarkOpacityLabel=label("",13,INK,true);watermarkDetails.addView(watermarkOpacityLabel);watermarkOpacitySeek=slider(watermarkDetails,90,watermarkOpacity-10,"watermark:opacity");
         SeekBar.OnSeekBarChangeListener listener=new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar s,int value,boolean user){if(syncingInputs)return;watermarkSize=watermarkSizeSeek.getProgress()+10;watermarkOpacity=watermarkOpacitySeek.getProgress()+10;updateWatermarkControls();requestSizeEstimate();updateStepperButtons();preview.invalidate();}public void onStartTrackingTouch(SeekBar s){}public void onStopTrackingTouch(SeekBar s){saveSettings();}};watermarkSizeSeek.setOnSeekBarChangeListener(listener);watermarkOpacitySeek.setOnSeekBarChangeListener(listener);
-        space(watermarkDetails,6);watermarkDetails.addView(label("位置",13,INK,true));for(int row=0;row<3;row++){space(watermarkDetails,6);LinearLayout positions=segmented();for(int col=0;col<3;col++){final int position=row*3+col;Button b=button(WatermarkRenderer.POSITIONS[position],false);b.setTag("watermark:position:"+position);b.setTextSize(12);watermarkPositionButtons.add(b);positions.addView(b,new LinearLayout.LayoutParams(0,dp(30),1));b.setOnClickListener(v->{if(!busy){watermarkPosition=position;watermarkX=position%3*500;watermarkY=position/3*500;syncingInputs=true;watermarkXSeek.setProgress(watermarkX);watermarkYSeek.setProgress(watermarkY);syncingInputs=false;saveSettings();updateSettings();}});}watermarkDetails.addView(positions);}
+        space(watermarkDetails,6);watermarkDetails.addView(label("位置",13,INK,true));for(int row=0;row<3;row++){space(watermarkDetails,6);LinearLayout positions=segmented();for(int col=0;col<3;col++){final int position=row*3+col;Button b=button(WatermarkRenderer.POSITIONS[position],false);b.setTag("watermark:position:"+position);b.setTextSize(12);watermarkPositionButtons.add(b);positions.addView(b,segmentItem());b.setOnClickListener(v->{if(!busy){watermarkPosition=position;watermarkX=position%3*500;watermarkY=position/3*500;syncingInputs=true;watermarkXSeek.setProgress(watermarkX);watermarkYSeek.setProgress(watermarkY);syncingInputs=false;saveSettings();updateSettings();}});}watermarkDetails.addView(positions);}
         space(watermarkDetails,12);watermarkMarginLabel=label("",13,INK,true);watermarkDetails.addView(watermarkMarginLabel);watermarkMarginSeek=slider(watermarkDetails,1000,watermarkMarginTenths,"watermark:margin");watermarkMarginSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar seek,int value,boolean user){if(syncingInputs)return;watermarkMarginTenths=value;updateWatermarkControls();requestSizeEstimate();updateStepperButtons();preview.invalidate();}public void onStartTrackingTouch(SeekBar seek){}public void onStopTrackingTouch(SeekBar seek){saveSettings();}});
         space(watermarkDetails,10);watermarkXLabel=label("",13,INK,true);watermarkDetails.addView(watermarkXLabel);watermarkXSeek=slider(watermarkDetails,1000,watermarkX,"watermark:x");watermarkYLabel=label("",13,INK,true);watermarkDetails.addView(watermarkYLabel);watermarkYSeek=slider(watermarkDetails,1000,watermarkY,"watermark:y");SeekBar.OnSeekBarChangeListener xy=new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar seek,int value,boolean user){if(syncingInputs)return;watermarkX=watermarkXSeek.getProgress();watermarkY=watermarkYSeek.getProgress();updateWatermarkControls();requestSizeEstimate();preview.invalidate();}public void onStartTrackingTouch(SeekBar seek){}public void onStopTrackingTouch(SeekBar seek){saveSettings();}};watermarkXSeek.setOnSeekBarChangeListener(xy);watermarkYSeek.setOnSeekBarChangeListener(xy);
     }
     private void buildColorPage(){
         colorOptions=panel(null);colorOptions.setTag("colorOptions");colorOptions.setPadding(0,0,0,0);ScrollView scroll=settingsScroll("colorScroll");LinearLayout controls=vertical();controls.setPadding(dp(18),dp(14),dp(18),dp(16));scroll.addView(controls,new ScrollView.LayoutParams(-1,-2));colorOptions.addView(scroll,new LinearLayout.LayoutParams(-1,-1));controls.addView(label("标题",13,INK,true));space(controls,8);colorTitleInput=input(colorTitle,"color:title",60);colorTitleInput.setContentDescription("色卡边框标题");controls.addView(colorTitleInput,new LinearLayout.LayoutParams(-1,dp(44)));watch(colorTitleInput,()->{colorTitle=colorTitleInput.getText().toString();saveSettings();requestSizeEstimate();preview.invalidate();});
         space(controls,14);LinearLayout camera=row();camera.addView(label("相机参数",13,INK,true),new LinearLayout.LayoutParams(0,-2,1));colorCameraSwitch=new MinimalSwitch(this);colorCameraSwitch.setTag("color:camera");colorCameraSwitch.setContentDescription("显示相机品牌和参数");colorCameraSwitch.setChecked(colorCamera);camera.addView(colorCameraSwitch,new LinearLayout.LayoutParams(dp(52),dp(32)));controls.addView(camera);colorCameraSwitch.setOnCheckedChangeListener((b,checked)->{if(syncingInputs||checked==colorCamera)return;if(busy){colorCameraSwitch.setChecked(colorCamera);return;}colorCamera=checked;saveSettings();updateSettings();});
-        LinearLayout time=row();time.addView(label("拍摄时间",13,INK,true),new LinearLayout.LayoutParams(0,-2,1));colorDateSwitch=new MinimalSwitch(this);colorDateSwitch.setTag("color:date");colorDateSwitch.setContentDescription("显示原图拍摄时间");colorDateSwitch.setChecked(colorDate);time.addView(colorDateSwitch,new LinearLayout.LayoutParams(dp(52),dp(32)));controls.addView(time);colorDateSwitch.setOnCheckedChangeListener((b,checked)->{if(syncingInputs||checked==colorDate)return;if(busy){colorDateSwitch.setChecked(colorDate);return;}colorDate=checked;saveSettings();updateSettings();});space(controls,8);cameraInfo=label("—",12,MUTED,false);cameraInfo.setTag("color:metadata");cameraInfo.setLineSpacing(dp(4),1);controls.addView(cameraInfo);buildCameraInputs(controls);
+        LinearLayout time=row();time.addView(label("拍摄时间",13,INK,true),new LinearLayout.LayoutParams(0,-2,1));colorDateSwitch=new MinimalSwitch(this);colorDateSwitch.setTag("color:date");colorDateSwitch.setContentDescription("显示原图拍摄时间");colorDateSwitch.setChecked(colorDate);time.addView(colorDateSwitch,new LinearLayout.LayoutParams(dp(52),dp(32)));controls.addView(time);colorDateSwitch.setOnCheckedChangeListener((b,checked)->{if(syncingInputs||checked==colorDate)return;if(busy){colorDateSwitch.setChecked(colorDate);return;}colorDate=checked;saveSettings();updateSettings();});colorDetails=vertical();controls.addView(colorDetails);space(colorDetails,8);cameraInfo=label("—",12,MUTED,false);cameraInfo.setTag("color:metadata");cameraInfo.setLineSpacing(dp(4),1);colorDetails.addView(cameraInfo);buildCameraInputs(colorDetails);
     }
     private void buildCameraInputs(LinearLayout controls){
-        space(controls,10);LinearLayout modes=segmented();for(int i=0;i<2;i++){final boolean custom=i==1;Button choice=button(custom?"自定义":"读取 EXIF",false);choice.setTag("camera:mode:"+i);cameraModes.add(choice);modes.addView(choice,new LinearLayout.LayoutParams(0,dp(32),1));choice.setOnClickListener(v->{if(busy)return;cameraCustom=custom;saveSettings();updateSettings();});}controls.addView(modes);
+        space(controls,10);LinearLayout modes=segmented();for(int i=0;i<2;i++){final boolean custom=i==1;Button choice=button(custom?"自定义":"读取 EXIF",false);choice.setTag("camera:mode:"+i);cameraModes.add(choice);modes.addView(choice,segmentItem());choice.setOnClickListener(v->{if(busy)return;cameraCustom=custom;saveSettings();updateSettings();});}controls.addView(modes);
         cameraCustomFields=vertical();cameraCustomFields.setTag("camera:fields");controls.addView(cameraCustomFields);String[] names={"品牌","型号","焦距","光圈","快门","ISO"};for(int i=0;i<6;i++){final int at=i;space(cameraCustomFields,8);LinearLayout line=row();TextView title=label(names[i],12,INK,true);line.addView(title,new LinearLayout.LayoutParams(dp(48),-2));EditText edit=input(customCamera[i],"camera:custom:"+i,48);edit.setContentDescription("自定义相机"+names[i]);cameraInputs[i]=edit;line.addView(edit,new LinearLayout.LayoutParams(0,dp(42),1));cameraCustomFields.addView(line);watch(edit,()->{customCamera[at]=edit.getText().toString();saveSettings();requestSizeEstimate();updateCameraInfo();preview.invalidate();});}
         space(cameraCustomFields,8);LinearLayout filmRow=row();filmRow.addView(label("胶卷",12,INK,true),new LinearLayout.LayoutParams(dp(48),-2));filmChoice=button("选择胶卷",false);filmChoice.setTag("color:film");filmChoice.setOnClickListener(v->chooseFilm());filmRow.addView(filmChoice,new LinearLayout.LayoutParams(0,dp(42),1));cameraCustomFields.addView(filmRow);
     }
@@ -503,27 +637,27 @@ public class MainActivity extends Activity {
         for(int i=0;i<stocks.length;i+=2){LinearLayout choices=row();for(int j=i;j<Math.min(i+2,stocks.length);j++){final String value=stocks[j];Button choice=button(value,false);choice.setTag("film:choice:"+j);choice.setTextSize(12);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(34),1);if(j>i)lp.leftMargin=dp(8);choices.addView(choice,lp);choice.setOnClickListener(v->name.setText(typography.format(value,false)));}card.addView(choices);space(card,6);}space(card,16);LinearLayout actions=row();Button cancel=button("取消",false),save=button("确定",true);cancel.setTag("film:cancel");save.setTag("film:save");actions.addView(cancel,new LinearLayout.LayoutParams(0,dp(44),1));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(44),1);lp.leftMargin=dp(8);actions.addView(save,lp);card.addView(actions);Dialog dialog=styledDialog(card);cancel.setOnClickListener(v->dialog.dismiss());save.setOnClickListener(v->{filmName=name.getText().toString().replaceAll("\\s+"," ").trim();dialog.dismiss();saveSettings();updateSettings();});
     }
     private CameraMetadata resolvedMetadata(CameraMetadata original){return resolveMetadata(original,cameraCustom,customCamera);}
-    private static CameraMetadata resolveMetadata(CameraMetadata original,boolean custom,String[] values){return custom?new CameraMetadata(values[0],values[1],values[2],values[3],values[4],values[5],original.date):original;}
-    private WatermarkRenderer.Spec watermarkSpec(){return new WatermarkRenderer.Spec(watermarkMode,watermarkText,watermarkPosition,watermarkSize,watermarkOpacity,watermarkColor==1?Color.WHITE:Color.BLACK,watermarkMarginTenths/10.0,watermarkBold);}
+    private static CameraMetadata resolveMetadata(CameraMetadata original,boolean custom,String[] values){return custom?CameraMetadata.custom(values,original.date):original;}
+    private WatermarkRenderer.Spec watermarkSpec(){return new WatermarkRenderer.Spec(watermarkMode,"",watermarkPosition,watermarkSize,watermarkOpacity,Color.BLACK,watermarkMarginTenths/10.0);}
     private ColorWatermarkRenderer.Spec colorSpec(){return new ColorWatermarkRenderer.Spec(colorTitle,colorCamera,colorDate,cameraCustom?filmName:"");}
     private Bitmap snapshotWatermark(){return watermarkMode==2&&watermarkImage!=null?watermarkImage.copy(Bitmap.Config.ARGB_8888,false):null;}
     private void updateWatermarkControls(){
         for(Button save:presetSaveButtons)save.setEnabled(!busy&&!presetSaving&&!watermarkLoading);for(LinearLayout strip:presetStrips)if(strip!=null)for(int i=0;i<strip.getChildCount();i++)strip.getChildAt(i).setEnabled(!busy&&!presetSaving&&!watermarkLoading);
-        for(int i=0;i<watermarkModeButtons.size();i++){styleChoice(watermarkModeButtons.get(i),i==watermarkMode,true);watermarkModeButtons.get(i).setEnabled(!busy&&!watermarkLoading);}watermarkDetails.setVisibility(watermarkMode==0?View.GONE:View.VISIBLE);watermarkTextInput.setVisibility(watermarkMode==1?View.VISIBLE:View.GONE);watermarkColorRow.setVisibility(watermarkMode==1?View.VISIBLE:View.GONE);watermarkImport.setVisibility(watermarkMode==2?View.VISIBLE:View.GONE);watermarkImport.setText(watermarkLoading?"正在读取…":watermarkImage==null?"导入图片":"更换图片");watermarkImport.setEnabled(!busy&&!watermarkLoading);watermarkTextInput.setEnabled(!busy);watermarkSizeSeek.setEnabled(!busy);watermarkOpacitySeek.setEnabled(!busy);watermarkMarginSeek.setEnabled(!busy);watermarkMarginLabel.setVisibility(editorMode==1?View.VISIBLE:View.GONE);((View)watermarkMarginSeek.getParent()).setVisibility(editorMode==1?View.VISIBLE:View.GONE);watermarkXLabel.setVisibility(editorMode==0?View.VISIBLE:View.GONE);watermarkYLabel.setVisibility(editorMode==0?View.VISIBLE:View.GONE);((View)watermarkXSeek.getParent()).setVisibility(editorMode==0?View.VISIBLE:View.GONE);((View)watermarkYSeek.getParent()).setVisibility(editorMode==0?View.VISIBLE:View.GONE);watermarkXLabel.setText("距左边  "+percent(watermarkX));watermarkYLabel.setText("距上边  "+percent(watermarkY));watermarkXSeek.setEnabled(!busy);watermarkYSeek.setEnabled(!busy);watermarkMarginLabel.setText("距边框  "+percent(watermarkMarginTenths));watermarkSizeLabel.setText("大小  "+watermarkSize+"");watermarkOpacityLabel.setText("不透明度  "+watermarkOpacity+"");for(int i=0;i<watermarkPositionButtons.size();i++){watermarkPositionButtons.get(i).setVisibility(editorMode==1&&i<6?View.GONE:View.VISIBLE);((View)watermarkPositionButtons.get(i).getParent()).setVisibility(editorMode==1&&i<6?View.GONE:View.VISIBLE);styleChoice(watermarkPositionButtons.get(i),editorMode==1?i==watermarkPosition:(watermarkX==i%3*500&&watermarkY==i/3*500),true);watermarkPositionButtons.get(i).setEnabled(!busy);}for(int i=0;i<watermarkColorButtons.size();i++){styleChoice(watermarkColorButtons.get(i),i==watermarkColor,true);watermarkColorButtons.get(i).setEnabled(!busy);}syncingInputs=true;boldSwitch.setChecked(watermarkBold);syncingInputs=false;boldSwitch.setEnabled(!busy);boldRow.setVisibility(watermarkMode==1?View.VISIBLE:View.GONE);cameraCustomFields.setVisibility(cameraCustom&&colorCamera?View.VISIBLE:View.GONE);for(int i=0;i<cameraModes.size();i++){styleChoice(cameraModes.get(i),(i==1)==cameraCustom,true);cameraModes.get(i).setEnabled(!busy&&colorCamera);}for(EditText edit:cameraInputs)edit.setEnabled(!busy&&colorCamera);filmChoice.setText(filmName.isEmpty()?"选择胶卷":filmName);filmChoice.setEnabled(!busy&&colorCamera);colorTitleInput.setEnabled(!busy);colorCameraSwitch.setEnabled(!busy);colorDateSwitch.setEnabled(!busy);colorCameraSwitch.setChecked(colorCamera);colorDateSwitch.setChecked(colorDate);updateCameraInfo();updateStepperButtons();
+        for(int i=0;i<watermarkModeButtons.size();i++){styleChoice(watermarkModeButtons.get(i),i*2==watermarkMode,true);watermarkModeButtons.get(i).setEnabled(!busy&&!watermarkLoading);}watermarkDetails.setVisibility(watermarkMode==0?View.GONE:View.VISIBLE);watermarkImport.setVisibility(watermarkMode==2?View.VISIBLE:View.GONE);watermarkImport.setText(watermarkLoading?"正在读取…":watermarkImage==null?"导入图片":"更换图片");watermarkImport.setEnabled(!busy&&!watermarkLoading);watermarkSizeSeek.setEnabled(!busy);watermarkOpacitySeek.setEnabled(!busy);watermarkMarginSeek.setEnabled(!busy);watermarkMarginLabel.setVisibility(editorMode==1?View.VISIBLE:View.GONE);((View)watermarkMarginSeek.getParent()).setVisibility(editorMode==1?View.VISIBLE:View.GONE);watermarkXLabel.setVisibility(editorMode==0?View.VISIBLE:View.GONE);watermarkYLabel.setVisibility(editorMode==0?View.VISIBLE:View.GONE);((View)watermarkXSeek.getParent()).setVisibility(editorMode==0?View.VISIBLE:View.GONE);((View)watermarkYSeek.getParent()).setVisibility(editorMode==0?View.VISIBLE:View.GONE);watermarkXLabel.setText("距左边  "+percent(watermarkX));watermarkYLabel.setText("距上边  "+percent(watermarkY));watermarkXSeek.setEnabled(!busy);watermarkYSeek.setEnabled(!busy);watermarkMarginLabel.setText("距边框  "+percent(watermarkMarginTenths));watermarkSizeLabel.setText("大小  "+watermarkSize+"");watermarkOpacityLabel.setText("不透明度  "+watermarkOpacity+"");for(int i=0;i<watermarkPositionButtons.size();i++){watermarkPositionButtons.get(i).setVisibility(editorMode==1&&i<6?View.GONE:View.VISIBLE);((View)watermarkPositionButtons.get(i).getParent()).setVisibility(editorMode==1&&i<6?View.GONE:View.VISIBLE);styleChoice(watermarkPositionButtons.get(i),editorMode==1?i==watermarkPosition:(watermarkX==i%3*500&&watermarkY==i/3*500),true);watermarkPositionButtons.get(i).setEnabled(!busy);}colorDetails.setVisibility(colorCamera?View.VISIBLE:View.GONE);cameraCustomFields.setVisibility(cameraCustom&&colorCamera?View.VISIBLE:View.GONE);for(int i=0;i<cameraModes.size();i++){styleChoice(cameraModes.get(i),(i==1)==cameraCustom,true);cameraModes.get(i).setEnabled(!busy&&colorCamera);}for(EditText edit:cameraInputs)edit.setEnabled(!busy&&colorCamera);filmChoice.setText(filmName.isEmpty()?"选择胶卷":filmName);filmChoice.setEnabled(!busy&&colorCamera);colorTitleInput.setEnabled(!busy);colorCameraSwitch.setEnabled(!busy);colorDateSwitch.setEnabled(!busy);colorCameraSwitch.setChecked(colorCamera);colorDateSwitch.setChecked(colorDate);updateCameraInfo();updateStepperButtons();
     }
     private void updateCameraInfo(){if(cameraInfo==null)return;CameraMetadata metadata=resolvedMetadata(previewMetadata);String info=metadata.summary();if(!previewMetadata.date.isEmpty())info+=(info.isEmpty()?"":"\n")+previewMetadata.date;cameraInfo.setText(photos.isEmpty()?"—":info.isEmpty()?"未读取到相机参数":info);}
     private void chooseWatermark(){if(busy||watermarkLoading)return;Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE);intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);try{startActivityForResult(intent,104);}catch(ActivityNotFoundException e){toast("未找到系统图片选择器");}}
     private void importWatermark(Uri uri){
-        if(uri==null||busy||watermarkLoading)return;watermarkLoading=true;final java.io.File file=newStampFile();updateSelection();updateWatermarkControls();worker.execute(()->{Bitmap image=null;String error=null;try{image=FrameRenderer.decode(getContentResolver(),uri,1024);PresetStore.writeBitmap(file,image);}catch(Exception|OutOfMemoryError e){if(image!=null)image.recycle();image=null;error="无法导入此图片水印，请重新选择";}final Bitmap imported=image;final String message=error;runOnUiThread(()->{if(destroyed){if(imported!=null)imported.recycle();return;}watermarkLoading=false;if(imported!=null){if(watermarkImage!=null)watermarkImage.recycle();watermarkImage=imported;activeStampPath=file.getAbsolutePath();watermarkRevision++;watermarkMode=2;saveSettings();}else toast(message);updateSelection();updateSettings();});});
+        if(uri==null||busy||watermarkLoading)return;watermarkLoading=true;final java.io.File file=newStampFile();updateSelection();updateWatermarkControls();worker.execute(()->{Bitmap image=null;String error=null;try{image=FrameRenderer.decode(getContentResolver(),uri,2048);PresetStore.writeBitmap(file,image);}catch(Exception|OutOfMemoryError e){if(image!=null)image.recycle();image=null;error="无法导入此图片水印，请重新选择";}final Bitmap imported=image;final String message=error;runOnUiThread(()->{if(destroyed){if(imported!=null)imported.recycle();return;}watermarkLoading=false;if(imported!=null){if(watermarkImage!=null)watermarkImage.recycle();watermarkImage=imported;activeStampPath=file.getAbsolutePath();watermarkRevision++;watermarkMode=2;saveSettings();}else toast(message);updateSelection();updateSettings();});});
     }
 
     private LinearLayout presetControls(int kind){LinearLayout group=vertical();LinearLayout top=row();top.addView(label("预设",13,INK,true),new LinearLayout.LayoutParams(0,-2,1));Button save=button("保存预设",false);save.setTextSize(12);save.setTag("preset:save:"+kind);save.setOnClickListener(v->namePreset(kind));presetSaveButtons.add(save);top.addView(save,new LinearLayout.LayoutParams(dp(92),dp(30)));group.addView(top);HorizontalScrollView scroll=new HorizontalScrollView(this);scroll.setTag("preset:scroll:"+kind);scroll.setHorizontalScrollBarEnabled(false);LinearLayout strip=row();presetStrips[kind==0?0:1]=strip;scroll.addView(strip,new HorizontalScrollView.LayoutParams(-2,-1));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(36));lp.topMargin=dp(8);group.addView(scroll,lp);space(group,12);return group;}
     private void refreshPresets(){
         for(int slot=0;slot<2;slot++){final int kind=slot==0?0:2;LinearLayout strip=presetStrips[slot];if(strip==null)continue;strip.removeAllViews();java.util.List<org.json.JSONObject> saved=presets.list(kind);((View)strip.getParent()).setVisibility(saved.isEmpty()?View.GONE:View.VISIBLE);for(org.json.JSONObject preset:saved){Button choice=button(preset.optString("name"),false);choice.setTag("preset:item:"+preset.optString("id"));choice.setTextSize(12);choice.setContentDescription("使用预设 "+preset.optString("name")+"，长按删除");choice.setEnabled(!busy&&!presetSaving&&!watermarkLoading);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,dp(34));lp.rightMargin=dp(6);strip.addView(choice,lp);choice.setOnClickListener(v->applyPreset(preset));choice.setOnLongClickListener(v->{if(busy||presetSaving||watermarkLoading)return true;showConfirm("删除预设？",preset.optString("name"),"删除",()->{try{presets.remove(preset);refreshPresets();}catch(Exception e){toast("无法删除预设");}},"保留");return true;});}}
     }
-    private org.json.JSONObject presetSettings(int kind) throws org.json.JSONException {org.json.JSONObject item=new org.json.JSONObject();if(kind==2)return item.put("title",colorTitle).put("camera",colorCamera).put("date",colorDate);return item.put("mode",watermarkMode).put("text",watermarkText).put("position",watermarkPosition).put("x",watermarkX).put("y",watermarkY).put("gapRatioTenths",watermarkMarginTenths).put("size",watermarkSize).put("opacity",watermarkOpacity).put("color",watermarkColor).put("bold",watermarkBold);}
+    private org.json.JSONObject presetSettings(int kind) throws org.json.JSONException {org.json.JSONObject item=new org.json.JSONObject();if(kind==2)return item.put("title",colorTitle).put("camera",colorCamera).put("date",colorDate);return item.put("mode",watermarkMode).put("position",watermarkPosition).put("x",watermarkX).put("y",watermarkY).put("gapRatioTenths",watermarkMarginTenths).put("size",watermarkSize).put("opacity",watermarkOpacity);}
     private void namePreset(int kind){
-        if(busy||presetSaving||watermarkLoading)return;if(kind==0&&watermarkMode==2&&watermarkImage==null){toast("请先导入图片水印");return;}LinearLayout card=vertical();card.addView(label("保存水印预设",22,INK,true));space(card,16);EditText name=input("预设 "+(presets.list(kind).size()+1),"preset:name",24);name.setContentDescription("预设名称");watch(name,()->{});card.addView(name,new LinearLayout.LayoutParams(-1,dp(46)));space(card,20);LinearLayout row=row();Button cancel=button("取消",false),save=button("保存",true);save.setTag("preset:confirm");row.addView(cancel,new LinearLayout.LayoutParams(0,dp(46),1));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(46),1);lp.leftMargin=dp(10);row.addView(save,lp);card.addView(row);Dialog dialog=styledDialog(card);cancel.setOnClickListener(v->dialog.dismiss());save.setOnClickListener(v->{String title=name.getText().toString().trim();if(title.isEmpty()){name.setHint("请输入名称");name.requestFocus();return;}dialog.dismiss();savePreset(kind,title);});
+        if(busy||presetSaving||watermarkLoading)return;if(kind==0&&(watermarkMode!=2||watermarkImage==null)){toast("请先导入图片水印");return;}LinearLayout card=vertical();card.addView(label("保存水印预设",22,INK,true));space(card,16);EditText name=input("预设 "+(presets.list(kind).size()+1),"preset:name",24);name.setContentDescription("预设名称");watch(name,()->{});card.addView(name,new LinearLayout.LayoutParams(-1,dp(46)));space(card,20);LinearLayout row=row();Button cancel=button("取消",false),save=button("保存",true);save.setTag("preset:confirm");row.addView(cancel,new LinearLayout.LayoutParams(0,dp(46),1));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(46),1);lp.leftMargin=dp(10);row.addView(save,lp);card.addView(row);Dialog dialog=styledDialog(card);cancel.setOnClickListener(v->dialog.dismiss());save.setOnClickListener(v->{String title=name.getText().toString().trim();if(title.isEmpty()){name.setHint("请输入名称");name.requestFocus();return;}dialog.dismiss();savePreset(kind,title);});
     }
     private void savePreset(int kind,String name){
         if(busy||presetSaving||watermarkLoading)return;final org.json.JSONObject settings;final Bitmap image;try{settings=presetSettings(kind);image=kind==0?snapshotWatermark():null;}catch(Exception|OutOfMemoryError e){toast("无法保存预设");return;}presetSaving=true;updateWatermarkControls();refreshPresets();worker.execute(()->{String error=null;try{presets.save(kind,name,settings,image);}catch(Exception|OutOfMemoryError e){error="无法保存预设";}finally{if(image!=null)image.recycle();}final String failure=error;runOnUiThread(()->{if(destroyed)return;presetSaving=false;updateWatermarkControls();refreshPresets();if(failure!=null)toast(failure);});});
@@ -532,22 +666,22 @@ public class MainActivity extends Activity {
         if(busy||presetSaving||watermarkLoading)return;if(item.optInt("kind")==0&&item.optInt("mode")==2){watermarkLoading=true;final java.io.File file=newStampFile();updateSelection();refreshPresets();worker.execute(()->{Bitmap bitmap=null;String error=null;try{bitmap=presets.image(item);PresetStore.writeBitmap(file,bitmap);}catch(Exception|OutOfMemoryError e){if(bitmap!=null)bitmap.recycle();bitmap=null;error="无法读取预设图片";}final Bitmap loaded=bitmap;final String message=error;runOnUiThread(()->{if(destroyed){if(loaded!=null)loaded.recycle();return;}watermarkLoading=false;if(loaded!=null){if(watermarkImage!=null)watermarkImage.recycle();watermarkImage=loaded;activeStampPath=file.getAbsolutePath();watermarkRevision++;applyPresetValues(item);}else toast(message);updateSelection();refreshPresets();});});}else applyPresetValues(item);
     }
     private void applyPresetValues(org.json.JSONObject item){
-        syncingInputs=true;try{if(item.optInt("kind")==2){colorTitle=item.optString("title","");colorCamera=item.optBoolean("camera",true);colorDate=item.optBoolean("date",true);colorTitleInput.setText(typography.format(colorTitle,false));}else{watermarkMode=Math.max(0,Math.min(2,item.optInt("mode")));watermarkText=item.optString("text","");watermarkBold=item.optBoolean("bold",false);watermarkPosition=Math.max(0,Math.min(8,item.optInt("position",8)));if(editorMode==1)watermarkPosition=6+watermarkPosition%3;watermarkX=Math.max(0,Math.min(1000,item.optInt("x",watermarkPosition%3*500)));watermarkY=Math.max(0,Math.min(1000,item.optInt("y",watermarkPosition/3*500)));watermarkMarginTenths=Math.max(0,Math.min(1000,item.optInt("gapRatioTenths",500)));watermarkSize=Math.max(10,Math.min(70,item.optInt("size",28)));watermarkOpacity=Math.max(10,Math.min(100,item.optInt("opacity",80)));watermarkColor=item.optInt("color")==1?1:0;watermarkTextInput.setText(typography.format(watermarkText,false));watermarkSizeSeek.setProgress(watermarkSize-10);watermarkOpacitySeek.setProgress(watermarkOpacity-10);watermarkMarginSeek.setProgress(watermarkMarginTenths);watermarkXSeek.setProgress(watermarkX);watermarkYSeek.setProgress(watermarkY);}}finally{syncingInputs=false;}saveSettings();updateSettings();
+        syncingInputs=true;try{if(item.optInt("kind")==2){colorTitle=item.optString("title","");colorCamera=item.optBoolean("camera",true);colorDate=item.optBoolean("date",true);colorTitleInput.setText(typography.format(colorTitle,false));}else{watermarkMode=item.optInt("mode")==2?2:0;watermarkPosition=Math.max(0,Math.min(8,item.optInt("position",8)));if(editorMode==1)watermarkPosition=6+watermarkPosition%3;watermarkX=Math.max(0,Math.min(1000,item.optInt("x",watermarkPosition%3*500)));watermarkY=Math.max(0,Math.min(1000,item.optInt("y",watermarkPosition/3*500)));watermarkMarginTenths=Math.max(0,Math.min(1000,item.optInt("gapRatioTenths",500)));watermarkSize=Math.max(10,Math.min(70,item.optInt("size",28)));watermarkOpacity=Math.max(10,Math.min(100,item.optInt("opacity",80)));watermarkSizeSeek.setProgress(watermarkSize-10);watermarkOpacitySeek.setProgress(watermarkOpacity-10);watermarkMarginSeek.setProgress(watermarkMarginTenths);watermarkXSeek.setProgress(watermarkX);watermarkYSeek.setProgress(watermarkY);}}finally{syncingInputs=false;}saveSettings();updateSettings();
     }
 
     private void updateFilmChoices(){for(int i=0;i<filmButtons.size();i++){Button choice=filmButtons.get(i);choice.setSelected(i==filmStock);choice.setTextColor(i==filmStock?Color.WHITE:MUTED);choice.setBackground(surface(i==filmStock?GREEN:GROUP,PILL_RADIUS,0));choice.setEnabled(!busy);}}
-    private void syncModeControls(){syncingInputs=true;try{qualitySeek.setProgress(quality-1);frostSeek.setProgress(frostBlur);colorTitleInput.setText(typography.format(colorTitle,false));for(int i=0;i<6;i++)cameraInputs[i].setText(typography.format(customCamera[i],false));marginSeek.setMax(editorMode==1?250:Math.max(500,marginTenths));verticalMarginSeek.setMax(Math.max(500,verticalMarginTenths));marginSeek.setProgress(marginTenths);verticalMarginSeek.setProgress(verticalMarginTenths);cornerSeek.setProgress(cornerTenths);borderSeek.setProgress(borderTenths);shadowSizeSeek.setProgress(shadowSizeTenths);shadowAngleSeek.setProgress(shadowAngle);watermarkTextInput.setText(typography.format(watermarkText,false));watermarkSizeSeek.setProgress(watermarkSize-10);watermarkOpacitySeek.setProgress(watermarkOpacity-10);watermarkMarginSeek.setProgress(watermarkMarginTenths);watermarkXSeek.setProgress(watermarkX);watermarkYSeek.setProgress(watermarkY);}finally{syncingInputs=false;}}
+    private void syncModeControls(){syncingInputs=true;try{qualitySeek.setProgress(quality-1);frostSeek.setProgress(frostBlur);colorTitleInput.setText(typography.format(colorTitle,false));for(int i=0;i<6;i++)cameraInputs[i].setText(typography.format(customCamera[i],false));marginSeek.setMax(editorMode==1?250:Math.max(500,marginTenths));verticalMarginSeek.setMax(Math.max(500,verticalMarginTenths));marginSeek.setProgress(marginTenths);verticalMarginSeek.setProgress(verticalMarginTenths);cornerSeek.setProgress(cornerTenths);borderSeek.setProgress(borderTenths);shadowSizeSeek.setProgress(shadowSizeTenths);shadowAngleSeek.setProgress(shadowAngle);watermarkSizeSeek.setProgress(watermarkSize-10);watermarkOpacitySeek.setProgress(watermarkOpacity-10);watermarkMarginSeek.setProgress(watermarkMarginTenths);watermarkXSeek.setProgress(watermarkX);watermarkYSeek.setProgress(watermarkY);}finally{syncingInputs=false;}}
     private double renderVertical(int mode,double horizontal,double vertical,int width,int height,WatermarkRenderer.Spec spec){return mode==1?WatermarkRenderer.reserveVertical(horizontal,width,height,spec):vertical;}
     private int effectiveBackground(){return editorMode==1?0:backgroundMode;}
     private void drawWatermark(Canvas canvas,FrameGeometry geometry,int mode,WatermarkRenderer.Spec spec,Bitmap stamp,int x,int y){if(mode==1)WatermarkRenderer.drawOutside(canvas,geometry,spec,stamp,typography);else WatermarkRenderer.drawFree(canvas,geometry.canvasWidth,geometry.canvasHeight,spec,stamp,typography,x/10.0,y/10.0);}
 
-    private void applyEditorMode(){updateNav();if(editorMode==CAMERA_MODE&&!homeVisible&&!bodyFailed)loadBodies();boolean square=editorMode==1,color=editorMode==2;editor.setFilmMode(false);pageHost.setVisibility(panelExpanded?View.VISIBLE:View.GONE);editor.setCollapsed(!panelExpanded);filmOptions.setVisibility(View.GONE);navButtons.get(1).setVisibility(square||color?View.GONE:View.VISIBLE);navButtons.get(2).setVisibility(color||editorMode==CAMERA_MODE?View.GONE:View.VISIBLE);editor.findViewWithTag("equalRow").setVisibility(editorMode==0?View.VISIBLE:View.GONE);syncingInputs=true;equalSwitch.setChecked(equalBorders);syncingInputs=false;equalSwitch.setEnabled(!busy);editorTitle.setText(editorMode==CAMERA_MODE?"相机边框":color?"色卡边框":square?"胶片边框":"FilmFrame");editorTitle.setTextSize(editorMode==0?22:18);marginLabel.setText((square?"最小留白  ":"横向边框粗细  ")+percent(marginTenths));verticalMarginLabel.setVisibility(square?View.GONE:View.VISIBLE);((View)verticalMarginSeek.getParent()).setVisibility(square?View.GONE:View.VISIBLE);editor.findViewWithTag("borderRow").setVisibility(square?View.VISIBLE:View.GONE);borderDetails.setVisibility(square&&borderEnabled?View.VISIBLE:View.GONE);shadowDetails.setVisibility(shadowEnabled?View.VISIBLE:View.GONE);for(int i=0;i<navButtons.size();i++)navButtons.get(i).setActive(panelExpanded&&i==currentPage);editor.requestLayout();}
+    private void applyEditorMode(){updateNav();if(syncButton!=null)syncButton.setContentDescription(editorMode==CAMERA_MODE?"同步机身大小、位置、背景和参数样式":editorMode==2?"同步标题及相机参数和拍摄时间的显示开关":"将当前照片的编辑设置同步到所有照片");if(editorMode==CAMERA_MODE&&!homeVisible&&!bodyFailed)loadBodies();boolean square=editorMode==1,color=editorMode==2;editor.setFilmMode(false);pageHost.setVisibility(panelExpanded?View.VISIBLE:View.GONE);editor.setCollapsed(!panelExpanded);filmOptions.setVisibility(View.GONE);navButtons.get(1).setVisibility(square||color?View.GONE:View.VISIBLE);navButtons.get(2).setVisibility(color?View.GONE:View.VISIBLE);editor.findViewWithTag("filmRatioPanel").setVisibility(square?View.VISIBLE:View.GONE);editor.findViewWithTag("equalRow").setVisibility(editorMode==0?View.VISIBLE:View.GONE);syncingInputs=true;equalSwitch.setChecked(equalBorders);syncingInputs=false;equalSwitch.setEnabled(!busy);editorTitle.setText(editorMode==CAMERA_MODE?"相机边框":color?"色卡边框":square?"胶片边框":"简约边框");editorTitle.setTextSize(18);marginLabel.setText((square?"最小留白  ":"横向边框粗细  ")+percent(marginTenths));verticalMarginLabel.setVisibility(square?View.GONE:View.VISIBLE);((View)verticalMarginSeek.getParent()).setVisibility(square?View.GONE:View.VISIBLE);editor.findViewWithTag("borderRow").setVisibility(square?View.VISIBLE:View.GONE);borderDetails.setVisibility(square&&borderEnabled?View.VISIBLE:View.GONE);shadowDetails.setVisibility(shadowEnabled?View.VISIBLE:View.GONE);for(int i=0;i<navButtons.size();i++)navButtons.get(i).setActive(panelExpanded&&i==currentPage);editor.requestLayout();}
     private void showHome(){if(busy||watermarkLoading)return;
         if(editorMode==CAMERA_MODE){closeModelMenu();bodyPreview=null;cancelSizeEstimate();worker.execute(bodyExport::release);}
         homeVisible=true;editor.setVisibility(View.GONE);if(home.getParent()==null)stage.addView(home,new FrameLayout.LayoutParams(-1,-1));home.setVisibility(View.VISIBLE);home.requestApplyInsets();saveSettings();}
     private void enterEditor(int mode){if(busy||watermarkLoading)return;storeCurrentState();int nextMode=Math.max(0,Math.min(CAMERA_MODE,mode));
         if((nextMode==CAMERA_MODE)!=(editorMode==CAMERA_MODE))previewCache.evictAll();
-        editorMode=nextMode;bodyFailed=false;String prefix=editorMode+"|";for(String key:new ArrayList<>(photoEdits.keySet()))if(key.startsWith(prefix))photoEdits.remove(key);editingKey="";applyEditState(defaultsFor(editorMode));syncModeControls();currentPage=0;panelExpanded=false;homeVisible=false;preview.clearPhotoSlide();if(home.getParent()!=null)stage.removeView(home);editor.setVisibility(View.VISIBLE);applyEditorMode();loadPreview();updateSelection();updateSettings();editor.requestApplyInsets();}
+        editorMode=nextMode;editor.findViewWithTag("frameScroll").scrollTo(0,0);bodyFailed=false;String prefix=editorMode+"|";for(String key:new ArrayList<>(photoEdits.keySet()))if(key.startsWith(prefix))photoEdits.remove(key);editingKey="";applyEditState(defaultsFor(editorMode));syncModeControls();currentPage=0;panelExpanded=false;homeVisible=false;preview.clearPhotoSlide();if(home.getParent()!=null)stage.removeView(home);editor.setVisibility(View.VISIBLE);applyEditorMode();loadPreview();updateSelection();updateSettings();editor.requestApplyInsets();}
     private void animatePanel(){android.transition.TransitionManager.endTransitions(editor);if(android.animation.ValueAnimator.areAnimatorsEnabled()&&editor.isLaidOut()){android.transition.TransitionSet set=new android.transition.TransitionSet();set.addTransition(new android.transition.ChangeBounds());set.addTransition(new android.transition.Slide(Gravity.BOTTOM).addTarget(pageHost));set.setDuration(220);android.transition.TransitionManager.beginDelayedTransition(editor,set);}}
     private void collapsePanel(){
         closeModelMenu();
@@ -561,7 +695,7 @@ public class MainActivity extends Activity {
     }
     private void showPage(int page) {
         closeModelMenu();
-        if(editorMode==2||(editorMode==1&&page==1)||(editorMode==CAMERA_MODE&&page==2)) page=0;
+        if(editorMode==2||(editorMode==1&&page==1)) page=0;
         int panel=pageIndex(page);
         if(!panelExpanded) {
             pageHost.showImmediate(panel);
@@ -574,15 +708,24 @@ public class MainActivity extends Activity {
         pageHost.setVisibility(View.VISIBLE);
         editor.setCollapsed(false);
         for(int i=0;i<navButtons.size();i++) navButtons.get(i).setActive(i==page);
-        if(page==1&&editorMode==0) revealRatio();
+        if(ratioMenu!=null)ratioMenu.dismiss();
         editor.requestLayout();
     }
-    private void revealRatio(){ratioScroller.post(()->{if(destroyed||currentPage!=1)return;View selected=ratioButtons.get(canvasRatio);ratioScroller.scrollTo(Math.max(0,selected.getLeft()-(ratioScroller.getWidth()-selected.getWidth())/2),0);});}
-    private void updateRatioArrows(){if(ratioLeft==null)return;ratioLeft.setEnabled(ratioScroller.canScrollHorizontally(-1));ratioRight.setEnabled(ratioScroller.canScrollHorizontally(1));ratioLeft.setVisibility(ratioLeft.isEnabled()?View.VISIBLE:View.INVISIBLE);ratioRight.setVisibility(ratioRight.isEnabled()?View.VISIBLE:View.INVISIBLE);}
-    private class RatioArrow extends View {
-        final int direction;final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
-        RatioArrow(int direction){super(MainActivity.this);this.direction=direction;setTag(direction<0?"ratio:left":"ratio:right");setContentDescription(direction<0?"向左滑动选择比例":"向右滑动选择比例");setFocusable(true);setOnClickListener(v->{ratioScroller.scrollBy(direction*Math.max(dp(64),ratioScroller.getWidth()*3/4),0);updateRatioArrows();});}
-        @Override protected void onDraw(Canvas canvas){float cx=getWidth()/2f,cy=getHeight()/2f,side=dp(10),height=side*(float)Math.sqrt(3)/2;Path triangle=new Path();triangle.moveTo(cx+direction*height*2/3,cy);triangle.lineTo(cx-direction*height/3,cy-side/2);triangle.lineTo(cx-direction*height/3,cy+side/2);triangle.close();paint.setColor(GREEN);canvas.drawPath(triangle,paint);}
+    private void openRatios(){
+        if(busy)return;
+        ScrollView scroll=new ScrollView(this);LinearLayout list=vertical();scroll.addView(list);
+        PopupWindow popup=ratioMenu=new PopupWindow(scroll,ratioPicker.getWidth(),-2,true);
+        popup.setBackgroundDrawable(background(Color.WHITE,INSET_RADIUS,HAIRLINE));
+        popup.setOutsideTouchable(true);popup.setElevation(dp(5));
+        for(int ratio:CanvasSpec.DISPLAY_ORDER){
+            Button choice=button(CanvasSpec.LABELS[ratio],false);choice.setTag("ratio:"+ratio);
+            styleChoice(choice,ratioLocked&&ratio==canvasRatio,true);
+            choice.setOnClickListener(v->{popup.dismiss();canvasRatio=ratio;ratioLocked=true;equalBorders=false;
+                updateRatioThickness();syncModeControls();saveSettings();updateSettings();});
+            list.addView(choice,new LinearLayout.LayoutParams(-1,dp(42)));
+        }
+        popup.setHeight(Math.min(dp(336),popup.getMaxAvailableHeight(ratioPicker,dp(4))));
+        popup.setOnDismissListener(()->ratioMenu=null);popup.showAsDropDown(ratioPicker,0,dp(4));
     }
     private void styleChoice(Button b,boolean selected,boolean solid) { b.setSelected(selected); b.setTextColor(selected?GREEN:MUTED); b.setBackground(surface(selected?Color.WHITE:Color.TRANSPARENT,PILL_RADIUS,selected?0xFFE4E7DF:0));b.setElevation(0);b.setTranslationZ(0); }
     private void updateRatioThickness(){if(editorMode!=0||!ratioLocked||previewBitmap==null)return;double[] m=SimpleFrameGeometry.margins(previewBitmap.getWidth(),previewBitmap.getHeight(),marginTenths/10.0,verticalMarginTenths/10.0,canvasRatio);marginTenths=(int)Math.round(m[0]*10);verticalMarginTenths=(int)Math.round(m[1]*10);}
@@ -592,9 +735,11 @@ public class MainActivity extends Activity {
             FrameGeometry frame=SimpleFrameGeometry.geometry(width,height,horizontal,vertical,ratio,longest);
             return PhotoShadow.reserveForSimpleFrame(frame,width,height,shadow);
         }
-        return PhotoShadow.geometry(width,height,horizontal,renderVertical(mode,horizontal,vertical,longest,longest,wm),border,longest,longest,shadow);
+        int[] size=CanvasSpec.dimensions(ratio==2||ratio==7?ratio:0,longest);
+        double marginY=horizontal*size[0]/size[1];
+        return PhotoShadow.geometry(width,height,horizontal,renderVertical(mode,marginY,vertical,size[0],size[1],wm),border,size[0],size[1],shadow);
     }
-    private int[] dimensions(){if(editorMode==CAMERA_MODE)return previewBitmap==null?new int[]{outputSize*3/4,outputSize}:CameraFrame.dimensions(previewBitmap,outputSize);if(previewBitmap!=null){if(editorMode==2)return ColorWatermarkRenderer.dimensions(previewBitmap.getWidth(),previewBitmap.getHeight(),outputSize);FrameGeometry g=frameGeometry(previewBitmap,outputSize,editorMode,marginTenths/10.0,verticalMarginTenths/10.0,ratioLocked?canvasRatio:-1,effectiveBorderPercent(),shadowSpec(),watermarkSpec());return new int[]{g.canvasWidth,g.canvasHeight};}return editorMode==1?new int[]{outputSize,outputSize}:CanvasSpec.dimensions(canvasRatio,outputSize);}
+    private int[] dimensions(){if(editorMode==CAMERA_MODE)return previewBitmap==null?new int[]{outputSize*3/4,outputSize}:CameraFrame.dimensions(previewBitmap,outputSize);if(previewBitmap!=null){if(editorMode==2)return ColorWatermarkRenderer.dimensions(previewBitmap.getWidth(),previewBitmap.getHeight(),outputSize);FrameGeometry g=frameGeometry(previewBitmap,outputSize,editorMode,marginTenths/10.0,verticalMarginTenths/10.0,(editorMode==1||ratioLocked)?canvasRatio:-1,effectiveBorderPercent(),shadowSpec(),watermarkSpec());return new int[]{g.canvasWidth,g.canvasHeight};}return CanvasSpec.dimensions(canvasRatio,outputSize);}
     private String percent(int tenths) { return String.format(Locale.ROOT,"%.1f",tenths/10.0); }
     private void saveSettings(){storeCurrentState();}
     private double effectiveBorderPercent(){return editorMode==1&&borderEnabled?borderTenths/10.0:0.0;}
@@ -608,14 +753,14 @@ public class MainActivity extends Activity {
             return;
         }
         marginLabel.setText((editorMode==1?"最小留白  ":"横向边框粗细  ")+percent(marginTenths));verticalMarginLabel.setText("竖向边框粗细  "+percent(verticalMarginTenths));cornerLabel.setText("照片圆角  "+percent(cornerTenths)); borderLabel.setText("边框粗细  "+percent(borderTenths)); qualityLabel.setText("JPG 输出质量  "+quality+"");
-        borderDetails.setVisibility(borderEnabled?View.VISIBLE:View.GONE);borderSeek.setEnabled(!busy&&borderEnabled);for(Button b:borderColorButtons)b.setEnabled(!busy&&borderEnabled);borderSwitch.setChecked(borderEnabled);borderSwitch.setEnabled(!busy);
+        borderDetails.setVisibility(borderEnabled?View.VISIBLE:View.GONE);borderSeek.setEnabled(!busy&&borderEnabled);borderSwitch.setChecked(borderEnabled);borderSwitch.setEnabled(!busy);
         shadowSwitch.setChecked(shadowEnabled);shadowSwitch.setEnabled(!busy);shadowDetails.setVisibility(shadowEnabled?View.VISIBLE:View.GONE);shadowSizeSeek.setEnabled(!busy&&shadowEnabled);shadowAngleSeek.setEnabled(!busy&&shadowEnabled);shadowSizeLabel.setText("阴影大小  "+percent(shadowSizeTenths));shadowAngleLabel.setText("阴影角度  "+shadowAngle+"°");
-        for(int i=0;i<borderColorButtons.size();i++)styleChoice(borderColorButtons.get(i),i==borderColorMode,true);
-        updateWatermarkControls();updateFilmChoices();updateStepperButtons(); for(int i=0;i<colorButtons.size();i++) styleChoice(colorButtons.get(i),i==backgroundMode,true);
-        for(int i=0;i<ratioButtons.size();i++) styleChoice(ratioButtons.get(i),ratioLocked&&i==canvasRatio,true);
+        updateWatermarkControls();updateFilmChoices();updateStepperButtons(); for(int i=0;i<colorButtons.size();i++) colorButtons.get(i).setSelected(i==backgroundMode);
+        if(editorMode==1)for(int i=0;i<FILM_RATIOS.length;i++)styleChoice(filmRatioButtons[i],canvasRatio==FILM_RATIOS[i],true);
+        ratioPicker.setText(ratioLocked?CanvasSpec.LABELS[canvasRatio]:"自由比例");
         for(Button b:resolutionButtons) styleChoice(b,((Integer)b.getTag())==outputSize,true);
         frostControls.setVisibility(backgroundMode==2?View.VISIBLE:View.GONE);frostLabel.setText("毛玻璃模糊度  "+frostBlur);frostSeek.setEnabled(!busy);
-        int[] d=dimensions(); canvasSummary.setText("当前画布  "+(ratioLocked?CanvasSpec.LABELS[canvasRatio]:"自由")+"  ·  "+d[0]+" × "+d[1]);requestSizeEstimate();applyEditorMode(); preview.invalidate();
+        requestSizeEstimate();applyEditorMode(); preview.invalidate();
     }
     private String sizeKey(){return photos.isEmpty()?"":photos.get(index)+"|"+editorMode+"|"+Arrays.toString(bodyValues)+"|"+frostBlur+"|"+equalBorders+"|"+ratioLocked+"|"+cameraCustom+"|"+filmName+"|"+Arrays.toString(customCamera)+"|"+filmStock+"|"+watermarkX+"|"+watermarkY+"|"+watermarkSpec().key()+"|"+watermarkRevision+"|"+colorTitle+"|"+colorCamera+"|"+colorDate+"|"+outputSize+"|"+canvasRatio+"|"+quality+"|"+backgroundMode+"|"+marginTenths+"|"+verticalMarginTenths+"|"+cornerTenths+"|"+borderEnabled+"|"+borderTenths+"|"+borderColorMode+"|"+shadowEnabled+"|"+shadowSizeTenths+"|"+shadowAngle;}
     private void updateOutputSummary(){int[] d=dimensions();String size=photos.isEmpty()?"—":estimatedBytes>=0?"约 "+JpegSizeEstimator.format(estimatedBytes):estimatedBytes==-2?"大小暂不可用":"大小计算中…";String dimensions=editorMode>0&&previewBitmap==null?"长边 "+outputSize+" px":d[0]+" × "+d[1]+" px";outputSummary.setText("当前照片  "+dimensions+"  ·  JPG  ·  "+quality+"  ·  "+size);}
@@ -626,17 +771,19 @@ public class MainActivity extends Activity {
         if(key.equals(measuredSizeKey)||key.equals(pendingSizeKey)){updateOutputSummary();return;}
         cancelSizeEstimate();measuredSizeKey="";estimatedBytes=-1;pendingSizeKey=key;updateOutputSummary();mainHandler.postDelayed(estimateTask,250);
     }
-    private WatermarkRenderer.Spec watermarkFor(Bundle state){return new WatermarkRenderer.Spec(state.getInt("watermarkMode"),state.getString("watermarkText",""),state.getInt("watermarkPosition"),state.getInt("watermarkSize"),state.getInt("watermarkOpacity"),state.getInt("watermarkColor")==1?Color.WHITE:Color.BLACK,state.getInt("watermarkMarginTenths")/10.0,state.getBoolean("watermarkBold"));}
+    private WatermarkRenderer.Spec watermarkFor(Bundle state){return new WatermarkRenderer.Spec(state.getInt("watermarkMode"),"",state.getInt("watermarkPosition"),state.getInt("watermarkSize"),state.getInt("watermarkOpacity"),Color.BLACK,state.getInt("watermarkMarginTenths")/10.0);}
     private Bitmap renderEdited(Bitmap source,Uri uri,Bundle state,int mode,int longest) throws java.io.IOException {
         if(mode==CAMERA_MODE){
-            return CameraFrame.render(bodyExport,source,longest,CameraFrame.read(state));
+            int[] values=CameraFrame.read(state);
+            String line=values[CameraFrame.INFO]==0?"":CameraFrame.caption(CameraMetadata.read(getContentResolver(),uri),state.getStringArray("camera"),values);
+            return CameraFrame.render(bodyExport,source,longest,values,line);
         }
         if(mode==2)return ColorWatermarkRenderer.render(source,longest,new ColorWatermarkRenderer.Spec(state.getString("colorTitle",""),state.getBoolean("colorCamera"),state.getBoolean("colorDate"),state.getBoolean("cameraCustom")?state.getString("filmName",""):""),resolveMetadata(CameraMetadata.read(getContentResolver(),uri),state.getBoolean("cameraCustom"),state.getStringArray("camera")),typography);
-        WatermarkRenderer.Spec wm=watermarkFor(state);PhotoShadow.Spec shadow=new PhotoShadow.Spec(state.getBoolean("shadowEnabled"),state.getInt("shadowSizeTenths")/10.0,state.getInt("shadowAngle"));FrameGeometry geometry=frameGeometry(source,longest,mode,state.getInt("marginTenths")/10.0,state.getInt("verticalMarginTenths")/10.0,state.getBoolean("ratioLocked")?state.getInt("canvasRatio"):-1,mode==1&&state.getBoolean("borderEnabled")?state.getInt("borderTenths")/10.0:0,shadow,wm);
-        Bitmap stamp=null,result=null;try{String path=state.getString("activeStampPath","");if(wm.mode==2&&!path.isEmpty()){stamp=BitmapFactory.decodeFile(path);if(stamp==null)throw new java.io.IOException("图片水印无法读取，请重新导入");}result=FrameRenderer.render(source,geometry,mode==1?0:state.getInt("backgroundMode"),state.getInt("borderColorMode")==1?Color.WHITE:Color.BLACK,shadow,state.getInt("cornerTenths")/10.0,state.getInt("frostBlur"));drawWatermark(new Canvas(result),geometry,mode,wm,stamp,state.getInt("watermarkX"),state.getInt("watermarkY"));return result;}catch(RuntimeException|OutOfMemoryError e){if(result!=null)result.recycle();throw e;}finally{if(stamp!=null)stamp.recycle();}
+        WatermarkRenderer.Spec wm=watermarkFor(state);PhotoShadow.Spec shadow=new PhotoShadow.Spec(state.getBoolean("shadowEnabled"),state.getInt("shadowSizeTenths")/10.0,state.getInt("shadowAngle"));FrameGeometry geometry=frameGeometry(source,longest,mode,state.getInt("marginTenths")/10.0,state.getInt("verticalMarginTenths")/10.0,(mode==1||state.getBoolean("ratioLocked"))?state.getInt("canvasRatio"):-1,mode==1&&state.getBoolean("borderEnabled")?state.getInt("borderTenths")/10.0:0,shadow,wm);
+        Bitmap stamp=null,result=null;try{String path=state.getString("activeStampPath","");if(wm.mode==2&&!path.isEmpty()){stamp=BitmapFactory.decodeFile(path);if(stamp==null)throw new java.io.IOException("图片水印无法读取，请重新导入");}result=FrameRenderer.render(source,geometry,mode==1?0:state.getInt("backgroundMode"),Color.BLACK,shadow,state.getInt("cornerTenths")/10.0,state.getInt("frostBlur"));drawWatermark(new Canvas(result),geometry,mode,wm,stamp,state.getInt("watermarkX"),state.getInt("watermarkY"));return result;}catch(RuntimeException|OutOfMemoryError e){if(result!=null)result.recycle();throw e;}finally{if(stamp!=null)stamp.recycle();}
     }
     private void estimateCurrentSize(){
-        if(destroyed||busy||photos.isEmpty())return;final int token=sizeToken,mode=editorMode,longest=outputSize,selectedQuality=quality;final String key=pendingSizeKey;final Uri uri=Uri.parse(photos.get(index));final Bundle state=captureEditState();worker.execute(()->{Bitmap source=null,output=null;long bytes=-2;try{if(token!=sizeToken)return;source=FrameRenderer.decode(getContentResolver(),uri,longest);if(token!=sizeToken)return;output=renderEdited(source,uri,state,mode,longest);if(token!=sizeToken)return;bytes=JpegSizeEstimator.measure(output,selectedQuality);}catch(Exception|OutOfMemoryError ignored){}finally{if(source!=null)source.recycle();if(output!=null)output.recycle();}final long measured=bytes;runOnUiThread(()->{if(destroyed||token!=sizeToken)return;pendingSizeKey="";measuredSizeKey=key;estimatedBytes=measured;updateOutputSummary();});});
+        if(destroyed||busy||photos.isEmpty())return;final int token=sizeToken,mode=editorMode,longest=outputSize,selectedQuality=quality;final String key=pendingSizeKey;final Uri uri=Uri.parse(photos.get(index));final Bundle state=captureEditState();worker.execute(()->{Bitmap source=null,output=null;long bytes=-2;try{if(token!=sizeToken)return;source=FrameRenderer.decode(getContentResolver(),uri,Math.max(2160,longest));if(token!=sizeToken)return;output=renderEdited(source,uri,state,mode,longest);if(token!=sizeToken)return;bytes=JpegSizeEstimator.measure(output,selectedQuality);}catch(Exception|OutOfMemoryError ignored){}finally{if(source!=null)source.recycle();if(output!=null)output.recycle();}final long measured=bytes;runOnUiThread(()->{if(destroyed||token!=sizeToken)return;pendingSizeKey="";measuredSizeKey=key;estimatedBytes=measured;updateOutputSummary();});});
     }
     private void select(int target) {
         if(busy||watermarkLoading||target<0||target>=photos.size()||target==index)return;
@@ -651,10 +798,10 @@ public class MainActivity extends Activity {
     private void updateSelection() {
         refreshBody();
         syncButton.setEnabled(!busy&&!watermarkLoading&&photos.size()>1);syncButton.invalidate();count.setText(photos.isEmpty()?"尚未导入照片":"已导入 "+photos.size()+" 张"); position.setText(photos.isEmpty()?"":"当前 "+(index+1)+" / "+photos.size());
-        updateWatermarkControls();updateFilmChoices();updateStepperButtons(); for(Button b:colorButtons) b.setEnabled(!busy);
-        for(Button b:borderColorButtons)b.setEnabled(!busy&&borderEnabled);borderSwitch.setEnabled(!busy);
+        updateWatermarkControls();updateFilmChoices();updateStepperButtons(); for(MaterialTile b:colorButtons) b.setEnabled(!busy);
+        borderSwitch.setEnabled(!busy);
         shadowSwitch.setEnabled(!busy);shadowSizeSeek.setEnabled(!busy&&shadowEnabled);shadowAngleSeek.setEnabled(!busy&&shadowEnabled);
-        marginSeek.setEnabled(!busy);verticalMarginSeek.setEnabled(!busy);cornerSeek.setEnabled(!busy); borderSeek.setEnabled(!busy&&borderEnabled); qualitySeek.setEnabled(!busy); for(Button b:ratioButtons) b.setEnabled(!busy); for(Button b:resolutionButtons) b.setEnabled(!busy);
+        marginSeek.setEnabled(!busy);verticalMarginSeek.setEnabled(!busy);cornerSeek.setEnabled(!busy); borderSeek.setEnabled(!busy&&borderEnabled); qualitySeek.setEnabled(!busy); ratioPicker.setEnabled(!busy); for(Button b:resolutionButtons) b.setEnabled(!busy);
         updateStepperButtons();export.setContentDescription(busy?"停止导出":"设置参数并导出全部照片");export.setEnabled(busy||(!photos.isEmpty()&&!watermarkLoading)); export.setText(busy?"停止":"导出"); export.setAlpha(export.isEnabled()?1f:.4f);
         if(!stripPhotos.equals(photos)||strip.getChildCount()==0) {
             stripPhotos.clear(); stripPhotos.addAll(photos); strip.removeAllViews(); failedThumbnails.clear();
@@ -684,12 +831,12 @@ public class MainActivity extends Activity {
     private void invalidateThumbnail(int target) {if(target>=0&&target<photos.size()&&target<strip.getChildCount()) {FrameLayout tile=(FrameLayout)strip.getChildAt(target); tile.invalidate(); tile.getChildAt(0).invalidate();}}
     private void removePhoto(int target) {
         if(busy||watermarkLoading||target<0||target>=photos.size()) return;
-        storeCurrentState();String removed=photos.remove(target);for(int mode=0;mode<=CAMERA_MODE;mode++)photoEdits.remove(mode+"|"+removed);if(removed.equals(editingKey))editingKey="";if(target<index) index--; index=Math.max(0,Math.min(index,photos.size()-1));
+        storeCurrentState();String removed=photos.remove(target);cameraIds.remove(removed);for(int mode=0;mode<=CAMERA_MODE;mode++)photoEdits.remove(mode+"|"+removed);if(removed.equals(editingKey))editingKey="";if(target<index) index--; index=Math.max(0,Math.min(index,photos.size()-1));
         updateSelection(); loadPreview(); 
     }
     private void requestClearPhotos() {
         if(busy||watermarkLoading||photos.isEmpty()) return;
-        showConfirm("清空已选照片？","只移除当前列表中的照片，原图和已导出的照片会保留。","清空",()->{photos.clear();photoEdits.clear();editingKey="";applyEditState(defaultsFor(editorMode));syncModeControls(); index=0; updateSelection(); loadPreview(); },"保留");
+        showConfirm("清空已选照片？","只移除当前列表中的照片，原图和已导出的照片会保留。","清空",()->{photos.clear();cameraIds.clear();photoEdits.clear();editingKey="";applyEditState(defaultsFor(editorMode));syncModeControls(); index=0; updateSelection(); loadPreview(); },"保留");
     }
     private class SyncTile extends View {
         final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);SyncTile(){super(MainActivity.this);setFocusable(true);setBackground(surface(Color.WHITE,TILE_RADIUS,HAIRLINE));}
@@ -803,7 +950,7 @@ public class MainActivity extends Activity {
     }
     private void releaseActivePreview(){Bitmap old=previewBitmap;previewBitmap=null;cameraBackdrop=null;previewKey="";if(old!=null&&!old.isRecycled()){boolean retained=false;for(PreviewEntry item:previewCache.snapshot().values())if(item.bitmap==old){retained=true;break;}if(!retained)old.recycle();}}
     private void loadPreview(){
-        previewToken++;HashSet<String> wanted=new HashSet<>();for(int at=Math.max(0,index-2);at<Math.min(photos.size(),index+3);at++)wanted.add(photos.get(at));wantedPreviews=wanted;preview.clearFrost();preview.clearShadow();releaseActivePreview();previewMetadata=CameraMetadata.EMPTY;previewPalette=null;switchPhotoState();updateCameraInfo();
+        previewToken++;HashSet<String> wanted=new HashSet<>();for(int at=Math.max(0,index-2);at<Math.min(photos.size(),index+3);at++)wanted.add(photos.get(at));wantedPreviews=wanted;preview.clearFrost();preview.clearShadow();releaseActivePreview();previewMetadata=CameraMetadata.EMPTY;previewPalette=null;switchPhotoState();if(editorMode==CAMERA_MODE)scanCameras();updateCameraInfo();
         for(String key:new ArrayList<>(previewCache.snapshot().keySet()))if(!photos.contains(key))previewCache.remove(key);
         if(photos.isEmpty()){preview.clearPhotoSlide();preview.message="";preview.invalidate();return;}
         String key=photos.get(index);PreviewEntry ready=previewCache.get(key);if(ready!=null&&!ready.bitmap.isRecycled()){previewCacheHits++;installPreview(key,ready);return;}
@@ -822,9 +969,9 @@ public class MainActivity extends Activity {
                 try{
                     android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
                     Uri uri=Uri.parse(key);
-                    image=FrameRenderer.decode(getContentResolver(),uri,1080);
+                    image=FrameRenderer.decode(getContentResolver(),uri,1600);
                     Bitmap backdrop=camera?CameraFrame.backdrop(image):null;
-                    CameraMetadata metadata=camera?CameraMetadata.EMPTY:CameraMetadata.read(getContentResolver(),uri);
+                    CameraMetadata metadata=CameraMetadata.read(getContentResolver(),uri);
                     int[] colors=camera?null:PhotoPalette.colors(image);
                     image.prepareToDraw();
                     if(backdrop!=null)backdrop.prepareToDraw();
@@ -864,10 +1011,19 @@ public class MainActivity extends Activity {
         prioritizePreview(key);
     }
     private void prioritizePreview(String key){if(!photos.isEmpty()&&photos.get(index).equals(key)){Runnable job=previewJobs.get(key);if(job!=null&&previewWorker.getQueue().remove(job))((LinkedBlockingDeque<Runnable>)previewWorker.getQueue()).offerFirst(job);}}
-    private void installPreview(String key,PreviewEntry entry){if(!key.equals(previewKey))releaseActivePreview();previewBitmap=entry.bitmap;cameraBackdrop=entry.backdrop;previewKey=key;previewMetadata=entry.metadata;previewPalette=entry.palette;preview.message="";updateRatioThickness();if(editorMode!=CAMERA_MODE)syncModeControls();updateSettings();updateCameraInfo();preview.startPhotoSlide();preview.invalidate();preloadNeighbors();}
+    private void installPreview(String key,PreviewEntry entry){if(!key.equals(previewKey))releaseActivePreview();previewBitmap=entry.bitmap;cameraBackdrop=entry.backdrop;previewKey=key;previewMetadata=entry.metadata;detected(key,entry.metadata);previewPalette=entry.palette;preview.message="";updateRatioThickness();if(editorMode!=CAMERA_MODE)syncModeControls();updateSettings();updateCameraInfo();preview.startPhotoSlide();preview.invalidate();preloadNeighbors();}
     private void preloadNeighbors(){if(destroyed||photos.isEmpty())return;for(int distance=1;distance<=2;distance++)for(int direction:new int[]{1,-1}){int target=index+distance*direction;if(target>=0&&target<photos.size())requestPreview(photos.get(target));}}
     private void showExportSettings() {
         if(busy||watermarkLoading||photos.isEmpty()||(exportDialog!=null&&exportDialog.isShowing()))return;
+        if(editorMode==CAMERA_MODE){
+            storeCurrentState();
+            for(int i=0;i<photos.size();i++)if(CameraFrame.read(stateFor(photos.get(i)))[0]<0){
+                if(!cameraIds.containsKey(photos.get(i))){toast("正在识别相机，请稍后再试");return;}
+                if(index!=i)select(i);
+                toast("请先为第 "+(i+1)+" 张照片选择相机");
+                chooseFromPreview();return;
+            }
+        }
         if(exportSettings.getParent()!=null)((ViewGroup)exportSettings.getParent()).removeView(exportSettings);
         LinearLayout card=vertical();card.setTag("exportCard");card.addView(label("导出设置",22,INK,true));space(card,8);card.addView(label("应用于全部 "+photos.size()+" 张照片",13,MUTED,false));space(card,12);card.addView(exportSettings,new LinearLayout.LayoutParams(-1,-2));space(card,22);
         LinearLayout actions=row();Button back=button("取消",false),confirm=button("确认导出",true);confirm.setTag("export:confirm");confirm.setContentDescription("确认参数并导出 "+photos.size()+" 张照片");actions.addView(back,new LinearLayout.LayoutParams(0,dp(48),1));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(48),1);lp.leftMargin=dp(10);actions.addView(confirm,lp);card.addView(actions);
@@ -945,7 +1101,7 @@ public class MainActivity extends Activity {
         final String prefix="FilmFrame_"+new SimpleDateFormat("yyyyMMdd_HHmmss_SSS",Locale.ROOT).format(new Date());
         worker.execute(()->{ int saved=0,failed=0,processed=0; String firstError=""; ArrayList<String> failedPhotos=new ArrayList<>();
             for(int i=0;i<batch.size()&&!cancel;i++) { Bitmap source=null,output=null;
-                try {Bundle state=states.get(i);Uri uri=Uri.parse(batch.get(i));source=FrameRenderer.decode(getContentResolver(),uri,longest);output=renderEdited(source,uri,state,selectedMode,longest);GalleryWriter.save(getApplicationContext(),output,prefix+String.format(Locale.ROOT,"_%04d.jpg",i+1),selectedQuality); saved++; }
+                try {Bundle state=states.get(i);Uri uri=Uri.parse(batch.get(i));source=FrameRenderer.decode(getContentResolver(),uri,Math.max(2160,longest));output=renderEdited(source,uri,state,selectedMode,longest);GalleryWriter.save(getApplicationContext(),output,prefix+String.format(Locale.ROOT,"_%04d.jpg",i+1),selectedQuality); saved++; }
                 catch(Exception|OutOfMemoryError e) {failed++; failedPhotos.add(batch.get(i)); if(firstError.isEmpty()) firstError=e.getMessage()==null?"图片无法读取或存储空间不足":e.getMessage();}
                 finally {if(source!=null) source.recycle(); if(output!=null) output.recycle();}
                 final int done=i+1; processed=done; runOnUiThread(()->{if(!destroyed) {progress.setProgress(done);status.setText("已处理 "+done+" / "+batch.size()+" 张");progress.setContentDescription(status.getText());}});
@@ -1017,12 +1173,29 @@ public class MainActivity extends Activity {
     @Override public void onTrimMemory(int level){super.onTrimMemory(level);if(level>=TRIM_MEMORY_RUNNING_LOW){previewCache.evictAll();thumbnails.evictAll();}}
     @Override protected void onDestroy() { destroyed=true;closeModelMenu();if(syncNotice!=null)syncNotice.dismiss();if(exportDialog!=null)exportDialog.dismiss();if(home!=null)home.release();if(watermarkImage!=null){watermarkImage.recycle();watermarkImage=null;}mainHandler.removeCallbacks(finishIntro);cancelSizeEstimate(); cancel=true; previewToken++; worker.execute(bodyExport::release);worker.shutdown();previewWorker.shutdownNow(); thumbnailWorker.shutdownNow(); thumbnails.evictAll(); preview.clearPhotoSlide();preview.clearFrost();preview.clearShadow(); releaseActivePreview();previewCache.evictAll();super.onDestroy(); }
     private class Preview extends View {
+        final RectF choice=new RectF();
+        private void drawChoice(Canvas c,int[] d,float scale){
+            boolean vertical=CameraFrame.portrait(previewBitmap);
+            float side=(vertical?d[1]:d[0])*scale;
+            float x=getWidth()/2f+(vertical?side/3-d[0]*scale/2:0);
+            float y=getHeight()/2f+(vertical?0:side/3-d[1]*scale/2);
+            float u=Math.min(dp(1),side/(vertical?186f:128f));
+            choice.set(x-56*u,y-18*u,x+56*u,y+18*u);
+            Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setColor(0xEDFFFFFF);
+            c.drawRoundRect(choice,18*u,18*u,p);
+            c.save();c.translate(x,y);c.scale(u,u);
+            p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.55f);p.setColor(GREEN);
+            c.drawRoundRect(-39,-6,-21,7,3,3,p);c.drawCircle(-30,.5f,3.7f,p);
+            c.drawLine(-34,-8,-26,-8,p);
+            p.setStyle(Paint.Style.FILL);p.setTextSize(14);p.setTypeface(typography.chinese(true));
+            c.drawText("选择相机",-13,5,p);c.restore();
+        }
         String message=""; Bitmap frosted; int frostedRatio=-1,frostedWidth,frostedHeight,frostedBlur=-1; final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
         PhotoShadow.Layer shadowLayer;String shadowKey="";
         float touchX,touchY;boolean swiping;
         Preview() {super(MainActivity.this);setClickable(true);}
-        @Override public boolean onTouchEvent(MotionEvent event){if(busy||watermarkLoading)return true;switch(event.getActionMasked()){case MotionEvent.ACTION_DOWN:touchX=event.getX();touchY=event.getY();swiping=false;return true;case MotionEvent.ACTION_MOVE:if(Math.abs(event.getX()-touchX)>dp(8)&&Math.abs(event.getX()-touchX)>Math.abs(event.getY()-touchY)*1.5f){swiping=true;getParent().requestDisallowInterceptTouchEvent(true);}return true;case MotionEvent.ACTION_UP:float dx=event.getX()-touchX,dy=event.getY()-touchY;if(Math.abs(dx)>=dp(48)&&Math.abs(dx)>Math.abs(dy)*1.5f)select(index+(dx<0?1:-1));else if(!swiping)performClick();getParent().requestDisallowInterceptTouchEvent(false);return true;case MotionEvent.ACTION_CANCEL:getParent().requestDisallowInterceptTouchEvent(false);return true;}return true;}
-        @Override public boolean performClick(){super.performClick();return true;}
+        @Override public boolean onTouchEvent(MotionEvent event){if(busy||watermarkLoading)return true;switch(event.getActionMasked()){case MotionEvent.ACTION_DOWN:touchX=event.getX();touchY=event.getY();swiping=false;return true;case MotionEvent.ACTION_MOVE:if(Math.abs(event.getX()-touchX)>dp(8)&&Math.abs(event.getX()-touchX)>Math.abs(event.getY()-touchY)*1.5f){swiping=true;getParent().requestDisallowInterceptTouchEvent(true);}return true;case MotionEvent.ACTION_UP:float dx=event.getX()-touchX,dy=event.getY()-touchY;if(Math.abs(dx)>=dp(48)&&Math.abs(dx)>Math.abs(dy)*1.5f)select(index+(dx<0?1:-1));else if(!swiping&&choice.contains(touchX,touchY)&&choice.contains(event.getX(),event.getY()))performClick();getParent().requestDisallowInterceptTouchEvent(false);return true;case MotionEvent.ACTION_CANCEL:getParent().requestDisallowInterceptTouchEvent(false);return true;}return true;}
+        @Override public boolean performClick(){super.performClick();if(previewBitmap!=null)chooseFromPreview();return true;}
         void clearFrost() {if(frosted!=null){frosted.recycle();frosted=null;}frostedRatio=-1;}
         void clearShadow(){if(shadowLayer!=null){shadowLayer.recycle();shadowLayer=null;}shadowKey="";}
         Bitmap slideSnapshot,slideIncoming;android.animation.ValueAnimator photoAnimation;float photoFraction;int photoDirection;
@@ -1039,7 +1212,7 @@ public class MainActivity extends Activity {
             }
             c.restoreToCount(save);}
         private void drawContent(Canvas c) {
-            c.drawColor(BG); if(getHeight()<1) return;
+            choice.setEmpty();c.drawColor(BG); if(getHeight()<1) return;
             if(editorMode==CAMERA_MODE){
                 if(previewBitmap==null||bodyPreview==null){
                     paint.setTextSize(dp(13));paint.setTypeface(typography.chinese(false));paint.setTextAlign(Paint.Align.CENTER);paint.setColor(MUTED);
@@ -1049,8 +1222,8 @@ public class MainActivity extends Activity {
                 float s=Math.min(Math.max(1,getWidth()-dp(32))/(float)d[0],Math.max(1,getHeight()-dp(12))/(float)d[1]);
                 int save=c.save();c.translate((getWidth()-d[0]*s)/2,(getHeight()-d[1]*s)/2);c.scale(s,s);
                 c.clipRect(0,0,d[0],d[1]);
-                CameraFrame.draw(c,bodyPreview,previewBitmap,bodyValues,d[0],d[1],cameraBackdrop);
-                c.restoreToCount(save);return;
+                CameraFrame.draw(c,bodyPreview,previewBitmap,bodyValues,d[0],d[1],cameraBackdrop,CameraFrame.caption(previewMetadata,customCamera,bodyValues));
+                c.restoreToCount(save);if(bodyValues[0]<0)drawChoice(c,d,s);return;
             }
             if(editorMode==2){
                 if(previewBitmap!=null){ColorWatermarkRenderer.Frame frame=ColorWatermarkRenderer.geometry(previewBitmap.getWidth(),previewBitmap.getHeight(),outputSize);float scale=Math.min(Math.max(1,getWidth()-dp(32))/(float)frame.width,Math.max(1,getHeight()-dp(12))/(float)frame.height);int save=c.save();c.translate((getWidth()-frame.width*scale)/2,(getHeight()-frame.height*scale)/2);c.scale(scale,scale);c.clipRect(0,0,frame.width,frame.height);ColorWatermarkRenderer.draw(c,previewBitmap,frame,colorSpec(),resolvedMetadata(previewMetadata),previewPalette==null?new int[]{Color.LTGRAY}:previewPalette,typography);c.restoreToCount(save);}
@@ -1061,11 +1234,12 @@ public class MainActivity extends Activity {
             paint.setColor(effectiveBackground()==1?Color.BLACK:Color.WHITE);paint.setShadowLayer(dp(8),0,dp(3),0x16000000);c.drawRect(x,y,x+w,y+h,paint);paint.clearShadowLayer();
             if(previewBitmap!=null) {
                 if(effectiveBackground()==2&&(frosted==null||frostedWidth!=d[0]||frostedHeight!=d[1]||frostedBlur!=frostBlur)){clearFrost();frosted=FrostedBackground.create(previewBitmap,d[0],d[1],frostBlur);frostedRatio=canvasRatio;frostedWidth=d[0];frostedHeight=d[1];frostedBlur=frostBlur;}
-                PhotoShadow.Spec shadow=shadowSpec();FrameGeometry g=frameGeometry(previewBitmap,outputSize,editorMode,marginTenths/10.0,verticalMarginTenths/10.0,ratioLocked?canvasRatio:-1,effectiveBorderPercent(),shadow,watermarkSpec());String key=g.left+":"+g.top+":"+g.width+":"+g.height+":"+g.border+":"+g.canvasWidth+":"+g.canvasHeight+":"+shadow.sizePercent+":"+shadow.angle+":"+cornerTenths;
+                PhotoShadow.Spec shadow=shadowSpec();FrameGeometry g=frameGeometry(previewBitmap,outputSize,editorMode,marginTenths/10.0,verticalMarginTenths/10.0,(editorMode==1||ratioLocked)?canvasRatio:-1,effectiveBorderPercent(),shadow,watermarkSpec());String key=g.left+":"+g.top+":"+g.width+":"+g.height+":"+g.border+":"+g.canvasWidth+":"+g.canvasHeight+":"+shadow.sizePercent+":"+shadow.angle+":"+cornerTenths;
                 if(!shadow.visible())clearShadow();else if(!key.equals(shadowKey)){clearShadow();shadowLayer=PhotoShadow.create(g,shadow,cornerTenths/10.0);shadowKey=key;}
-                c.save(); c.translate(x,y); c.scale(scale,scale); c.clipRect(0,0,d[0],d[1]); FrameRenderer.draw(c,previewBitmap,g,effectiveBackground(),frosted,borderColorMode==1?Color.WHITE:Color.BLACK,shadowLayer,cornerTenths/10.0,frostBlur);drawWatermark(c,g,editorMode,watermarkSpec(),watermarkImage,watermarkX,watermarkY); c.restore();
+                c.save(); c.translate(x,y); c.scale(scale,scale); c.clipRect(0,0,d[0],d[1]); FrameRenderer.draw(c,previewBitmap,g,effectiveBackground(),frosted,Color.BLACK,shadowLayer,cornerTenths/10.0,frostBlur);drawWatermark(c,g,editorMode,watermarkSpec(),watermarkImage,watermarkX,watermarkY); c.restore();
             }
             else {paint.setColor(MUTED);paint.setTypeface(typography.chinese(false)); paint.setTextAlign(Paint.Align.CENTER); paint.setTextSize(dp(13)); c.drawText(message.isEmpty()?(w<dp(150)?"添加照片":"点下方＋添加照片"):message,getWidth()/2f,getHeight()/2f+dp(4),paint);}
         }
     }
 }
+
